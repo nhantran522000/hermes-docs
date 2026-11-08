@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/context-compression-and-caching"
 title: "Context Compression and Caching"
-last_crawled: 2026-11-01
+last_crawled: 2026-11-08
 ---
 
 # Context Compression and Caching

@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/migrate-from-openclaw"
 title: "Migrate from OpenClaw"
-last_crawled: 2026-11-01
+last_crawled: 2026-11-08
 ---
 
 # Migrate from OpenClaw

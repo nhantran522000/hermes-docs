@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/reference/skills-catalog"
 title: "Bundled Skills Catalog"
-last_crawled: 2026-11-01
+last_crawled: 2026-11-08
 ---
 
 # Bundled Skills Catalog

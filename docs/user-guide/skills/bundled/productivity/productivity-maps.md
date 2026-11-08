@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/productivity/productivity-maps"
 title: "Maps"
-last_crawled: 2026-11-01
+last_crawled: 2026-11-08
 ---
 
 # Maps

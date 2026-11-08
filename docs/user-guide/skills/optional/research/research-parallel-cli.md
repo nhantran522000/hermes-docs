@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-parallel-cli"
 title: "Parallel Cli"
-last_crawled: 2026-11-01
+last_crawled: 2026-11-08
 ---
 
 # Parallel Cli
@@ -19,7 +19,7 @@ Agent-native web search, deep research, and enrichment.
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `Research`, `Web`, `Search`, `Deep-Research`, `Enrichment`, `CLI` |
-| Related skills | [`duckduckgo-search`](research-duckduckgo-search.md), [`mcporter`](../mcp/mcp-mcporter.md) |
+| Related skills | [`mcporter`](../mcp/mcp-mcporter.md) |
 
 ## Reference: full SKILL.md
 

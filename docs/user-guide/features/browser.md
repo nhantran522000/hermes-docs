@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/browser"
 title: "Browser Automation"
-last_crawled: 2026-11-01
+last_crawled: 2026-11-08
 ---
 
 # Browser Automation

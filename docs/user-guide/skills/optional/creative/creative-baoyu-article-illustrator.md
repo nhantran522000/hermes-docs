@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-baoyu-article-illustrator"
 title: "Baoyu Article Illustrator"
-last_crawled: 2026-11-01
+last_crawled: 2026-11-08
 ---
 
 # Baoyu Article Illustrator

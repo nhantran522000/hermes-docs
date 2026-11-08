@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/provider-runtime"
 title: "Provider Runtime Resolution"
-last_crawled: 2026-11-01
+last_crawled: 2026-11-08
 ---
 
 # Provider Runtime Resolution
@@ -154,9 +154,7 @@ Codex uses a separate Responses API path:
 Auxiliary tasks such as:
 
 - vision
-- web extraction summarization
 - context compression summaries
-- skills hub operations
 - MCP helper operations
 - memory flushes
 

@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-pixel-art"
 title: "Pixel Art"
-last_crawled: 2026-11-01
+last_crawled: 2026-11-08
 ---
 
 # Pixel Art

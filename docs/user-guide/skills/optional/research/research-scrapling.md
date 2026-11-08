@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-scrapling"
 title: "Scrapling"
-last_crawled: 2026-11-01
+last_crawled: 2026-11-08
 ---
 
 # Scrapling
@@ -19,7 +19,7 @@ Scrape sites with stealth browsing and Cloudflare bypass.
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `Web Scraping`, `Browser`, `Cloudflare`, `Stealth`, `Crawling`, `Spider` |
-| Related skills | [`duckduckgo-search`](research-duckduckgo-search.md), [`domain-intel`](research-domain-intel.md) |
+| Related skills | [`domain-intel`](research-domain-intel.md) |
 
 ## Reference: full SKILL.md
 

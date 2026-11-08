@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/profile-distributions"
 title: "Profile Distributions: Share a Whole Agent"
-last_crawled: 2026-11-01
+last_crawled: 2026-11-08
 ---
 
 # Profile Distributions: Share a Whole Agent

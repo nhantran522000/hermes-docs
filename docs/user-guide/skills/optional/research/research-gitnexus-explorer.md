@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-gitnexus-explorer"
 title: "Gitnexus Explorer"
-last_crawled: 2026-11-01
+last_crawled: 2026-11-08
 ---
 
 # Gitnexus Explorer

@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-shop"
 title: "Shop"
-last_crawled: 2026-11-01
+last_crawled: 2026-11-08
 ---
 
 # Shop
@@ -19,7 +19,7 @@ Shop catalog search, checkout, order tracking, returns.
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `Shopping`, `E-commerce`, `Shop`, `Products`, `Orders`, `Returns`, `Checkout`, `Reorder` |
-| Related skills | [`shopify`](productivity-shopify.md), [`maps`](../../bundled/productivity/productivity-maps.md) |
+| Related skills | [`maps`](../../bundled/productivity/productivity-maps.md) |
 
 ## Reference: full SKILL.md
 

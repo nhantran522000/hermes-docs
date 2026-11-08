@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/secrets/bitwarden"
 title: "Bitwarden Secrets Manager"
-last_crawled: 2026-11-01
+last_crawled: 2026-11-08
 ---
 
 # Bitwarden Secrets Manager

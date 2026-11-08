@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/teams"
 title: "Microsoft Teams Setup"
-last_crawled: 2026-11-01
+last_crawled: 2026-11-08
 ---
 
 # Microsoft Teams Setup

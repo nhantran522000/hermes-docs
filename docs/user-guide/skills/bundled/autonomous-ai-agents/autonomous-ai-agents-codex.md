@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-codex"
 title: "Codex"
-last_crawled: 2026-11-01
+last_crawled: 2026-11-08
 ---
 
 # Codex

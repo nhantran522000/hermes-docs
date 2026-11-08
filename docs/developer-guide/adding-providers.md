@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/adding-providers"
 title: "Adding Providers"
-last_crawled: 2026-11-01
+last_crawled: 2026-11-08
 ---
 
 # Adding Providers
@@ -261,9 +261,7 @@ Add a cheap / fast default aux model to `_API_KEY_PROVIDER_AUX_MODELS` if this i
 Auxiliary tasks include things like:
 
 - vision summarization
-- web extraction summarization
 - context compression summaries
-- session-search summaries
 - memory flushes
 
 If the provider has no sensible aux default, side tasks may fall back badly or use an expensive main model unexpectedly.

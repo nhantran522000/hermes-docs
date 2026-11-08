@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/payments/payments-stripe-projects"
 title: "Stripe Projects"
-last_crawled: 2026-11-01
+last_crawled: 2026-11-08
 ---
 
 # Stripe Projects
@@ -19,7 +19,7 @@ Provision SaaS services + sync creds via Stripe Projects.
 | License | MIT |
 | Platforms | linux, macos |
 | Tags | `Payments`, `Stripe`, `Projects`, `Provisioning`, `Infrastructure` |
-| Related skills | [`stripe-link-cli`](payments-stripe-link-cli.md), [`mpp-agent`](payments-mpp-agent.md) |
+| Related skills | [`stripe-link-cli`](payments-stripe-link-cli.md) |
 
 ## Reference: full SKILL.md
 

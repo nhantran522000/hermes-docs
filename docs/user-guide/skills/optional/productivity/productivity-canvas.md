@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-canvas"
 title: "Canvas"
-last_crawled: 2026-11-01
+last_crawled: 2026-11-08
 ---
 
 # Canvas

@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-darwinian-evolver"
 title: "Darwinian Evolver"
-last_crawled: 2026-11-08
+last_crawled: 2026-11-15
 ---
 
 # Darwinian Evolver

@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/reference/mcp-config-reference"
 title: "MCP Config Reference"
-last_crawled: 2026-11-08
+last_crawled: 2026-11-15
 ---
 
 # MCP Config Reference

@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/irc"
 title: "IRC"
-last_crawled: 2026-11-08
+last_crawled: 2026-11-15
 ---
 
 # IRC

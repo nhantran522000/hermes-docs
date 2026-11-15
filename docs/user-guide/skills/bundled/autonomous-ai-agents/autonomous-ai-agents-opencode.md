@@ -1,19 +1,21 @@
 ---
-source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-opencode"
+source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-opencode"
 title: "Opencode"
-last_crawled: 2026-10-25
+last_crawled: 2026-11-15
 ---
 
 # Opencode
 
 Delegate coding to OpenCode CLI (features, PR review).
 
+Want the full side-by-side? Read [Hermes Agent vs OpenCode](https://hermes-agent.nousresearch.com/compare/opencode).
+
 ## Skill metadata
 
 |  |  |
 |----|----|
-| Source | Bundled (installed by default) |
-| Path | `skills/autonomous-ai-agents/opencode` |
+| Source | Optional — install with `hermes skills install official/autonomous-ai-agents/opencode` |
+| Path | `optional-skills/autonomous-ai-agents/opencode` |
 | Version | `1.2.0` |
 | Author | Hermes Agent |
 | License | MIT |

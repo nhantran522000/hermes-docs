@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/getting-started/quickstart"
 title: "Hermes Agent Quickstart"
-last_crawled: 2026-11-08
+last_crawled: 2026-11-15
 ---
 
 # Hermes Agent Quickstart

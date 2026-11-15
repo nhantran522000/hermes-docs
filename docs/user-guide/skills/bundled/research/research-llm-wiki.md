@@ -1,7 +1,7 @@
 ---
-source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/research/research-llm-wiki"
+source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-llm-wiki"
 title: "Llm Wiki"
-last_crawled: 2026-10-25
+last_crawled: 2026-11-15
 ---
 
 # Llm Wiki
@@ -12,8 +12,8 @@ Karpathy's LLM Wiki: build/query interlinked markdown KB.
 
 |  |  |
 |----|----|
-| Source | Bundled (installed by default) |
-| Path | `skills/research/llm-wiki` |
+| Source | Optional — install with `hermes skills install official/research/llm-wiki` |
+| Path | `optional-skills/research/llm-wiki` |
 | Version | `2.1.0` |
 | Author | Hermes Agent |
 | License | MIT |

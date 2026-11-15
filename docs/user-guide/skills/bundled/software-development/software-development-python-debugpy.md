@@ -1,7 +1,7 @@
 ---
-source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/software-development/software-development-python-debugpy"
+source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-python-debugpy"
 title: "Python Debugpy"
-last_crawled: 2026-10-25
+last_crawled: 2026-11-15
 ---
 
 # Python Debugpy
@@ -12,14 +12,14 @@ Debug Python: pdb REPL + debugpy remote (DAP).
 
 |  |  |
 |----|----|
-| Source | Bundled (installed by default) |
-| Path | `skills/software-development/python-debugpy` |
+| Source | Optional — install with `hermes skills install official/software-development/python-debugpy` |
+| Path | `optional-skills/software-development/python-debugpy` |
 | Version | `1.0.0` |
 | Author | Hermes Agent |
 | License | MIT |
 | Platforms | linux, macos |
 | Tags | `debugging`, `python`, `pdb`, `debugpy`, `breakpoints`, `dap`, `post-mortem` |
-| Related skills | [`systematic-debugging`](software-development-systematic-debugging.md), [`node-inspect-debugger`](software-development-node-inspect-debugger.md) |
+| Related skills | [`systematic-debugging`](software-development-systematic-debugging.md), [`node-inspect-debugger`](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-node-inspect-debugger) |
 
 ## Reference: full SKILL.md
 

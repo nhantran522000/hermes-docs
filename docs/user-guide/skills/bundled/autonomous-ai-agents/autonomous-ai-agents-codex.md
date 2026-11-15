@@ -1,12 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-codex"
 title: "Codex"
-last_crawled: 2026-11-08
+last_crawled: 2026-11-15
 ---
 
 # Codex
 
 Delegate coding to OpenAI Codex CLI (features, PRs).
+
+Want the full side-by-side? Read [Hermes Agent vs Codex](https://hermes-agent.nousresearch.com/compare/codex).
 
 ## Skill metadata
 

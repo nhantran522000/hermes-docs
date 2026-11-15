@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mlops/mlops-lambda-labs"
 title: "Lambda Labs"
-last_crawled: 2026-11-08
+last_crawled: 2026-11-15
 ---
 
 # Lambda Labs

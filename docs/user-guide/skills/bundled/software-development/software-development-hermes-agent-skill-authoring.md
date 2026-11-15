@@ -1,7 +1,7 @@
 ---
-source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/software-development/software-development-hermes-agent-skill-authoring"
+source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-hermes-agent-skill-authoring"
 title: "Hermes Agent Skill Authoring"
-last_crawled: 2026-10-25
+last_crawled: 2026-11-15
 ---
 
 # Hermes Agent Skill Authoring
@@ -12,8 +12,8 @@ Author in-repo SKILL.md files: frontmatter and structure.
 
 |  |  |
 |----|----|
-| Source | Bundled (installed by default) |
-| Path | `skills/software-development/hermes-agent-skill-authoring` |
+| Source | Optional — install with `hermes skills install official/software-development/hermes-agent-skill-authoring` |
+| Path | `optional-skills/software-development/hermes-agent-skill-authoring` |
 | Version | `2.0.0` |
 | Author | Hermes Agent |
 | License | MIT |

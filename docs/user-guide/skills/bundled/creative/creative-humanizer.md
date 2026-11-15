@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/creative/creative-humanizer"
 title: "Humanizer"
-last_crawled: 2026-11-08
+last_crawled: 2026-11-15
 ---
 
 # Humanizer

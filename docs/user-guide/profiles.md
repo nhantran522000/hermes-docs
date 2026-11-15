@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/profiles"
 title: "Profiles: Running Multiple Agents"
-last_crawled: 2026-11-08
+last_crawled: 2026-11-15
 ---
 
 # Profiles: Running Multiple Agents
@@ -36,8 +36,7 @@ These terms describe different parts of Hermes:
 
 ``` bash
 hermes profile create coder       # creates profile + "coder" command alias
-coder setup                       # configure API keys and model
-coder chat                        # start chatting
+coder chat                        # start chatting (keys and model come from the current profile)
 ```
 
 That's it. `coder` is now its own Hermes profile with its own config, memory, and state.
@@ -54,7 +53,14 @@ Quickest setup: run `hermes setup --portal` inside the new profile to wire up mo
 hermes profile create mybot
 ```
 
-Creates a fresh profile with bundled skills seeded. Run `mybot setup` to configure API keys, model, and gateway tokens.
+Creates a fresh profile with bundled skills seeded. It gets the current profile's API keys (bot tokens and allowlists left out) and model, and shares the default profile's logins, the same as the Desktop bot page's "Share keys & accounts" default. Run `mybot setup` for its gateway tokens.
+
+If a cloned profile has no model selection of its own, creation inherits the current profile's model without querying the provider's model catalog. The selected provider and model stay pinned to the source selection; URL and credential references still use the new profile's environment. The source's model-level key, key pointer and context-length settings are not copied. Explicit model selections continue to be validated.
+
+- `--isolated-auth` copies the logins (`auth.json`) once instead of sharing them. A profile created from a named profile always gets a copy of that profile's logins; its subscription (single-use OAuth) logins can't be copied, so for those providers the new profile reads the default profile's and `profile create` says so.
+- `--no-credentials` copies no keys, logins or model; run `mybot setup` afterwards.
+
+When a gateway is running for the current profile, `profile create` asks it to make the profile, so the CLI, the dashboard and the Desktop app all create through the same running process. With `HERMES_TUI_GATEWAY_URL` set, the profile is made on that gateway's machine; if it can't be reached the command fails and nothing is created locally. With no gateway running, the profile is made in the terminal's own process, as before.
 
 If you plan to use this profile as a kanban worker (or want the kanban orchestrator to route work to it), pass `--description "<role>"` at create time so the orchestrator knows what it's good at:
 
@@ -93,7 +99,7 @@ Copies **everything** — config, API keys, personality, all memories, skills, p
 
 OAuth logins are shared, not copied
 
-Anthropic (Claude Pro/Max), OpenAI Codex, and xAI OAuth logins use **single-use refresh tokens** — a copy of one is not a second credential, it is the same credential with two owners, and the first profile to refresh it revokes it for every other copy. `--clone-all` (and the dashboard's credential mirroring) therefore drops those OAuth rows from the clone. The new profile keeps reading the login from the root `~/.hermes/auth.json`, and a token refresh performed inside any profile is written back to root, so all profiles stay signed in. Static API keys are copied as usual. To give a profile its own separate OAuth login, run `hermes -p <name> auth add <provider>` inside it. That login is saved in the profile's own `auth.json`, also when root has no login for the provider yet, and from then on the profile uses it instead of the root login; root's `auth.json` is not changed. If the login cannot be saved, the command fails with an error instead of printing `Added`.
+Anthropic (Claude Pro/Max), OpenAI Codex, and xAI OAuth logins use **single-use refresh tokens** — a copy of one is not a second credential, it is the same credential with two owners, and the first profile to refresh it revokes it for every other copy. `--clone-all` (and a logins copy made by `--isolated-auth` or from a named profile) therefore drops those OAuth rows from the copy. The new profile keeps reading the login from the root `~/.hermes/auth.json`, and a token refresh performed inside any profile is written back to root, so all profiles stay signed in. Static API keys are copied as usual. To give a profile its own separate OAuth login, run `hermes -p <name> auth add <provider>` inside it. That login is saved in the profile's own `auth.json`, also when root has no login for the provider yet, and from then on the profile uses it instead of the root login; root's `auth.json` is not changed. If the login cannot be saved, the command fails with an error instead of printing `Added`.
 
 ### Clone from a specific profile
 
@@ -131,7 +137,7 @@ Clones are built in a hidden staging directory beside `profiles/` and published 
 
 Honcho memory + profiles
 
-When Honcho is enabled, clone operations automatically create a dedicated AI peer for the new profile while sharing the same user workspace. Each profile builds its own observations and identity. See [Honcho -- Multi-agent / Profiles](features/memory-providers.md#honcho) for details.
+Memory providers get a hook when a profile that selects them is created or renamed. Honcho (1.2.0 and later) uses it to give a cloned profile its own AI peer in the same user workspace, and keeps that peer on rename; for an imported profile, run `hermes honcho sync`. Each profile builds its own observations and identity. See [Honcho -- Multi-agent / Profiles](features/memory-providers.md#honcho) for details.
 
 ## Using profiles
 

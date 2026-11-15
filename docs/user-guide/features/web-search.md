@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/web-search"
 title: "Web Search & Extract"
-last_crawled: 2026-11-08
+last_crawled: 2026-11-15
 ---
 
 # Web Search & Extract

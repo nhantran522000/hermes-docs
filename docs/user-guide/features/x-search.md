@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/x-search"
 title: "X (Twitter) Search"
-last_crawled: 2026-11-08
+last_crawled: 2026-11-15
 ---
 
 # X (Twitter) Search

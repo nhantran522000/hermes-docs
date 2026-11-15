@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/code-execution"
 title: "Code Execution (Programmatic Tool Calling)"
-last_crawled: 2026-11-08
+last_crawled: 2026-11-15
 ---
 
 # Code Execution (Programmatic Tool Calling)
@@ -189,6 +189,8 @@ What ends a kernel:
 - **Timeout or interrupt.** A cell that hits the timeout (or is interrupted) kills the kernel process and its state is lost on purpose; the result says so and the next call starts a fresh kernel.
 - **`reset=true`.** The agent can pass `reset: true` to discard the kernel's state and start clean. This is also the way to pick up environment changes: a kernel's environment is frozen when it spawns, so a newly allowlisted passthrough variable is invisible until the kernel is reset.
 - **Idle timeout and eviction.** Kernels die with the session, after `code_execution.kernel_idle_timeout` idle seconds (default 1800), or when more than `code_execution.max_session_kernels` (default 4) top-level sessions' kernels are alive and the oldest is evicted (running subagents' kernels do not count against the cap).
+
+**Edited modules.** A kernel keeps every module it has imported, so after a project file is edited the next cell still runs the code that was loaded earlier. When that happens the result carries a warning naming the edited modules (`warning` on the local kernel, `kernel.warning` on remote backends), and the agent can either `importlib.reload()` them or pass `reset: true`. Kernel state is never discarded for this; standard-library and installed packages are not watched.
 
 The security envelope is the same as a one-shot script: environment scrubbing, the tool whitelist, and the per-call tool budget all apply to every cell, and tool-call authority (approvals, session, allow-list) is rebound on each cell.
 

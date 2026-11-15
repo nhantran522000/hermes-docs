@@ -1,7 +1,7 @@
 ---
-source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/media/media-songsee"
+source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/media/media-songsee"
 title: "Songsee"
-last_crawled: 2026-10-25
+last_crawled: 2026-11-15
 ---
 
 # Songsee
@@ -10,15 +10,15 @@ Audio spectrograms/features (mel, chroma, MFCC) via CLI.
 
 ## Skill metadata
 
-|           |                                                              |
-|-----------|--------------------------------------------------------------|
-| Source    | Bundled (installed by default)                               |
-| Path      | `skills/media/songsee`                                       |
-| Version   | `1.0.0`                                                      |
-| Author    | community                                                    |
-| License   | MIT                                                          |
-| Platforms | linux, macos, windows                                        |
-| Tags      | `Audio`, `Visualization`, `Spectrogram`, `Music`, `Analysis` |
+|  |  |
+|----|----|
+| Source | Optional — install with `hermes skills install official/media/songsee` |
+| Path | `optional-skills/media/songsee` |
+| Version | `1.0.0` |
+| Author | community |
+| License | MIT |
+| Platforms | linux, macos, windows |
+| Tags | `Audio`, `Visualization`, `Spectrogram`, `Music`, `Analysis` |
 
 ## Reference: full SKILL.md
 

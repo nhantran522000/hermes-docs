@@ -1,7 +1,7 @@
 ---
-source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/media/media-gif-search"
+source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/media/media-gif-search"
 title: "Gif Search"
-last_crawled: 2026-10-25
+last_crawled: 2026-11-15
 ---
 
 # Gif Search
@@ -10,15 +10,15 @@ Search/download GIFs from Tenor via curl + jq.
 
 ## Skill metadata
 
-|           |                                          |
-|-----------|------------------------------------------|
-| Source    | Bundled (installed by default)           |
-| Path      | `skills/media/gif-search`                |
-| Version   | `1.1.0`                                  |
-| Author    | Hermes Agent                             |
-| License   | MIT                                      |
-| Platforms | linux, macos, windows                    |
-| Tags      | `GIF`, `Media`, `Search`, `Tenor`, `API` |
+|  |  |
+|----|----|
+| Source | Optional — install with `hermes skills install official/media/gif-search` |
+| Path | `optional-skills/media/gif-search` |
+| Version | `1.1.0` |
+| Author | Hermes Agent |
+| License | MIT |
+| Platforms | linux, macos, windows |
+| Tags | `GIF`, `Media`, `Search`, `Tenor`, `API` |
 
 ## Reference: full SKILL.md
 
@@ -101,4 +101,4 @@ Each result has multiple formats under `.media_formats`:
 
 - URL-encode the query: spaces as `+`, special chars as `%XX`
 - For sending in chat, `tinygif` URLs are lighter weight
-- GIF URLs can be used directly in markdown: `![alt](https://github.com/NousResearch/hermes-agent/blob/main/skills/media/gif-search/url)`
+- GIF URLs can be used directly in markdown: `![alt](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/media/gif-search/url)`

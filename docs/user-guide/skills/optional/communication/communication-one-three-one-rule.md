@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/communication/communication-one-three-one-rule"
 title: "One Three One Rule"
-last_crawled: 2026-11-08
+last_crawled: 2026-11-15
 ---
 
 # One Three One Rule

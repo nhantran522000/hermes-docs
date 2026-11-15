@@ -1,7 +1,7 @@
 ---
-source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/software-development/software-development-node-inspect-debugger"
+source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-node-inspect-debugger"
 title: "Node Inspect Debugger"
-last_crawled: 2026-10-25
+last_crawled: 2026-11-15
 ---
 
 # Node Inspect Debugger
@@ -12,14 +12,14 @@ Debug Node.js via --inspect + Chrome DevTools Protocol CLI.
 
 |  |  |
 |----|----|
-| Source | Bundled (installed by default) |
-| Path | `skills/software-development/node-inspect-debugger` |
+| Source | Optional — install with `hermes skills install official/software-development/node-inspect-debugger` |
+| Path | `optional-skills/software-development/node-inspect-debugger` |
 | Version | `1.0.0` |
 | Author | Hermes Agent |
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `debugging`, `nodejs`, `node-inspect`, `cdp`, `breakpoints`, `ui-tui` |
-| Related skills | [`systematic-debugging`](software-development-systematic-debugging.md), [`python-debugpy`](software-development-python-debugpy.md) |
+| Related skills | [`systematic-debugging`](software-development-systematic-debugging.md), [`python-debugpy`](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-python-debugpy) |
 
 ## Reference: full SKILL.md
 
@@ -196,11 +196,11 @@ The TUI is built Ink + tsx. Two common scenarios:
 
 ### Debugging a single Ink component under dev
 
-`ui-tui/package.json` has `npm run dev` (tsx --watch). Add `--inspect-brk` by running tsx directly:
+`ui-tui/package.json` has `pnpm run dev` (tsx --watch). Add `--inspect-brk` by running tsx directly:
 
 ``` bash
 cd <hermes-agent-repo>/ui-tui
-npm run build    # produce dist/ once so transpile isn't needed on first load
+pnpm run build   # produce dist/ once so transpile isn't needed on first load
 node --inspect-brk dist/entry.js
 # In another terminal:
 node inspect -p <node pid>

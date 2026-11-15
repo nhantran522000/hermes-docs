@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/getting-started/termux"
 title: "Hermes on Android with Termux"
-last_crawled: 2026-11-08
+last_crawled: 2026-11-15
 ---
 
 # Hermes on Android with Termux

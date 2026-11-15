@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-baoyu-comic"
 title: "Baoyu Comic"
-last_crawled: 2026-11-08
+last_crawled: 2026-11-15
 ---
 
 # Baoyu Comic

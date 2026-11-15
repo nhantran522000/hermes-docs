@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/use-voice-mode-with-hermes"
 title: "Use Voice Mode with Hermes"
-last_crawled: 2026-11-08
+last_crawled: 2026-11-15
 ---
 
 # Use Voice Mode with Hermes
@@ -174,6 +174,7 @@ voice:
   submit_mode: "direct"  # TUI: direct | draft
   max_recording_seconds: 120
   auto_tts: false
+  auto_tts_mode: "all"  # all (legacy default) | voice_only
   beep_enabled: true
   silence_threshold: 200
   silence_duration: 3.0

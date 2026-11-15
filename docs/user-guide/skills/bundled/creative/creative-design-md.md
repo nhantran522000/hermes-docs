@@ -1,7 +1,7 @@
 ---
-source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/creative/creative-design-md"
+source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-design-md"
 title: "Design Md"
-last_crawled: 2026-10-25
+last_crawled: 2026-11-15
 ---
 
 # Design Md
@@ -12,8 +12,8 @@ Author/validate/export Google's DESIGN.md token spec files.
 
 |  |  |
 |----|----|
-| Source | Bundled (installed by default) |
-| Path | `skills/creative/design-md` |
+| Source | Optional — install with `hermes skills install official/creative/design-md` |
+| Path | `optional-skills/creative/design-md` |
 | Version | `1.1.0` |
 | Author | Hermes Agent |
 | License | MIT |

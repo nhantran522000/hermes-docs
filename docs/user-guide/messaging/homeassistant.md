@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/homeassistant"
 title: "Home Assistant Integration"
-last_crawled: 2026-11-15
+last_crawled: 2026-11-22
 ---
 
 # Home Assistant Integration

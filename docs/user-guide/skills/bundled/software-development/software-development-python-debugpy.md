@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-python-debugpy"
 title: "Python Debugpy"
-last_crawled: 2026-11-15
+last_crawled: 2026-11-22
 ---
 
 # Python Debugpy
@@ -94,11 +94,7 @@ def compute(x, y):
 
 Run the code normally. You land at the `breakpoint()` line with full access to locals.
 
-**Don't forget to remove `breakpoint()` before committing.** Use `git diff` or a pre-commit grep:
-
-``` bash
-rg -n 'breakpoint\(\)' --type py
-```
+**Don't forget to remove `breakpoint()` before committing.** Use `git diff` or `search_files` with `pattern="breakpoint\(\)"`, `file_glob="*.py"`.
 
 ## Recipe 2: Launch a script under pdb (no source edits)
 
@@ -359,10 +355,7 @@ Long-lived. Use `remote-pdb` at a handler, or `debugpy` with `--wait-for-client`
 - [ ] For remote debug, confirm the port is actually listening: `ss -tlnp | grep 5678`
 - [ ] First breakpoint actually hits (if it doesn't, you likely have `PYTHONBREAKPOINT=0`, you're under a parallel/capturing runner, or execution finished before attach)
 - [ ] `where` / `w` shows the expected call stack
-- [ ] Post-debug cleanup: no stray `breakpoint()` / `set_trace()` in committed code
-  ``` bash
-  rg -n 'breakpoint\(\)|set_trace\(|debugpy\.listen' --type py
-  ```
+- [ ] Post-debug cleanup: no stray `breakpoint()` / `set_trace()` in committed code (`search_files` with `pattern="breakpoint\(\)|set_trace\(|debugpy\.listen"`, `file_glob="*.py"`)
 
 ## One-Shot Recipes
 

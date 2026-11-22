@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/memory-provider-plugin"
 title: "Building a Memory Provider Plugin"
-last_crawled: 2026-11-15
+last_crawled: 2026-11-22
 ---
 
 # Building a Memory Provider Plugin
@@ -99,7 +99,7 @@ class MyMemoryProvider(MemoryProvider):
 | `hermes_home` | Active profile's storage directory. |
 | `platform` | Session surface, such as `cli`, `gui`, `acp`, or `telegram`. |
 | `session_title` | Stored session title, when available. A display label is not necessarily a user-selected identity. |
-| `session_title_source` | Stored title provenance, when available: `derived`, `llm`, or `user`. Automatic sources must not be mistaken for explicit identity overrides; missing provenance retains a provider's legacy behavior. Shared constants live in `hermes_state_common.py`. |
+| `session_title_source` | Stored title provenance, when available: `derived`, `llm`, or `user`. Automatic sources must not be mistaken for explicit identity overrides; missing provenance retains a provider's legacy behavior. The values are `persistence.conversation.sessions.TitleSource`. |
 | `cwd` | Non-empty logical workspace supplied as `AIAgent(cwd=...)`, available before provider initialization. Omitted for `None` or an empty string. |
 | `gateway_session_key` | Stable messaging-chat identity for per-chat session isolation. |
 | `user_id`, `user_id_alt`, `user_name`, `chat_id` | Gateway identity fields, included when present. |
@@ -152,7 +152,7 @@ Desktop/TUI workspace changes synchronize the live agent's `session_cwd` through
 | `on_profile_created(profile_name, hermes_home)` | A profile selecting your provider was created (a clone carries `memory.provider`), from the CLI, dashboard or Desktop | Per-profile state: a peer, a host entry |
 | `on_profile_renamed(old_name, new_name, hermes_home)` | That profile was renamed (`hermes_home` is the new directory) | Re-key state stored under the old name |
 
-The two profile hooks run on an uninitialized instance with that profile's home and its own secrets bound: its `.env` plus its configured secret sources (1Password and the like). A key it lacks reads as unset: the caller's environment is never used. An exception (`SystemExit` included) is logged and never fails the create or rename. They run inside the create/rename request on every surface, so do network work on a background thread. Under `plugins.isolation: host`, a plugin host started only for the hook is stopped when it returns.
+The two profile hooks run on an uninitialized instance with that profile's home and its own secrets bound: its `.env` plus its configured secret sources (1Password and the like). A key it lacks reads as unset: the caller's environment is never used. An exception (`SystemExit` included) is logged and never fails the create or rename. They run inside the create/rename request on every surface, so do network work on a background thread. Under `plugins.isolation: host` they run in a plugin host of their own, separate from the profile's shared host and stopped when they return, so module-level state from the shared host's import isn't visible to them.
 
 For native `replace` and `remove`, `metadata["previous_content"]` contains the full entry selected under the native-store lock. Notifications are emitted only after the complete write or batch succeeds. Batch notifications preserve operation order; each operation's previous content reflects earlier operations in that batch. `old_text` is the caller's search text, not the identity of the changed entry. Older Hermes versions can omit `previous_content`. Providers that require exact identity should skip destructive mirroring when it is absent.
 

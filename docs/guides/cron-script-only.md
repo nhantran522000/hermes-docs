@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/cron-script-only"
 title: "Script-Only Cron Jobs"
-last_crawled: 2026-11-15
+last_crawled: 2026-11-22
 ---
 
 # Script-Only Cron Jobs

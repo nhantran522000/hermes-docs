@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/run-hermes-with-nous-portal"
 title: "Run Hermes Agent with Nous Portal"
-last_crawled: 2026-11-15
+last_crawled: 2026-11-22
 ---
 
 # Run Hermes Agent with Nous Portal

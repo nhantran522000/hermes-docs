@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/gateway-internals"
 title: "Gateway Internals"
-last_crawled: 2026-11-15
+last_crawled: 2026-11-22
 ---
 
 # Gateway Internals
@@ -140,7 +140,7 @@ A running gateway and an installed OS service are different things. `hermes gate
 
 The profile's `gateway.service_install_choice` stores `null`, `install`, or `decline`. An unset value is not permission to install. Declining records `decline` without creating, enabling, or removing a service. In the gateway wizard, choosing **Start now** but declining service installation launches an unmanaged gateway; it does not create a disabled service. Without service persistence, messaging and scheduled work stop at logout/reboot. Jobs cannot run while the host is off.
 
-Noninteractive setup and imports do not install a missing service, even when the imported config says `install`. Existing installed services remain authoritative and can be started regardless of the saved preference. To opt in explicitly later, run `hermes gateway install`; the choice is recorded only after successful installation. To be asked again during setup, reset the choice with `hermes config set gateway.service_install_choice null`.
+Noninteractive setup and imports do not install a missing service, even when the imported config says `install`. Existing installed services remain authoritative and can be started regardless of the saved preference. To opt in explicitly later, run `hermes gateway install`; the choice is recorded only after successful installation. The installers' step after setup, `hermes gateway install --if-missing`, is not a second opt-in: it installs nothing after a recorded decline and asks the same question when setup never did. To be asked again during setup, reset the choice with `hermes config set gateway.service_install_choice null`.
 
 Setup orchestration lives in `hermes_cli/gateway_setup_service.py`. Its `ensure_gateway_service` helper is not a general runtime discovery or auto-start API: ordinary calls never reinstall a missing service based only on stored preference.
 
@@ -501,7 +501,7 @@ Cron execution has its own session. Eligible continuable deliveries may mirror o
 
 **It binds the whole install.** The sign-in writes the singleton `providers.nous`, so whoever approves the code owns this gateway's inference and connectors for every chat it serves. Slash gating is opt-in (`gateway/slash_access.py`): with no `allow_admin_from` set, every user allowed to DM the bot can run it. Operators of shared gateways must set it.
 
-The handler returns its ack at once and drains `anon_auth.run_sign_in` on a **private single-worker executor** (`_login_executor`), never the shared 10-thread gateway pool — the token poll can last the code's full expiry, and a live worker in the shared pool makes shutdown skip the SessionDB close/checkpoint. One attempt per process, stamped with the identity that started it: the same identity's second `/login` cancels the first (the loser ends with the cancelled copy pushed into its own chat); a different identity is refused. `task.cancel()` cannot interrupt a blocking poll inside a worker thread, so shutdown and the replacement both work through `attempt.cancelled`, which the token poll checks on a ≤1 s tick and once more before the save. A cancelled attempt saves nothing. A shutdown-cancelled attempt pushes nothing — the task is dying and its adapters may already be gone. The completion copy carries what the free tier's handoff moved.
+The handler returns its ack at once and drains `anon_auth.run_sign_in` on a **private single-worker executor** (`_login_executor`), never the shared 10-thread gateway pool — the token poll can last the code's full expiry, and a live worker in the shared pool makes shutdown skip the session store's close/checkpoint. One attempt per process, stamped with the identity that started it: the same identity's second `/login` cancels the first (the loser ends with the cancelled copy pushed into its own chat); a different identity is refused. `task.cancel()` cannot interrupt a blocking poll inside a worker thread, so shutdown and the replacement both work through `attempt.cancelled`, which the token poll checks on a ≤1 s tick and once more before the save. A cancelled attempt saves nothing. A shutdown-cancelled attempt pushes nothing — the task is dying and its adapters may already be gone. The completion copy carries what the free tier's handoff moved.
 
 On completion the handler **evicts** every cached agent still on `nous/welcome` and clears any session model override pinned to it. It does not switch agents in place and does not write a model override: `settle_after_upgrade` already moved `model.default`/`model.base_url` in the config, every turn re-resolves the config and the credentials, and `_agent_config_signature` already forces a rebuild when the route changes — so an in-place swap buys no cache warmth and an override would pin an expiring access token that nothing refreshes.
 

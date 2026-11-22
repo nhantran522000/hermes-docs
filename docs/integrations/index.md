@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/integrations"
 title: "Integrations"
-last_crawled: 2026-11-15
+last_crawled: 2026-11-22
 ---
 
 # Integrations
@@ -122,6 +122,10 @@ Each platform's setup page walks through what to do once you're there.
 
 - **[Plugin System](../user-guide/features/plugins.md)** — Extend Hermes with custom tools, lifecycle hooks, and CLI commands without modifying core code. Plugins are discovered from `~/.hermes/plugins/`, project-local `.hermes/plugins/`, and pip-installed entry points.
 - **[Build a Plugin](../developer-guide/plugins.md)** — Step-by-step guide for creating Hermes plugins with tools, hooks, and CLI commands.
+
+## Observability
+
+- **[NeMo Relay](https://hermes-agent.nousresearch.com/docs/integrations/nemo-relay)** — Inspect model and tool calls, export ATOF or ATIF data, send OpenTelemetry traces, and configure Relay plugins.
 
 ## Training & Evaluation
 

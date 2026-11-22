@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/productivity/productivity-teams-meeting-pipeline"
 title: "Teams Meeting Pipeline"
-last_crawled: 2026-11-15
+last_crawled: 2026-11-22
 ---
 
 # Teams Meeting Pipeline

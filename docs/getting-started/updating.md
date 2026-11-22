@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/getting-started/updating"
 title: "Updating & Uninstalling"
-last_crawled: 2026-11-15
+last_crawled: 2026-11-22
 ---
 
 # Updating & Uninstalling

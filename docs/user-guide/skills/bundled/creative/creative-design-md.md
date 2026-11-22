@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-design-md"
 title: "Design Md"
-last_crawled: 2026-11-15
+last_crawled: 2026-11-22
 ---
 
 # Design Md

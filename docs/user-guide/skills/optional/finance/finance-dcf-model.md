@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/finance/finance-dcf-model"
 title: "Dcf Model"
-last_crawled: 2026-11-15
+last_crawled: 2026-11-22
 ---
 
 # Dcf Model

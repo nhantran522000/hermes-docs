@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/codex-app-server-runtime"
 title: "Codex App-Server Runtime"
-last_crawled: 2026-11-15
+last_crawled: 2026-11-22
 ---
 
 # Codex App-Server Runtime

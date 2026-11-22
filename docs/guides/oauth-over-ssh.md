@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/oauth-over-ssh"
 title: "OAuth over SSH / Remote Hosts"
-last_crawled: 2026-11-15
+last_crawled: 2026-11-22
 ---
 
 # OAuth over SSH / Remote Hosts

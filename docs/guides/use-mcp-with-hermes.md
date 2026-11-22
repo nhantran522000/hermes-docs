@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/use-mcp-with-hermes"
 title: "Use MCP with Hermes"
-last_crawled: 2026-11-15
+last_crawled: 2026-11-22
 ---
 
 # Use MCP with Hermes

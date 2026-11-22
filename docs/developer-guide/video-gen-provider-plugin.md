@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/video-gen-provider-plugin"
 title: "Building a Video Generation Provider Plugin"
-last_crawled: 2026-11-15
+last_crawled: 2026-11-22
 ---
 
 # Building a Video Generation Provider Plugin
@@ -181,6 +181,8 @@ The tool exposes one schema across every backend. Providers ignore parameters th
 There is deliberately no `model` parameter: the backend and model are user configuration (`video_gen.provider` / `video_gen.model`), never an agent choice. Your `generate()` still receives `model=` — it is the configured model, resolved by the tool layer.
 
 The provider's `capabilities()` advertises which of these are honored. The agent sees the active backend's capabilities in the tool description, dynamically rebuilt when the user changes backend via `hermes tools`.
+
+Local image paths never reach your `generate()`: the tool layer reads them through Hermes' guarded resolver and passes `data:image/...;base64,...` URLs (HTTPS URLs and existing `data:` URLs arrive unchanged). If your API caps the request body, return `"max_inline_image_chars": N` from `capabilities()` and the tool layer downscales inlined images until they fit N characters in total; without it, images are sent at full size.
 
 ## Model families and endpoint routing (the FAL pattern)
 

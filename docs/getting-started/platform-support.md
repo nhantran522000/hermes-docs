@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/getting-started/platform-support"
 title: "Platform Support"
-last_crawled: 2026-11-15
+last_crawled: 2026-11-22
 ---
 
 # Platform Support
@@ -36,7 +36,7 @@ PRs will be accepted to fix issues with them, but they will take precedence belo
 
 ### Build targets and support priority
 
-Releases build the macOS desktop bundle for Apple Silicon (`arm64`) only; no release or CI workflow builds or tests an Intel macOS (`x64`) bundle. The macOS update feed is arm64-only, so Intel Macs installed from an older desktop bundle get no update. The Termux APT package is **not built by default**: a release includes it only when it is cut with `release.py release --with termux`. A release without Termux leaves the Termux APT channel on its previous release. The `Hermes-Setup.dmg` bootstrap installer is built for Apple Silicon only, so on an Intel Mac it reports "not supported on this Mac". Intel Macs can install the [CLI](installation.md#linux--macos--wsl2) and run `hermes desktop`. Linux desktop packaging is disabled in the release workflow, although local AppImage builds and native Linux PM bundle checks exist.
+Releases build the macOS desktop bundle for Apple Silicon (`arm64`) only; no release or CI workflow builds or tests an Intel macOS (`x64`) bundle. The macOS update feed is arm64-only, so Intel Macs installed from an older desktop bundle get no update. The Termux APT package is **not built by default**: a release includes it only when it is cut with `release.py release --with termux`. A release without Termux leaves the Termux APT channel on its previous release. The `Hermes-Setup.dmg` bootstrap installer is built for Apple Silicon only, so on an Intel Mac it reports "not supported on this Mac". Intel Macs can install the [CLI](installation.md#linux--macos--wsl2) and run `hermes desktop`. Linux desktop AppImages are built on canary tags as diagnostic artifacts that no release offers yet; local AppImage builds and native Linux PM bundle checks exist.
 
 ## Unsupported
 

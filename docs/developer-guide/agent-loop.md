@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/agent-loop"
 title: "Agent Loop Internals"
-last_crawled: 2026-11-15
+last_crawled: 2026-11-22
 ---
 
 # Agent Loop Internals
@@ -218,7 +218,7 @@ The fallback system also covers auxiliary tasks independently — vision, compre
 
 After each turn:
 
-- Messages are saved to the session store (SQLite via `hermes_state.py`)
+- Messages are saved to the session store (SQLite through the storage interface in `persistence/`)
 - Memory changes are flushed to `MEMORY.md` / `USER.md`
 - The session can be resumed later via `/resume` or `hermes chat --resume`
 

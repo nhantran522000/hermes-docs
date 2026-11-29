@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/reference/mcp-config-reference"
 title: "MCP Config Reference"
-last_crawled: 2026-11-22
+last_crawled: 2026-11-29
 ---
 
 # MCP Config Reference
@@ -304,7 +304,7 @@ Notes:
 After changing MCP config, reload servers with:
 
 ``` text
-/reload-mcp
+/reload mcp
 ```
 
 ## Tool naming

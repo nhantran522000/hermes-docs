@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/integrations/providers"
 title: "LLM and Model Providers"
-last_crawled: 2026-11-22
+last_crawled: 2026-11-29
 ---
 
 # LLM and Model Providers
@@ -52,7 +52,7 @@ You need at least one way to connect to an LLM. Use `hermes model` to switch pro
 | **AWS Bedrock** | `hermes model` → "AWS Bedrock" (provider: `bedrock`; standard AWS credentials chain via boto3) |
 | **NVIDIA Build** | `NVIDIA_API_KEY` in `~/.hermes/.env` (provider: `nvidia`; NIM-hosted models on build.nvidia.com) |
 | **Ollama Cloud** | `hermes model` → "Ollama Cloud" (provider: `ollama-cloud`; cloud-hosted Ollama API) |
-| **Qwen OAuth** | `hermes model` → "Qwen OAuth" (provider: `qwen-oauth`; browser PKCE login) |
+| **Qwen OAuth** | Discontinued: Qwen ended the free tier on 2026-04-15. Use Alibaba Cloud (Token Plan), Alibaba Cloud (Coding Plan) or Qwen Cloud instead (see [Qwen Portal (OAuth)](#qwen-portal-oauth)) |
 | **MiniMax OAuth** | `hermes model` → "MiniMax (OAuth)" (provider: `minimax-oauth`; browser PKCE login) |
 | **StepFun** | `STEPFUN_API_KEY` in `~/.hermes/.env` (provider: `stepfun`) |
 | **LM Studio** | `hermes model` → "LM Studio" (provider: `lmstudio`, optional `LM_API_KEY`) |
@@ -304,7 +304,7 @@ When using the Z.AI / GLM provider, Hermes automatically probes multiple endpoin
 
 Select `gpt-6.2-astra` or `gpt-6.2-sol` with `hermes model` under **OpenAI API** (API key) or **OpenAI Codex** (ChatGPT subscription). Explicit model selections are unchanged. When no model is configured, OpenAI API defaults to `gpt-6.2-sol`. Codex can use the account's catalog when available, with `gpt-6-sol` as its curated offline fallback. The Codex picker shows GPT-6.2 when the account's catalog offers it. If your ChatGPT plan doesn't include GPT-6.2, select `gpt-6-sol` instead.
 
-If your plan includes GPT-6.2 but the optional [Codex app-server runtime](../user-guide/features/codex-app-server-runtime.md) rejects it on an older binary, update the binary Hermes launches (including any explicit `model.codex_bin` path) to a compatible release, such as [0.169.1](https://github.com/openai/codex/releases/tag/rust-v0.169.1). Alternatively, use `/codex-runtime auto` and start a fresh session to use Hermes' native route. Neither option changes your plan's model access.
+If your plan includes GPT-6.2 but the optional [Codex app-server runtime](../user-guide/features/codex-app-server-runtime.md) rejects it on an older binary, update the binary Hermes launches (including any explicit `model.codex_bin` path) to a compatible release, such as [0.169.1](https://github.com/openai/codex/releases/tag/rust-v0.169.1). Alternatively, use `/model --runtime auto` and start a fresh session to use Hermes' native route. Neither option changes your plan's model access.
 
 Both models use Responses for tool calling, accept text and images, and support reasoning efforts `low`, `medium`, `high`, `xhigh`, and `max`. An explicit `none` or `minimal` effort is clamped to `low`; disabling reasoning omits the unsupported disable field.
 
@@ -449,18 +449,13 @@ vertex:
 
 ### Qwen Portal (OAuth)
 
-Alibaba's Qwen Portal with browser-based OAuth login. Pick **Qwen OAuth (Portal)** in `hermes model`, sign in through the browser, and Hermes persists the refresh token.
+Discontinued
 
-``` bash
-hermes model
-# → pick "Qwen OAuth (Portal)"
-# → browser opens; sign in with your Alibaba account
-# → confirm — credentials are saved to ~/.hermes/auth.json
+Qwen ended the Qwen OAuth free tier on 2026-04-15, and current Qwen CLI no longer offers the login or writes `~/.qwen/oauth_creds.json`. New logins cannot complete. To keep using Qwen models, pick an API-key provider in `hermes model`: **Alibaba Cloud (Token Plan)** (`alibaba-token-plan`), **Alibaba Cloud (Coding Plan)** (`alibaba-coding-plan`) or **Qwen Cloud** (`alibaba`, `DASHSCOPE_API_KEY`). Qwen Plus subscription logins (`~/.qwen/subscription_credentials.json`) are not supported yet ([\#156945](https://github.com/NousResearch/hermes-agent/issues/156945)).
 
-hermes chat   # uses portal.qwen.ai/v1 endpoint
-```
+`qwen-oauth` reads the token file the old Qwen CLI free-tier login wrote (`~/.qwen/oauth_creds.json`) and keeps working only while an existing token from that login is still accepted. Hermes refreshes that token in place but cannot create a new login.
 
-Or configure `config.yaml`:
+To use an existing token, configure `config.yaml`:
 
 ``` yaml
 model:
@@ -472,7 +467,7 @@ Set `HERMES_QWEN_BASE_URL` only if the portal endpoint relocates (default: `http
 
 Qwen OAuth vs Qwen Cloud (Alibaba DashScope)
 
-`qwen-oauth` uses the consumer-facing Qwen Portal with OAuth login — ideal for individual users. The `alibaba` provider uses Qwen Cloud (Alibaba DashScope) with a `DASHSCOPE_API_KEY` — ideal for programmatic / production workloads. Both route to Qwen-family models but live at different endpoints.
+`qwen-oauth` used the consumer Qwen Portal through the old Qwen CLI login, which is discontinued. The `alibaba` provider uses Qwen Cloud (Alibaba DashScope) with a `DASHSCOPE_API_KEY`, and `alibaba-token-plan` / `alibaba-coding-plan` use Alibaba Cloud's subscription keys. Both route to Qwen-family models but live at different endpoints.
 
 ### Alibaba Cloud (Coding Plan)
 

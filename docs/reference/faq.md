@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/reference/faq"
 title: "FAQ & Troubleshooting"
-last_crawled: 2026-11-22
+last_crawled: 2026-11-29
 ---
 
 # FAQ & Troubleshooting
@@ -632,7 +632,7 @@ mcp_servers:
 - Ensure the server responds to the `tools/list` RPC method
 - Review any `tools.include`, `tools.exclude`, `tools.resources`, `tools.prompts`, or `enabled` settings under that server
 - Remember that resource/prompt utility tools are only registered when the session actually supports those capabilities
-- Use `/reload-mcp` after changing config
+- Use `/reload mcp` after changing config
 
 ``` bash
 # Verify MCP servers are configured

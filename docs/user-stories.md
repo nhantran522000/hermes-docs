@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-stories"
 title: "User Stories & Use Cases"
-last_crawled: 2026-11-22
+last_crawled: 2026-11-29
 ---
 
 # User Stories & Use Cases

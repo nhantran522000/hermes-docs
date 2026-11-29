@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/daily-briefing-bot"
 title: "Tutorial: Build a Daily Briefing Bot"
-last_crawled: 2026-11-22
+last_crawled: 2026-11-29
 ---
 
 # Tutorial: Build a Daily Briefing Bot

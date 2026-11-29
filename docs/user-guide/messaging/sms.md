@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/sms"
 title: "SMS Setup (Twilio)"
-last_crawled: 2026-11-22
+last_crawled: 2026-11-29
 ---
 
 # SMS Setup (Twilio)

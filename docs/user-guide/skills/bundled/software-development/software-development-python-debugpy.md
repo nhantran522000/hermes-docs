@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-python-debugpy"
 title: "Python Debugpy"
-last_crawled: 2026-11-22
+last_crawled: 2026-11-29
 ---
 
 # Python Debugpy

@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/docker"
 title: "Hermes Docker Setup"
-last_crawled: 2026-11-22
+last_crawled: 2026-11-29
 ---
 
 # Hermes Docker Setup
@@ -694,7 +694,9 @@ Chromium is staged through PM, not `npx playwright install`. The build records i
 
 Every image, including the unsuffixed (non-`-desktop`) tags, carries the full Chromium build rather than Playwright's lighter headless shell: one pinned, checksummed browser serves both headless browsing and headed Bot Screen sessions. The cost is image size — the full build is larger than the headless shell earlier images shipped.
 
-Opt-in backend SDKs (Edge TTS, Firecrawl, Exa, platform adapters, plugin dependencies) install on first use into PM dependency generations under `/opt/data/installs`, so they survive container recreation and image updates. The image's own `/opt/hermes/.venv` is never modified. On each boot the container re-resolves the recorded selection against the new image's lock before services start; if that fails (for example offline), it boots the image's own environment and keeps the recorded extras for the next boot or install. Set `security.allow_lazy_installs: false` to refuse on-demand installs. The old `lazy-packages` overlay is not used.
+Opt-in backend SDKs (Edge TTS, Firecrawl, Exa, platform adapters, plugin dependencies) install on first use into PM dependency generations under `/opt/data/installs`, so they survive container recreation and image updates. The image's own `/opt/hermes/.venv` is never modified. On each boot the container re-resolves the recorded selection against the new image's lock before services start. A selection the image already ships boots the image's own environment, and its copy on the volume is collected once it is a day old. Otherwise it rebuilds, but only when the data volume has room for the rebuild (the image's uv cache it merges plus 256 MB). If the rebuild fails (for example offline), there is no room, or the check itself fails (for example an unreadable `config.yaml` or plugin manifest, even on a restart of the same image), it boots the image's own environment and keeps the recorded extras. Extras and plugin dependencies the image doesn't ship are then missing until a later boot or install rebuilds them; the generation that held them is collected once it is a day old. Set `security.allow_lazy_installs: false` to refuse on-demand installs. The old `lazy-packages` overlay is not used.
+
+Before services start, the container also installs the catalog's default plugins (`default: true` entries) that `/opt/data` does not have yet, with a 300-second cap. Start waits only for the kinds read once when a process starts (model and memory providers, tools, hooks, skills, commands). Default `category: platform` plugins install after them in the background while the gateway boots, and the running gateway starts each platform's adapter as its plugin lands, without a restart. The outcome of every install is in `/opt/data/logs/default-plugins.log`. A home with `security.allow_lazy_installs: false` fetches none of them.
 
 Image provenance lives at `/etc/hermes/image-provenance.json`, outside both the source and data mounts. The build stamp lives at `/opt/hermes/install-stamp.json`. A local build without a supplied stamp reports an unknown revision rather than inventing a commit. `hermes update` refuses image-owned code changes; replace the image to update the application.
 

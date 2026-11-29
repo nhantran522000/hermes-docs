@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/gateway-internals"
 title: "Gateway Internals"
-last_crawled: 2026-11-22
+last_crawled: 2026-11-29
 ---
 
 # Gateway Internals
@@ -48,7 +48,7 @@ An interrupted started admission becomes `unknown` and pauses its session's FIFO
 
 Authenticated local sessions accept `slash.exec({session_id, command})` and `command.dispatch({session_id, name, arg})`. Both use the existing command registry and gateway handlers, without a legacy slash worker or second execution runtime. An optional `profile` selector must match the owning daemon's profile. Caller source and routing overrides are rejected; another authenticated actor cannot operate the session.
 
-Supported read commands are `/help`, `/commands`, `/status`, `/context`, `/version`, and `/whoami` (`session:read`). `/title` requires `session:control`, even for a query, and retains the existing busy rejection. Registry aliases work. Handler results use `{type: "exec", output}`.
+Supported read commands are `/help` (including `/help <page>`), `/status`, `/context`, `/version`, and `/whoami` (`session:read`). `/title` requires `session:control`, even for a query, and retains the existing busy rejection. Registry aliases work. Handler results use `{type: "exec", output}`.
 
 Skill names and configured quick-command aliases to supported commands or skills are resolved in the owner's profile. Skill resolution requires `session:submit` and returns `{type: "skill", name, message, display}`. Desktop/Ink send the expanded message through their normal identified `prompt.submit`; resolution is not an admission ACK. The authority's durable FIFO owns retries and execution, and skill content remains a user message without changing the cached system prefix.
 
@@ -155,6 +155,7 @@ Before requesting a service start, `ensure` checks its canonical profile directo
 - `profile_mismatch`: the installed service selects a different home or profile. Inspect the selected service's `HERMES_HOME` and command-line profile selector; use the matching profile or explicitly repair the service configuration.
 - `service_account_mismatch`: the service belongs to another account. Run the client as that account, or explicitly configure a service for the intended user.
 - `service_identity_unverified`: the manager did not expose enough identity data, or the definition uses unsupported dynamic configuration. Inspect it with `systemctl [--user] show <unit> --all`, `launchctl print <domain>/<label>`, or `schtasks /Query /TN <task> /XML`. Linux environment files, PAM/dynamic users, start-time hooks and alternate root filesystems require operator review; arbitrary shell launchers and modified Windows launcher scripts are not interpreted by `ensure`. Restore an explicit supported definition through an intentional service-management operation before retrying.
+- `profile_runs_elsewhere` (state `inaccessible`): a plugin runs this profile's backend somewhere other than this host and has marked it under `<hermes root>/profiles_run_elsewhere/<profile>.json`. `detail` names the profile and the plugin. Turn it off in that plugin to run the profile here.
 
 These refusals do not start a service, rewrite configuration, or launch an unmanaged replacement. Standard explicitly bound default and custom-root installs remain eligible; a successful start request still must pass live readiness checks.
 
@@ -375,16 +376,12 @@ plugins/platforms/                  # plugin-packaged adapters (one dir each)
 ├── mattermost/adapter.py   # Mattermost WebSocket API
 ├── email/adapter.py        # Email via IMAP/SMTP
 ├── sms/adapter.py          # SMS via Twilio
-├── dingtalk/adapter.py     # DingTalk WebSocket
 ├── feishu/adapter.py       # Feishu/Lark WebSocket or webhook
-├── wecom/adapter.py        # WeCom (WeChat Work) callback
 ├── line/adapter.py         # LINE Messaging API
 ├── teams/adapter.py        # Microsoft Teams
 ├── signal/adapter.py       # Signal via signal-cli HTTP daemon (SSE + JSON-RPC)
 ├── irc/adapter.py          # IRC (canonical scoped-lock example)
 ├── bluebubbles/adapter.py  # Apple iMessage via BlueBubbles macOS server
-├── weixin/adapter.py       # Weixin (personal WeChat) via iLink Bot API
-├── qqbot/                  # QQ Bot (Tencent QQ) via Official API v2
 └── …                       # google_chat, ntfy, photon, raft, simplex, …
 
 gateway/platforms/                  # core base + HTTP ingress adapters

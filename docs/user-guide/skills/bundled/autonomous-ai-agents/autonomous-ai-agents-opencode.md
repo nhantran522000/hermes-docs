@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-opencode"
 title: "Opencode"
-last_crawled: 2026-11-22
+last_crawled: 2026-11-29
 ---
 
 # Opencode

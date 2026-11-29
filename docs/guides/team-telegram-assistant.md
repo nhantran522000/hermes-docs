@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/team-telegram-assistant"
 title: "Set Up a Team Telegram Assistant"
-last_crawled: 2026-11-22
+last_crawled: 2026-11-29
 ---
 
 # Set Up a Team Telegram Assistant

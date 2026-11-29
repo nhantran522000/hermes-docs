@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/reference/optional-skills-catalog"
 title: "Optional Skills Catalog"
-last_crawled: 2026-11-22
+last_crawled: 2026-11-29
 ---
 
 # Optional Skills Catalog

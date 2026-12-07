@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/fallback-providers"
 title: "Fallback Providers"
-last_crawled: 2026-11-29
+last_crawled: 2026-12-06
 ---
 
 # Fallback Providers
@@ -205,7 +205,7 @@ fallback_providers:
 ``` yaml
 fallback_providers:
   - provider: openai-codex
-    model: gpt-5.4
+    model: gpt-6-sol
 ```
 
 ### Where Fallback Works

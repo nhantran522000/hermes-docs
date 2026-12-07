@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/extending-the-cli"
 title: "Extending the CLI"
-last_crawled: 2026-11-29
+last_crawled: 2026-12-06
 ---
 
 # Extending the CLI

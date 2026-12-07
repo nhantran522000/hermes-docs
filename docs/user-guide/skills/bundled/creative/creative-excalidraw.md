@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/creative/creative-excalidraw"
 title: "Excalidraw"
-last_crawled: 2026-09-13
+last_crawled: 2026-12-06
 ---
 
 # Excalidraw
@@ -12,8 +12,8 @@ Hand-drawn Excalidraw JSON diagrams (arch, flow, seq).
 
 |  |  |
 |----|----|
-| Source | Bundled (installed by default) |
-| Path | `skills/creative/excalidraw` |
+| Source | Optional — install with `hermes skills install official/creative/excalidraw` |
+| Path | `optional-skills/creative/excalidraw` |
 | Version | `1.0.1` |
 | Author | Hermes Agent |
 | License | MIT |

@@ -1,677 +1,290 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mlops/mlops-inference-outlines"
-title: "Outlines"
-last_crawled: 2026-10-25
+title: "Optional Skills Catalog"
+last_crawled: 2026-12-06
 ---
 
-# Outlines
+# Optional Skills Catalog
 
-Outlines: structured JSON/regex/Pydantic LLM generation.
-
-## Skill metadata
-
-|  |  |
-|----|----|
-| Source | Optional — install with `hermes skills install official/mlops/outlines` |
-| Path | `optional-skills/mlops/inference/outlines` |
-| Version | `1.0.1` |
-| Author | Orchestra Research |
-| License | MIT |
-| Dependencies | `outlines`, `transformers`, `vllm`, `pydantic` |
-| Platforms | linux, macos, windows |
-| Tags | `Prompt Engineering`, `Outlines`, `Structured Generation`, `JSON Schema`, `Pydantic`, `Local Models`, `Grammar-Based Generation`, `vLLM`, `Transformers`, `Type Safety` |
-
-## Reference: full SKILL.md
-
-info
-
-The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
-
-# Outlines: Structured Text Generation
-
-## When to Use This Skill
-
-Use Outlines when you need to:
-
-- **Guarantee valid JSON/XML/code** structure during generation
-- **Use Pydantic models** for type-safe outputs
-- **Support local models** (Transformers, llama.cpp, vLLM)
-- **Maximize inference speed** with zero-overhead structured generation
-- **Generate against JSON schemas** automatically
-- **Control token sampling** at the grammar level
-
-**GitHub Stars**: 12,000+ \| **From**: dottxt.ai (formerly .txt)
-
-> **API note (Outlines 1.x):** This skill targets the current v1 API. The pre-1.0 helpers (`outlines.models.transformers(...)`, `outlines.generate.json/choice/regex/...`) have been **removed**. In v1 you create a model with `outlines.from_transformers(...)` (or `from_vllm`, `from_llamacpp`, `from_openai`) and then **call the model directly** with an output type: `model(prompt, output_type)`. JSON/Pydantic outputs are returned as a **JSON string** — validate with `YourModel.model_validate_json(result)`.
-
-## Installation
+Optional skills ship with hermes-agent under `optional-skills/` but are **not active by default**. Install them explicitly:
 
 ``` bash
-# Base installation
-pip install outlines
-
-# With specific backends
-pip install outlines transformers  # Hugging Face models
-pip install outlines llama-cpp-python  # llama.cpp
-pip install outlines vllm  # vLLM for high-throughput
+hermes skills install official/<category>/<skill>
 ```
 
-## Quick Start
+For example:
 
-### Basic Example: Classification
-
-``` python
-import outlines
-from typing import Literal
-from transformers import AutoModelForCausalLM, AutoTokenizer
-
-MODEL_NAME = "microsoft/Phi-3-mini-4k-instruct"
-
-# v1: wrap a Transformers model + tokenizer
-model = outlines.from_transformers(
-    AutoModelForCausalLM.from_pretrained(MODEL_NAME, device_map="auto"),
-    AutoTokenizer.from_pretrained(MODEL_NAME),
-)
-
-# Call the model directly with an output type
-prompt = "Sentiment of 'This product is amazing!': "
-sentiment = model(prompt, Literal["positive", "negative", "neutral"])
-
-print(sentiment)  # "positive" (guaranteed one of these)
+``` bash
+hermes skills install official/blockchain/solana
+hermes skills install official/mlops/flash-attention
 ```
 
-### With Pydantic Models
+Each skill below links to a dedicated page with its full definition, setup, and usage.
 
-``` python
-from pydantic import BaseModel
-import outlines
-from transformers import AutoModelForCausalLM, AutoTokenizer
+To uninstall:
 
-class User(BaseModel):
-    name: str
-    age: int
-    email: str
-
-MODEL_NAME = "microsoft/Phi-3-mini-4k-instruct"
-model = outlines.from_transformers(
-    AutoModelForCausalLM.from_pretrained(MODEL_NAME, device_map="auto"),
-    AutoTokenizer.from_pretrained(MODEL_NAME),
-)
-
-# Generate structured output (returns a JSON string)
-prompt = "Extract user: John Doe, 30 years old, john@example.com"
-result = model(prompt, User, max_new_tokens=200)
-
-user = User.model_validate_json(result)  # parse into the Pydantic model
-print(user.name)   # "John Doe"
-print(user.age)    # 30
-print(user.email)  # "john@example.com"
+``` bash
+hermes skills uninstall <skill-name>
 ```
 
-## Core Concepts
-
-### 1. Constrained Token Sampling
-
-Outlines constrains token generation at the logit level using a compiled automaton derived from your output type.
-
-**How it works:**
-
-1.  Convert the output type (JSON/Pydantic/regex/`Literal`) to a schema/grammar
-2.  Compile the grammar into a token-level automaton
-3.  Filter invalid tokens at each step during generation
-4.  Fast-forward when only one valid token exists
-
-**Benefits:**
-
-- **Zero overhead**: Filtering happens at token level
-- **Speed improvement**: Fast-forward through deterministic paths
-- **Guaranteed validity**: Invalid outputs impossible
-
-``` python
-import outlines
-from pydantic import BaseModel
-from transformers import AutoModelForCausalLM, AutoTokenizer
-
-class Person(BaseModel):
-    name: str
-    age: int
-
-model = outlines.from_transformers(
-    AutoModelForCausalLM.from_pretrained("microsoft/Phi-3-mini-4k-instruct", device_map="auto"),
-    AutoTokenizer.from_pretrained("microsoft/Phi-3-mini-4k-instruct"),
-)
-
-result = model("Generate person: Alice, 25", Person)
-person = Person.model_validate_json(result)
-```
-
-### 2. Output Types
-
-In v1 you pass the desired **output type** directly as the second argument.
-
-#### Multiple choice (`Literal`)
-
-``` python
-from typing import Literal
-
-sentiment = model("Review: This is great!", Literal["positive", "negative", "neutral"])
-# Result: one of the three choices
-```
-
-#### JSON via Pydantic
-
-``` python
-from pydantic import BaseModel
-
-class Product(BaseModel):
-    name: str
-    price: float
-    in_stock: bool
-
-result = model("Extract: iPhone 15, $999, available", Product)
-product = Product.model_validate_json(result)  # valid Product instance
-```
-
-#### Regex (pass a regex string)
-
-``` python
-# Generate text matching a regex pattern
-phone = model("Generate phone number:", r"[0-9]{3}-[0-9]{3}-[0-9]{4}")
-# Result: "555-123-4567" (guaranteed to match the pattern)
-```
-
-#### Numeric types
-
-``` python
-# Pass the Python type directly
-age = model("Person's age:", int)      # guaranteed integer
-price = model("Product price:", float)  # guaranteed float
-```
-
-### 3. Model Backends
-
-Outlines supports multiple local and API-based backends via `from_*` factories.
-
-#### Transformers (Hugging Face)
-
-``` python
-import outlines
-from transformers import AutoModelForCausalLM, AutoTokenizer
-
-model = outlines.from_transformers(
-    AutoModelForCausalLM.from_pretrained("microsoft/Phi-3-mini-4k-instruct", device_map="auto"),
-    AutoTokenizer.from_pretrained("microsoft/Phi-3-mini-4k-instruct"),
-)
-
-result = model(prompt, YourModel)
-```
-
-#### llama.cpp
-
-``` python
-import outlines
-from llama_cpp import Llama
-
-llm = Llama("./models/llama-3.1-8b-instruct.Q4_K_M.gguf", n_gpu_layers=35, n_ctx=4096)
-model = outlines.from_llamacpp(llm)
-
-result = model(prompt, YourModel)
-```
-
-#### vLLM (High Throughput)
-
-``` python
-import outlines
-from vllm import LLM
-
-llm = LLM("meta-llama/Llama-3.1-8B-Instruct", tensor_parallel_size=2)
-model = outlines.from_vllm(llm)
-
-result = model(prompt, YourModel)
-```
-
-#### OpenAI (server-side constrained JSON)
-
-``` python
-import outlines
-from openai import OpenAI
-
-client = OpenAI()
-model = outlines.from_openai(client, "gpt-4o-mini")
-
-# API backends support JSON-schema style structured output
-result = model(prompt, YourModel)
-```
-
-### 4. Pydantic Integration
-
-Outlines has first-class Pydantic support with automatic schema translation. Generation returns a JSON string; call `model_validate_json` to get an instance.
-
-#### Basic Models
-
-``` python
-from pydantic import BaseModel, Field
-
-class Article(BaseModel):
-    title: str = Field(description="Article title")
-    author: str = Field(description="Author name")
-    word_count: int = Field(description="Number of words", gt=0)
-    tags: list[str] = Field(description="List of tags")
-
-result = model("Generate article about AI", Article, max_new_tokens=300)
-article = Article.model_validate_json(result)
-print(article.title)
-print(article.word_count)  # Guaranteed > 0
-```
-
-#### Nested Models
-
-``` python
-class Address(BaseModel):
-    street: str
-    city: str
-    country: str
-
-class Person(BaseModel):
-    name: str
-    age: int
-    address: Address  # Nested model
-
-result = model("Generate person in New York", Person)
-person = Person.model_validate_json(result)
-print(person.address.city)  # "New York"
-```
-
-#### Enums and Literals
-
-``` python
-from enum import Enum
-from typing import Literal
-
-class Status(str, Enum):
-    PENDING = "pending"
-    APPROVED = "approved"
-    REJECTED = "rejected"
-
-class Application(BaseModel):
-    applicant: str
-    status: Status  # Must be one of enum values
-    priority: Literal["low", "medium", "high"]  # Must be one of literals
-
-result = model("Generate application", Application)
-app = Application.model_validate_json(result)
-print(app.status)  # Status.PENDING (or APPROVED/REJECTED)
-```
-
-## Common Patterns
-
-### Pattern 1: Data Extraction
-
-``` python
-from pydantic import BaseModel
-import outlines
-from transformers import AutoModelForCausalLM, AutoTokenizer
-
-class CompanyInfo(BaseModel):
-    name: str
-    founded_year: int
-    industry: str
-    employees: int
-
-model = outlines.from_transformers(
-    AutoModelForCausalLM.from_pretrained("microsoft/Phi-3-mini-4k-instruct", device_map="auto"),
-    AutoTokenizer.from_pretrained("microsoft/Phi-3-mini-4k-instruct"),
-)
-
-text = """
-Apple Inc. was founded in 1976 in the technology industry.
-The company employs approximately 164,000 people worldwide.
-"""
-
-prompt = f"Extract company information:\n{text}\n\nCompany:"
-company = CompanyInfo.model_validate_json(model(prompt, CompanyInfo, max_new_tokens=200))
-
-print(f"Name: {company.name}")
-print(f"Founded: {company.founded_year}")
-print(f"Industry: {company.industry}")
-print(f"Employees: {company.employees}")
-```
-
-### Pattern 2: Classification
-
-``` python
-from typing import Literal
-from pydantic import BaseModel
-
-# Binary classification
-result = model("Email: Buy now! 50% off!", Literal["spam", "not_spam"])
-
-# Multi-class classification
-category = model(
-    "Article: Apple announces new iPhone...",
-    Literal["technology", "business", "sports", "entertainment"],
-)
-
-# With confidence
-class Classification(BaseModel):
-    label: Literal["positive", "negative", "neutral"]
-    confidence: float
-
-out = model("Review: This product is okay, nothing special", Classification)
-result = Classification.model_validate_json(out)
-```
-
-### Pattern 3: Structured Forms
-
-``` python
-class UserProfile(BaseModel):
-    full_name: str
-    age: int
-    email: str
-    phone: str
-    country: str
-    interests: list[str]
-
-prompt = """
-Extract user profile from:
-Name: Alice Johnson
-Age: 28
-Email: alice@example.com
-Phone: 555-0123
-Country: USA
-Interests: hiking, photography, cooking
-"""
-
-profile = UserProfile.model_validate_json(model(prompt, UserProfile, max_new_tokens=250))
-print(profile.full_name)
-print(profile.interests)  # ["hiking", "photography", "cooking"]
-```
-
-### Pattern 4: Multi-Entity Extraction
-
-``` python
-from typing import Literal
-
-class Entity(BaseModel):
-    name: str
-    type: Literal["PERSON", "ORGANIZATION", "LOCATION"]
-
-class DocumentEntities(BaseModel):
-    entities: list[Entity]
-
-text = "Tim Cook met with Satya Nadella at Microsoft headquarters in Redmond."
-prompt = f"Extract entities from: {text}"
-
-result = DocumentEntities.model_validate_json(model(prompt, DocumentEntities, max_new_tokens=300))
-for entity in result.entities:
-    print(f"{entity.name} ({entity.type})")
-```
-
-### Pattern 5: Code Generation
-
-``` python
-class PythonFunction(BaseModel):
-    function_name: str
-    parameters: list[str]
-    docstring: str
-    body: str
-
-prompt = "Generate a Python function to calculate factorial"
-func = PythonFunction.model_validate_json(model(prompt, PythonFunction, max_new_tokens=300))
-
-print(f"def {func.function_name}({', '.join(func.parameters)}):")
-print(f'    """{func.docstring}"""')
-print(f"    {func.body}")
-```
-
-### Pattern 6: Batch Processing
-
-``` python
-import outlines
-from transformers import AutoModelForCausalLM, AutoTokenizer
-from pydantic import BaseModel
-
-class Person(BaseModel):
-    name: str
-    age: int
-
-model = outlines.from_transformers(
-    AutoModelForCausalLM.from_pretrained("microsoft/Phi-3-mini-4k-instruct", device_map="auto"),
-    AutoTokenizer.from_pretrained("microsoft/Phi-3-mini-4k-instruct"),
-)
-
-texts = [
-    "John is 30 years old",
-    "Alice is 25 years old",
-    "Bob is 40 years old",
-]
-
-# v1 accepts a list of prompts for batched generation
-prompts = [f"Extract from: {t}" for t in texts]
-outputs = model(prompts, Person, max_new_tokens=100)
-people = [Person.model_validate_json(o) for o in outputs]
-for person in people:
-    print(f"{person.name}: {person.age}")
-```
-
-## Backend Configuration
-
-### Transformers
-
-``` python
-import outlines
-from transformers import AutoModelForCausalLM, AutoTokenizer
-
-MODEL_NAME = "microsoft/Phi-3-mini-4k-instruct"
-
-# Basic usage
-model = outlines.from_transformers(
-    AutoModelForCausalLM.from_pretrained(MODEL_NAME, device_map="auto"),
-    AutoTokenizer.from_pretrained(MODEL_NAME),
-)
-
-# GPU + dtype configuration is set on the HF model itself
-import torch
-model = outlines.from_transformers(
-    AutoModelForCausalLM.from_pretrained(MODEL_NAME, device_map="cuda", torch_dtype=torch.float16),
-    AutoTokenizer.from_pretrained(MODEL_NAME),
-)
-
-# Popular models
-for name in [
-    "meta-llama/Llama-3.1-8B-Instruct",
-    "mistralai/Mistral-7B-Instruct-v0.3",
-    "Qwen/Qwen2.5-7B-Instruct",
-]:
-    model = outlines.from_transformers(
-        AutoModelForCausalLM.from_pretrained(name, device_map="auto"),
-        AutoTokenizer.from_pretrained(name),
-    )
-```
-
-### llama.cpp
-
-``` python
-import outlines
-from llama_cpp import Llama
-
-# Load GGUF model
-llm = Llama(
-    "./models/llama-3.1-8b.Q4_K_M.gguf",
-    n_ctx=4096,       # Context window
-    n_gpu_layers=35,  # GPU layers
-    n_threads=8,      # CPU threads
-)
-model = outlines.from_llamacpp(llm)
-
-# Full GPU offload: set n_gpu_layers=-1 on the Llama object
-```
-
-### vLLM (Production)
-
-``` python
-import outlines
-from vllm import LLM
-
-# Single GPU
-model = outlines.from_vllm(LLM("meta-llama/Llama-3.1-8B-Instruct"))
-
-# Multi-GPU
-model = outlines.from_vllm(LLM("meta-llama/Llama-3.1-70B-Instruct", tensor_parallel_size=4))
-
-# With quantization
-model = outlines.from_vllm(LLM("meta-llama/Llama-3.1-8B-Instruct", quantization="awq"))
-```
-
-## Best Practices
-
-### 1. Use Specific Types
-
-``` python
-# ✅ Good: Specific types
-class Product(BaseModel):
-    name: str
-    price: float  # Not str
-    quantity: int  # Not str
-    in_stock: bool  # Not str
-
-# ❌ Bad: Everything as string
-class Product(BaseModel):
-    name: str
-    price: str  # Should be float
-    quantity: str  # Should be int
-```
-
-### 2. Add Constraints
-
-``` python
-from pydantic import Field
-
-# ✅ Good: With constraints
-class User(BaseModel):
-    name: str = Field(min_length=1, max_length=100)
-    age: int = Field(ge=0, le=120)
-    email: str = Field(pattern=r"^[\w\.-]+@[\w\.-]+\.\w+$")
-
-# ❌ Bad: No constraints
-class User(BaseModel):
-    name: str
-    age: int
-    email: str
-```
-
-### 3. Use Enums for Categories
-
-``` python
-# ✅ Good: Enum for fixed set
-class Priority(str, Enum):
-    LOW = "low"
-    MEDIUM = "medium"
-    HIGH = "high"
-
-class Task(BaseModel):
-    title: str
-    priority: Priority
-
-# ❌ Bad: Free-form string
-class Task(BaseModel):
-    title: str
-    priority: str  # Can be anything
-```
-
-### 4. Provide Context in Prompts
-
-``` python
-# ✅ Good: Clear context
-prompt = """
-Extract product information from the following text.
-Text: iPhone 15 Pro costs $999 and is currently in stock.
-Product:
-"""
-
-# ❌ Bad: Minimal context
-prompt = "iPhone 15 Pro costs $999 and is currently in stock."
-```
-
-### 5. Handle Optional Fields
-
-``` python
-from typing import Optional
-
-# ✅ Good: Optional fields for incomplete data
-class Article(BaseModel):
-    title: str  # Required
-    author: Optional[str] = None  # Optional
-    date: Optional[str] = None  # Optional
-    tags: list[str] = []  # Default empty list
-
-# Can succeed even if author/date missing
-```
-
-### 6. Always Validate JSON Output
-
-``` python
-# v1 returns a JSON string for Pydantic/JSON output types.
-result = model(prompt, Article)          # str
-article = Article.model_validate_json(result)  # Article instance
-```
-
-## Comparison to Alternatives
-
-| Feature            | Outlines  | Instructor | Guidance   | LMQL    |
-|--------------------|-----------|------------|------------|---------|
-| Pydantic Support   | ✅ Native | ✅ Native  | ✅ Yes     | ❌ No   |
-| JSON Schema        | ✅ Yes    | ✅ Yes     | ✅ Yes     | ✅ Yes  |
-| Regex Constraints  | ✅ Yes    | ❌ No      | ✅ Yes     | ✅ Yes  |
-| Local Models       | ✅ Full   | ⚠️ Limited | ✅ Full    | ✅ Full |
-| API Models         | ✅ Yes    | ✅ Full    | ✅ Yes     | ✅ Full |
-| Zero Overhead      | ✅ Yes    | ❌ No      | ⚠️ Partial | ✅ Yes  |
-| Automatic Retrying | ❌ No     | ✅ Yes     | ❌ No      | ❌ No   |
-| Learning Curve     | Low       | Low        | Low        | High    |
-
-**When to choose Outlines:**
-
-- Using local models (Transformers, llama.cpp, vLLM)
-- Need maximum inference speed
-- Want Pydantic model support
-- Require zero-overhead structured generation
-- Control token sampling process
-
-**When to choose alternatives:**
-
-- Instructor: Need API models with automatic retrying
-- Guidance: Need token healing and complex workflows
-- LMQL: Prefer declarative query syntax
-
-## Performance Characteristics
-
-**Speed:**
-
-- **Zero overhead**: Structured generation as fast as unconstrained
-- **Fast-forward optimization**: Skips deterministic tokens
-- **1.2-2x faster** than post-generation validation approaches
-
-**Memory:**
-
-- Automaton compiled once per output type (cached)
-- Minimal runtime overhead
-- Efficient with vLLM for high throughput
-
-**Accuracy:**
-
-- **100% valid outputs** (guaranteed by the constrained automaton)
-- No retry loops needed
-- Deterministic token filtering
-
-## Resources
-
-- **Documentation**: [https://dottxt-ai.github.io/outlines/](https://dottxt-ai.github.io/outlines/)
-- **GitHub**: [https://github.com/dottxt-ai/outlines](https://github.com/dottxt-ai/outlines) (12k+ stars)
-- **Discord**: [https://discord.gg/R9DSu34mGd](https://discord.gg/R9DSu34mGd)
-- **Blog**: [https://blog.dottxt.co](https://blog.dottxt.co)
-
-## See Also
-
-- `references/json_generation.md` - Comprehensive JSON and Pydantic patterns
-- `references/backends.md` - Backend-specific configuration
-- `references/examples.md` - Production-ready examples
+## autonomous-ai-agents
+
+| Skill | Description |
+|----|----|
+| [**agent-merge-conflict-arbiter**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-agent-merge-conflict-arbiter) | Neutral arbiter for merge conflicts between two agents. |
+| [**antigravity-cli**](../autonomous-ai-agents/autonomous-ai-agents-antigravity-cli.md) | Operate the Antigravity CLI (agy): plugins, auth, sandbox. |
+| [**blackbox**](../autonomous-ai-agents/autonomous-ai-agents-blackbox.md) | Delegate coding tasks to the Blackbox AI multi-model CLI. |
+| [**dynamic-workflow**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-dynamic-workflow) | Plan-in-code fan-outs, adversarial verification, waves. |
+| [**grok**](../autonomous-ai-agents/autonomous-ai-agents-grok.md) | Delegate coding to xAI Grok Build CLI (features, PRs). |
+| [**opencode**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-opencode) | Delegate coding to OpenCode CLI (features, PR review). |
+| [**openhands**](../autonomous-ai-agents/autonomous-ai-agents-openhands.md) | Delegate coding to OpenHands CLI (model-agnostic, LiteLLM). |
+
+## blockchain
+
+| Skill | Description |
+|----|----|
+| [**evm**](../blockchain/blockchain-evm.md) | Read-only EVM client: wallets, tokens, gas across 8 chains. |
+| [**hyperliquid**](../blockchain/blockchain-hyperliquid.md) | Hyperliquid market data, account history, trade review. |
+| [**solana**](../blockchain/blockchain-solana.md) | Query Solana wallets, tokens, txs, and NFTs in USD. |
+
+## communication
+
+| Skill | Description |
+|----|----|
+| [**one-three-one-rule**](../communication/communication-one-three-one-rule.md) | 1-3-1 decision briefs: problem, three options, one pick. |
+
+## creative
+
+| Skill | Description |
+|----|----|
+| [**ai-presenter-video**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-ai-presenter-video) | Make a verified AI presenter video from script + image. |
+| [**anatomy**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-anatomy) | Explain an idea as an interactive isometric machine figure. |
+| [**archify**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-archify) | Validated interactive HTML diagrams, upstream-maintained. |
+| [**ascii-art**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-ascii-art) | ASCII art: pyfiglet, cowsay, boxes, image-to-ascii. |
+| [**auteur**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-auteur) | Design and build cinematic, award-level web pages. |
+| [**baoyu-article-illustrator**](../creative/creative-baoyu-article-illustrator.md) | Article illustrations: type × style × palette consistency. |
+| [**baoyu-comic**](../creative/creative-baoyu-comic.md) | Knowledge comics (知识漫画): educational, biography, tutorial. |
+| [**brag**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-brag) | Project launch video via Hyperframes, upstream-maintained. |
+| [**brag-slim**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-brag-slim) | Launch video from a project or URL, upstream-maintained. |
+| [**comfyui**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-comfyui) | Generate images, video, and audio via diffusion workflows. |
+| [**concept-diagrams**](../creative/creative-concept-diagrams.md) | Generate flat, minimal educational SVG visuals as HTML. |
+| [**creative-ideation**](../creative/creative-creative-ideation.md) | Generate ideas via named methods from creative practice. |
+| [**design-md**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-design-md) | Author/validate/export Google's DESIGN.md token spec files. |
+| [**draw-your-font**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-draw-your-font) | Turn a handwriting photo into an installable TTF font. |
+| [**dream-loop**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-dream-loop) | Build stunning 3D scenes via a concept-art fidelity loop. |
+| [**excalidraw**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-excalidraw) | Hand-drawn Excalidraw JSON diagrams (arch, flow, seq). |
+| [**heartmula**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-heartmula) | HeartMuLa: Suno-like song generation from lyrics + tags. |
+| [**hyperframes**](../creative/creative-hyperframes.md) | Render MP4/WebM videos from HTML compositions. |
+| [**impeccable**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-impeccable) | Frontend design guidance, upstream-maintained (impeccable). |
+| [**ip-as-logo**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-ip-as-logo) | Design minimal cute IP mascot marks readable at 32px. |
+| [**kanban-video-orchestrator**](../creative/creative-kanban-video-orchestrator.md) | Plan and run multi-agent video production pipelines. |
+| [**meme-generation**](../creative/creative-meme-generation.md) | Create meme PNGs from templates with Pillow text overlay. |
+| [**mono-color**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-mono-color) | Generate one- or two-ink editorial print poster images. |
+| [**pixel-art**](../creative/creative-pixel-art.md) | Pixel art w/ era palettes (NES, Game Boy, PICO-8). |
+| [**pretext**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-pretext) | Build creative browser demos with DOM-free text layout. |
+| [**simple-english**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-simple-english) | Rewrite text to ASD-STE100 Simplified Technical English. |
+| [**sketch**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-sketch) | Throwaway HTML mockups: 2-3 design variants to compare. |
+| [**social-media-content-calendar**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-social-media-content-calendar) | Plan multi-platform social campaigns: briefs to posting. |
+| [**system-atlas**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-system-atlas) | Build explorable isometric architecture atlases as HTML. |
+| [**tldraw-offline**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-tldraw-offline) | Drive and script tldraw offline canvases with an agent. |
+| [**unreal-mcp**](../creative/creative-unreal-mcp.md) | Automate Unreal Engine editor scenes, actors, and renders. |
+
+## data-science
+
+| Skill | Description |
+|----|----|
+| [**jupyter-notebook**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/data-science/data-science-jupyter-notebook) | Iterative Python via live Jupyter kernel (hamelnb). |
+
+## devops
+
+| Skill | Description |
+|----|----|
+| [**actual-setup**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/devops/devops-actual-setup) | Set up Actual Computer (actual.inc) inference in Hermes. |
+| [**docker-management**](../devops/devops-docker-management.md) | Manage Docker containers, images, volumes, and Compose. |
+| [**hermes-s6-container-supervision**](../devops/devops-hermes-s6-container-supervision.md) | Modify or debug s6 services in the Hermes Docker image. |
+| [**inference-sh-cli**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/devops/devops-inference-sh-cli) | Run 150+ AI apps (image, video, LLM) via inference.sh CLI. |
+| [**pinggy-tunnel**](../devops/devops-pinggy-tunnel.md) | Zero-install localhost tunnels over SSH via Pinggy. |
+| [**setup-wizard-generator**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/devops/devops-setup-wizard-generator) | Generate a bash wizard guiding a human through manual setup. |
+| [**watchers**](../devops/devops-watchers.md) | Poll RSS, JSON APIs, and GitHub with watermark dedup. |
+
+## dogfood
+
+| Skill | Description |
+|----|----|
+| [**adversarial-ux-test**](../dogfood/dogfood-adversarial-ux-test.md) | Roleplay a hostile user to find and triage UX pain points. |
+
+## email
+
+| Skill | Description |
+|----|----|
+| [**agentmail**](../email/email-agentmail.md) | Use when an agent needs AgentMail CLI email inboxes. |
+
+## finance
+
+| Skill | Description |
+|----|----|
+| [**3-statement-model**](../finance/finance-3-statement-model.md) | Build integrated IS/BS/CF financial workbooks in Excel. |
+| [**comps-analysis**](../finance/finance-comps-analysis.md) | Build comparable-company valuation workbooks in Excel. |
+| [**dcf-model**](../finance/finance-dcf-model.md) | Build discounted cash flow valuation workbooks in Excel. |
+| [**excel-author**](../finance/finance-excel-author.md) | Build auditable financial workbooks headless via openpyxl. |
+| [**lbo-model**](../finance/finance-lbo-model.md) | Build leveraged buyout workbooks with IRR/MOIC in Excel. |
+| [**merger-model**](../finance/finance-merger-model.md) | Build M&A accretion/dilution workbooks in Excel. |
+| [**polymarket**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/finance/finance-polymarket) | Query Polymarket: markets, prices, orderbooks, history. |
+| [**pptx-author**](../finance/finance-pptx-author.md) | Build PowerPoint decks headless with python-pptx. |
+| [**stocks**](../finance/finance-stocks.md) | Stock quotes, history, search, compare, crypto via Yahoo. |
+
+## gaming
+
+| Skill | Description |
+|----|----|
+| [**minecraft-modpack-server**](../gaming/gaming-minecraft-modpack-server.md) | Host modded Minecraft servers (CurseForge, Modrinth). |
+| [**pokemon-player**](../gaming/gaming-pokemon-player.md) | Play Pokemon via headless emulator + RAM reads. |
+
+## health
+
+| Skill | Description |
+|----|----|
+| [**fitness-nutrition**](../health/health-fitness-nutrition.md) | Workout planning, macros, and body metrics via wger/USDA. |
+| [**neuroskill-bci**](../health/health-neuroskill-bci.md) | Use live BCI cognitive and mood state from NeuroSkill. |
+
+## mcp
+
+| Skill | Description |
+|----|----|
+| [**fastmcp**](../mcp/mcp-fastmcp.md) | Build, test, and deploy Python MCP servers. |
+| [**mcp-oauth-remote-gateway**](../mcp/mcp-mcp-oauth-remote-gateway.md) | Manual OAuth for remote MCP servers on headless gateways. |
+| [**mcporter**](../mcp/mcp-mcporter.md) | List, auth, and call MCP servers/tools from the terminal. |
+
+## media
+
+| Skill | Description |
+|----|----|
+| [**gif-search**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/media/media-gif-search) | Search/download GIFs from Tenor via curl + jq. |
+| [**songsee**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/media/media-songsee) | Audio spectrograms/features (mel, chroma, MFCC) via CLI. |
+
+## mlops
+
+| Skill | Description |
+|----|----|
+| [**accelerate**](mlops-accelerate.md) | Run PyTorch training across GPUs with minimal changes. |
+| [**axolotl**](mlops-training-axolotl.md) | Axolotl: YAML LLM fine-tuning (LoRA, DPO, GRPO). |
+| [**chroma**](mlops-chroma.md) | Embedding database for RAG and semantic search. |
+| [**dspy**](mlops-research-dspy.md) | DSPy: declarative LM programs, auto-optimize prompts, RAG. |
+| [**evaluating-llms-harness**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mlops/mlops-evaluation-evaluating-llms-harness) | lm-eval-harness: benchmark LLMs (MMLU, GSM8K, etc.). |
+| [**faiss**](mlops-faiss.md) | Fast vector similarity search at billion scale. |
+| [**flash-attention**](mlops-flash-attention.md) | Speed up long-sequence transformer training and inference. |
+| [**lambda-labs**](mlops-lambda-labs.md) | On-demand GPU cloud instances for ML training. |
+| [**llama-cpp**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mlops/mlops-inference-llama-cpp) | llama.cpp local GGUF inference + HF Hub model discovery. |
+| [**modal**](mlops-modal.md) | Serverless GPU cloud for ML jobs and model APIs. |
+| [**nemo-curator**](mlops-nemo-curator.md) | Curate LLM training data: dedupe, filter, PII redaction. |
+| [**obliteratus**](mlops-obliteratus.md) | OBLITERATUS: abliterate LLM refusals (diff-in-means). |
+| [**peft**](mlops-peft.md) | Fine-tune large LLMs with LoRA on limited GPU memory. |
+| [**pytorch-fsdp**](mlops-pytorch-fsdp.md) | Fully sharded data-parallel training for large models. |
+| [**pytorch-lightning**](mlops-pytorch-lightning.md) | Clean training loops with built-in distributed support. |
+| [**saelens**](mlops-saelens.md) | Train sparse autoencoders to interpret model features. |
+| [**segment-anything-model**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mlops/mlops-models-segment-anything-model) | SAM: zero-shot image segmentation via points, boxes, masks. |
+| [**serving-llms-vllm**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mlops/mlops-inference-serving-llms-vllm) | vLLM: high-throughput LLM serving, OpenAI API, quantization. |
+| [**simpo**](mlops-simpo.md) | Reference-free preference alignment, simpler than DPO. |
+| [**slime**](mlops-slime.md) | RL post-training for LLMs with Megatron and SGLang. |
+| [**tensorrt-llm**](mlops-tensorrt-llm.md) | High-throughput LLM inference on NVIDIA GPUs. |
+| [**torchtitan**](mlops-torchtitan.md) | Pretrain LLMs at scale with PyTorch 4D parallelism. |
+| [**unsloth**](mlops-training-unsloth.md) | Unsloth: 2-5x faster LoRA/QLoRA fine-tuning, less VRAM. |
+
+## payments
+
+| Skill | Description |
+|----|----|
+| [**stripe-link-cli**](../payments/payments-stripe-link-cli.md) | Agent payments via Stripe Link — cards, SPT, approvals. |
+| [**stripe-projects**](../payments/payments-stripe-projects.md) | Provision SaaS services + sync creds via Stripe Projects. |
+
+## productivity
+
+| Skill | Description |
+|----|----|
+| [**box**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-box) | Box manages cloud files, sharing, search, and metadata. |
+| [**canvas**](../productivity/productivity-canvas.md) | Fetch Canvas LMS courses and assignments via API token. |
+| [**decision-questionnaire**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-decision-questionnaire) | Turn an unanswerable decision into a questionnaire doc. |
+| [**here-now**](../productivity/productivity-here-now.md) | Publish sites to {slug}.here.now and store files in Drives. |
+| [**live-dashboard**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-live-dashboard) | Build self-updating dashboards from live sources. |
+| [**memento-flashcards**](../productivity/productivity-memento-flashcards.md) | Spaced-repetition flashcards: create, review, quiz, export. |
+| [**property-listings**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-property-listings) | Present property and rental listings as desktop cards. |
+| [**shop**](../productivity/productivity-shop.md) | Shop catalog search, checkout, order tracking, returns. |
+| [**siyuan**](../productivity/productivity-siyuan.md) | Query and edit a SiYuan knowledge base via its API. |
+| [**telephony**](../productivity/productivity-telephony.md) | Provision Twilio numbers, SMS/MMS, and AI outbound calls. |
+
+## research
+
+| Skill | Description |
+|----|----|
+| [**bioinformatics**](../research/research-bioinformatics.md) | Gateway to 400+ genomics and computational biology skills. |
+| [**blogwatcher**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-blogwatcher) | Monitor blogs and RSS/Atom feeds via blogwatcher-cli tool. |
+| [**darwinian-evolver**](../research/research-darwinian-evolver.md) | Evolve prompts/regex/SQL/code with Imbue's evolution loop. |
+| [**domain-intel**](../research/research-domain-intel.md) | Passive recon of subdomains, SSL certs, WHOIS, and DNS. |
+| [**drug-discovery**](../research/research-drug-discovery.md) | Drug discovery: ChEMBL search, drug-likeness, interactions. |
+| [**gitnexus-explorer**](../research/research-gitnexus-explorer.md) | Serve an interactive codebase knowledge graph web UI. |
+| [**llm-wiki**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-llm-wiki) | Karpathy's LLM Wiki: build/query interlinked markdown KB. |
+| [**osint-investigation**](../research/research-osint-investigation.md) | Follow the money via public records and sanctions data. |
+| [**parallel-cli**](../research/research-parallel-cli.md) | Agent-native web search, deep research, and enrichment. |
+| [**qmd**](../research/research-qmd.md) | Hybrid local search over notes, docs, and transcripts. |
+| [**research-paper-writing**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-research-paper-writing) | Write ML papers for NeurIPS/ICML/ICLR: design→submit. |
+| [**rss-feeds**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-rss-feeds) | Read RSS, Atom, JSON feeds; discover feeds behind a page. |
+| [**scrapling**](../research/research-scrapling.md) | Scrape sites with stealth browsing and Cloudflare bypass. |
+
+## security
+
+| Skill | Description |
+|----|----|
+| [**1password**](../security/security-1password.md) | Set up op CLI, sign in, and read or inject secrets. |
+| [**godmode**](../security/security-godmode.md) | Jailbreak LLMs: Parseltongue, GODMODE, ULTRAPLINIAN. |
+| [**oss-forensics**](../security/security-oss-forensics.md) | GitHub supply-chain forensics: recovery, IOCs, reporting. |
+| [**sherlock**](../security/security-sherlock.md) | Find accounts for a username across 400+ platforms. |
+| [**unbroker**](../security/security-unbroker.md) | Remove your info from data-broker sites, by name or phone. |
+| [**web-pentest**](../security/security-web-pentest.md) | Authorized web pentest: recon, proof-based exploits, report. |
+
+## smart-home
+
+| Skill | Description |
+|----|----|
+| [**openhue**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/smart-home/smart-home-openhue) | Control Philips Hue lights, scenes, rooms via OpenHue CLI. |
+
+## social-media
+
+| Skill | Description |
+|----|----|
+| [**reddit-reading**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/social-media/social-media-reddit-reading) | Read Reddit: subreddits, search, threads, users. No browser. |
+
+## software-development
+
+| Skill | Description |
+|----|----|
+| [**ast-grep**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-ast-grep) | AST-aware structural code search and rewrite via ast-grep. |
+| [**code-wiki**](../software-development/software-development-code-wiki.md) | Generate wiki docs + Mermaid diagrams for any codebase. |
+| [**grill-me**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-grill-me) | Adversarial plan interview before implementation. |
+| [**hermes-agent-skill-authoring**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-hermes-agent-skill-authoring) | Author in-repo SKILL.md files: frontmatter and structure. |
+| [**inspecting-hermes-desktop-dom**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-inspecting-hermes-desktop-dom) | Read the live Hermes desktop DOM/CSS over CDP. |
+| [**node-inspect-debugger**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-node-inspect-debugger) | Debug Node.js via --inspect + Chrome DevTools Protocol CLI. |
+| [**pr-lens**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-pr-lens) | Draw code changes as animated architecture/data-flow SVGs. |
+| [**python-debugpy**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-python-debugpy) | Debug Python: pdb REPL + debugpy remote (DAP). |
+| [**rest-graphql-debug**](../software-development/software-development-rest-graphql-debug.md) | Debug REST/GraphQL APIs: status codes, auth, schemas, repro. |
+| [**subagent-driven-development**](../software-development/software-development-subagent-driven-development.md) | Execute plans via delegate_task subagents (2-stage review). |
+
+## web-development
+
+| Skill | Description |
+|----|----|
+| [**cloudflare-temporary-deploy**](../web-development/web-development-cloudflare-temporary-deploy.md) | Deploy a Worker live, no account, via wrangler --temporary. |
+| [**har-derived-api-client**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/web-development/web-development-har-derived-api-client) | Record a site's XHR into a HAR, derive an HTTP client. |
+| [**page-agent**](../web-development/web-development-page-agent.md) | Embed an in-page natural-language GUI copilot in web apps. |
+| [**publish-site**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/web-development/web-development-publish-site) | Versioned site deploys to GitHub/Cloudflare/Netlify Pages. |
+| [**scrollcraft**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/web-development/web-development-scrollcraft) | Premium scroll-driven landing pages; scroll = timeline. |
+
+------------------------------------------------------------------------
+
+## Contributing Optional Skills
+
+To add a new optional skill to the repository:
+
+1.  Create a directory under `optional-skills/<category>/<skill-name>/`
+2.  Add a `SKILL.md` with standard frontmatter (name, description, version, author)
+3.  Include any supporting files in `references/`, `templates/`, or `scripts/` subdirectories
+4.  Submit a pull request — the skill will appear in this catalog and get its own docs page once merged

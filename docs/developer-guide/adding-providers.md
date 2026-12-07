@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/adding-providers"
 title: "Adding Providers"
-last_crawled: 2026-11-29
+last_crawled: 2026-12-06
 ---
 
 # Adding Providers
@@ -256,7 +256,7 @@ Two files matter here:
 
 ### `agent/auxiliary_client.py`
 
-Add a cheap / fast default aux model to `_API_KEY_PROVIDER_AUX_MODELS` if this is a direct API-key provider.
+Set `default_aux_model` on the provider's `ProviderProfile` to a cheap / fast model if this is a direct API-key provider (see the [Model Provider Plugin guide](model-provider-plugin.md)). Don't add new providers to the legacy `_API_KEY_PROVIDER_AUX_MODELS_FALLBACK` table.
 
 Auxiliary tasks include things like:
 
@@ -451,7 +451,7 @@ If you are hunting for all the places a provider touches, search these symbols:
 - `_model_flow_`
 - `select_provider_and_model`
 - `api_mode`
-- `_API_KEY_PROVIDER_AUX_MODELS`
+- `default_aux_model`
 - `self.client.`
 
 ## Related docs

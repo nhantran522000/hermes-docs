@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/google_chat"
 title: "Google Chat Setup"
-last_crawled: 2026-11-29
+last_crawled: 2026-12-06
 ---
 
 # Google Chat Setup

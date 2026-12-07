@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/trajectory-format"
 title: "Trajectory Format"
-last_crawled: 2026-11-29
+last_crawled: 2026-12-06
 ---
 
 # Trajectory Format
@@ -62,7 +62,7 @@ Each line in the file is a self-contained JSON object. There are two variants:
 }
 ```
 
-The `tool_stats` and `tool_error_counts` dictionaries are normalized to include ALL possible tools (from `model_tools.get_all_tool_names()`) with zero defaults, ensuring consistent schema across entries for HuggingFace dataset loading.
+The `tool_stats` and `tool_error_counts` dictionaries are normalized to include ALL possible tools (from `tools.schemas.get_all_tool_names()`) with zero defaults, ensuring consistent schema across entries for HuggingFace dataset loading.
 
 ## Conversations Array (ShareGPT Format)
 

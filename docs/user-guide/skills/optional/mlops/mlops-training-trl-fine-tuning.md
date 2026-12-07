@@ -1,524 +1,290 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mlops/mlops-training-trl-fine-tuning"
-title: "Trl Fine Tuning"
-last_crawled: 2026-10-25
+title: "Optional Skills Catalog"
+last_crawled: 2026-12-06
 ---
 
-# Trl Fine Tuning
+# Optional Skills Catalog
 
-TRL: SFT, DPO, GRPO, RLOO reward modeling for LLM RLHF.
+Optional skills ship with hermes-agent under `optional-skills/` but are **not active by default**. Install them explicitly:
 
-## Skill metadata
+``` bash
+hermes skills install official/<category>/<skill>
+```
 
-|  |  |
+For example:
+
+``` bash
+hermes skills install official/blockchain/solana
+hermes skills install official/mlops/flash-attention
+```
+
+Each skill below links to a dedicated page with its full definition, setup, and usage.
+
+To uninstall:
+
+``` bash
+hermes skills uninstall <skill-name>
+```
+
+## autonomous-ai-agents
+
+| Skill | Description |
 |----|----|
-| Source | Optional — install with `hermes skills install official/mlops/trl-fine-tuning` |
-| Path | `optional-skills/mlops/training/trl-fine-tuning` |
-| Version | `1.0.1` |
-| Author | Orchestra Research |
-| License | MIT |
-| Dependencies | `trl`, `transformers`, `datasets`, `peft`, `accelerate`, `torch` |
-| Platforms | linux, macos, windows |
-| Tags | `Post-Training`, `TRL`, `Reinforcement Learning`, `Fine-Tuning`, `SFT`, `DPO`, `GRPO`, `RLOO`, `RLHF`, `Preference Alignment`, `HuggingFace` |
-
-## Reference: full SKILL.md
-
-info
-
-The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
-
-# TRL - Transformer Reinforcement Learning
-
-## Quick start
-
-TRL provides post-training methods for aligning language models with human preferences.
-
-**Installation**:
-
-``` bash
-pip install trl transformers datasets peft accelerate
-```
-
-**Supervised Fine-Tuning** (instruction tuning):
-
-``` python
-from trl import SFTTrainer
-
-trainer = SFTTrainer(
-    model="Qwen/Qwen2.5-0.5B",
-    train_dataset=dataset,  # Prompt-completion pairs
-)
-trainer.train()
-```
-
-**DPO** (align with preferences):
-
-``` python
-from trl import DPOTrainer, DPOConfig
-
-config = DPOConfig(output_dir="model-dpo", beta=0.1)
-trainer = DPOTrainer(
-    model=model,
-    args=config,
-    train_dataset=preference_dataset,  # chosen/rejected pairs
-    processing_class=tokenizer
-)
-trainer.train()
-```
-
-## Common workflows
-
-### Workflow 1: Full RLHF pipeline (SFT → Reward Model → RLOO)
-
-Complete pipeline from base model to human-aligned model.
-
-> **Note (TRL 1.x):** PPO has been **removed** from TRL — `PPOTrainer`, `PPOConfig`, and `python -m trl.scripts.ppo` no longer exist. Use an online-RL trainer TRL still ships: **RLOO** (`RLOOTrainer` / `trl rloo`) is the closest drop-in for a reward-model-driven RLHF pipeline, and **GRPO** (`GRPOTrainer` / `trl grpo`, see Workflow 3) is the memory-efficient alternative. The step below uses RLOO.
-
-Copy this checklist:
-
-``` text
-RLHF Training:
-- [ ] Step 1: Supervised fine-tuning (SFT)
-- [ ] Step 2: Train reward model
-- [ ] Step 3: RLOO reinforcement learning
-- [ ] Step 4: Evaluate aligned model
-```
-
-**Step 1: Supervised fine-tuning**
-
-Train base model on instruction-following data:
-
-``` python
-from transformers import AutoModelForCausalLM, AutoTokenizer
-from trl import SFTTrainer, SFTConfig
-from datasets import load_dataset
-
-# Load model
-model = AutoModelForCausalLM.from_pretrained("Qwen/Qwen2.5-0.5B")
-tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen2.5-0.5B")
-
-# Load instruction dataset
-dataset = load_dataset("trl-lib/Capybara", split="train")
-
-# Configure training
-training_args = SFTConfig(
-    output_dir="Qwen2.5-0.5B-SFT",
-    per_device_train_batch_size=4,
-    num_train_epochs=1,
-    learning_rate=2e-5,
-    logging_steps=10,
-    save_strategy="epoch"
-)
-
-# Train
-trainer = SFTTrainer(
-    model=model,
-    args=training_args,
-    train_dataset=dataset,
-    processing_class=tokenizer
-)
-trainer.train()
-trainer.save_model()
-```
-
-**Step 2: Train reward model**
-
-Train model to predict human preferences:
-
-``` python
-from transformers import AutoModelForSequenceClassification
-from trl import RewardTrainer, RewardConfig
-
-# Load SFT model as base
-model = AutoModelForSequenceClassification.from_pretrained(
-    "Qwen2.5-0.5B-SFT",
-    num_labels=1  # Single reward score
-)
-tokenizer = AutoTokenizer.from_pretrained("Qwen2.5-0.5B-SFT")
-
-# Load preference data (chosen/rejected pairs)
-dataset = load_dataset("trl-lib/ultrafeedback_binarized", split="train")
-
-# Configure training
-training_args = RewardConfig(
-    output_dir="Qwen2.5-0.5B-Reward",
-    per_device_train_batch_size=2,
-    num_train_epochs=1,
-    learning_rate=1e-5
-)
-
-# Train reward model
-trainer = RewardTrainer(
-    model=model,
-    args=training_args,
-    processing_class=tokenizer,
-    train_dataset=dataset
-)
-trainer.train()
-trainer.save_model()
-```
-
-**Step 3: RLOO reinforcement learning**
-
-Optimize policy using the reward model. PPO was removed in TRL 1.x; use the RLOO CLI (`trl rloo`) with the trained reward model passed via `--reward_model_name_or_path`:
-
-``` bash
-trl rloo \
-    --model_name_or_path Qwen2.5-0.5B-SFT \
-    --reward_model_name_or_path Qwen2.5-0.5B-Reward \
-    --dataset_name trl-internal-testing/descriptiveness-sentiment-trl-style \
-    --output_dir Qwen2.5-0.5B-RLOO \
-    --learning_rate 3e-6 \
-    --per_device_train_batch_size 64 \
-    --num_generations 4
-```
-
-Equivalent Python (`RLOOTrainer` / `RLOOConfig`):
-
-``` python
-from trl import RLOOTrainer, RLOOConfig
-from transformers import AutoModelForSequenceClassification, AutoTokenizer
-
-reward_model = AutoModelForSequenceClassification.from_pretrained(
-    "Qwen2.5-0.5B-Reward", num_labels=1
-)
-
-config = RLOOConfig(
-    output_dir="Qwen2.5-0.5B-RLOO",
-    per_device_train_batch_size=64,
-    learning_rate=3e-6,
-    num_generations=4,
-)
-
-trainer = RLOOTrainer(
-    model="Qwen2.5-0.5B-SFT",
-    reward_funcs=reward_model,   # a reward model (or a callable reward function)
-    args=config,
-    train_dataset=dataset,       # prompt-only dataset
-    processing_class=tokenizer,
-)
-trainer.train()
-```
-
-**Step 4: Evaluate**
-
-``` python
-from transformers import pipeline
-
-# Load aligned model
-generator = pipeline("text-generation", model="Qwen2.5-0.5B-RLOO")
-
-# Test
-prompt = "Explain quantum computing to a 10-year-old"
-output = generator(prompt, max_length=200)[0]["generated_text"]
-print(output)
-```
-
-### Workflow 2: Simple preference alignment with DPO
-
-Align model with preferences without reward model.
-
-Copy this checklist:
-
-``` text
-DPO Training:
-- [ ] Step 1: Prepare preference dataset
-- [ ] Step 2: Configure DPO
-- [ ] Step 3: Train with DPOTrainer
-- [ ] Step 4: Evaluate alignment
-```
-
-**Step 1: Prepare preference dataset**
-
-Dataset format:
-
-``` json
-{
-  "prompt": "What is the capital of France?",
-  "chosen": "The capital of France is Paris.",
-  "rejected": "I don't know."
-}
-```
-
-Load dataset:
-
-``` python
-from datasets import load_dataset
-
-dataset = load_dataset("trl-lib/ultrafeedback_binarized", split="train")
-# Or load your own
-# dataset = load_dataset("json", data_files="preferences.json")
-```
-
-**Step 2: Configure DPO**
-
-``` python
-from trl import DPOConfig
-
-config = DPOConfig(
-    output_dir="Qwen2.5-0.5B-DPO",
-    per_device_train_batch_size=4,
-    num_train_epochs=1,
-    learning_rate=5e-7,
-    beta=0.1,  # KL penalty strength
-    max_prompt_length=512,
-    max_length=1024,
-    logging_steps=10
-)
-```
-
-**Step 3: Train with DPOTrainer**
-
-``` python
-from transformers import AutoModelForCausalLM, AutoTokenizer
-from trl import DPOTrainer
-
-model = AutoModelForCausalLM.from_pretrained("Qwen/Qwen2.5-0.5B-Instruct")
-tokenizer = AutoTokenizer.from_pretrained("Qwen/Qwen2.5-0.5B-Instruct")
-
-trainer = DPOTrainer(
-    model=model,
-    args=config,
-    train_dataset=dataset,
-    processing_class=tokenizer
-)
-
-trainer.train()
-trainer.save_model()
-```
-
-**CLI alternative**:
-
-``` bash
-trl dpo \
-    --model_name_or_path Qwen/Qwen2.5-0.5B-Instruct \
-    --dataset_name argilla/Capybara-Preferences \
-    --output_dir Qwen2.5-0.5B-DPO \
-    --per_device_train_batch_size 4 \
-    --learning_rate 5e-7 \
-    --beta 0.1
-```
-
-### Workflow 3: Memory-efficient online RL with GRPO
-
-Train with reinforcement learning using minimal memory.
-
-For in-depth GRPO guidance — reward function design, critical training insights (loss behavior, mode collapse, tuning), and advanced multi-stage patterns — see **[references/grpo-training.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/training/trl-fine-tuning/references/grpo-training.md)**. A production-ready training script is in **[templates/basic_grpo_training.py](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/training/trl-fine-tuning/templates/basic_grpo_training.py)**.
-
-Copy this checklist:
-
-``` text
-GRPO Training:
-- [ ] Step 1: Define reward function
-- [ ] Step 2: Configure GRPO
-- [ ] Step 3: Train with GRPOTrainer
-```
-
-**Step 1: Define reward function**
-
-``` python
-def reward_function(completions, **kwargs):
-    """
-    Compute rewards for completions.
-
-    Args:
-        completions: List of generated texts
-
-    Returns:
-        List of reward scores (floats)
-    """
-    rewards = []
-    for completion in completions:
-        # Example: reward based on length and unique words
-        score = len(completion.split())  # Favor longer responses
-        score += len(set(completion.lower().split()))  # Reward unique words
-        rewards.append(score)
-    return rewards
-```
-
-Or use a reward model:
-
-``` python
-from transformers import pipeline
-
-reward_model = pipeline("text-classification", model="reward-model-path")
-
-def reward_from_model(completions, prompts, **kwargs):
-    # Combine prompt + completion
-    full_texts = [p + c for p, c in zip(prompts, completions)]
-    # Get reward scores
-    results = reward_model(full_texts)
-    return [r["score"] for r in results]
-```
-
-**Step 2: Configure GRPO**
-
-``` python
-from trl import GRPOConfig
-
-config = GRPOConfig(
-    output_dir="Qwen2-GRPO",
-    per_device_train_batch_size=4,
-    num_train_epochs=1,
-    learning_rate=1e-5,
-    num_generations=4,  # Generate 4 completions per prompt
-    max_new_tokens=128
-)
-```
-
-**Step 3: Train with GRPOTrainer**
-
-``` python
-from datasets import load_dataset
-from trl import GRPOTrainer
-
-# Load prompt-only dataset
-dataset = load_dataset("trl-lib/tldr", split="train")
-
-trainer = GRPOTrainer(
-    model="Qwen/Qwen2-0.5B-Instruct",
-    reward_funcs=reward_function,  # Your reward function
-    args=config,
-    train_dataset=dataset
-)
-
-trainer.train()
-```
-
-**CLI**:
-
-``` bash
-trl grpo \
-    --model_name_or_path Qwen/Qwen2-0.5B-Instruct \
-    --dataset_name trl-lib/tldr \
-    --output_dir Qwen2-GRPO \
-    --num_generations 4
-```
-
-## When to use vs alternatives
-
-**Use TRL when:**
-
-- Need to align model with human preferences
-- Have preference data (chosen/rejected pairs)
-- Want to use reinforcement learning (RLOO, GRPO)
-- Need reward model training
-- Doing RLHF (full pipeline)
-
-**Method selection**:
-
-- **SFT**: Have prompt-completion pairs, want basic instruction following
-- **DPO**: Have preferences, want simple alignment (no reward model needed)
-- **RLOO**: Have a reward model, want online RL (the reward-model-driven RLHF path; PPO was removed in TRL 1.x)
-- **GRPO**: Memory-constrained, want online RL with reward functions
-- **Reward Model**: Building RLHF pipeline, need to score generations
-
-**Use alternatives instead:**
-
-- **HuggingFace Trainer**: Basic fine-tuning without RL
-- **Axolotl**: YAML-based training configuration
-- **LitGPT**: Educational, minimal fine-tuning
-- **Unsloth**: Fast LoRA training
-
-## Common issues
-
-**Issue: OOM during DPO training**
-
-Reduce batch size and sequence length:
-
-``` python
-config = DPOConfig(
-    per_device_train_batch_size=1,  # Reduce from 4
-    max_length=512,  # Reduce from 1024
-    gradient_accumulation_steps=8  # Maintain effective batch
-)
-```
-
-Or use gradient checkpointing:
-
-``` python
-model.gradient_checkpointing_enable()
-```
-
-**Issue: Poor alignment quality**
-
-Tune beta parameter:
-
-``` python
-# Higher beta = more conservative (stays closer to reference)
-config = DPOConfig(beta=0.5)  # Default 0.1
-
-# Lower beta = more aggressive alignment
-config = DPOConfig(beta=0.01)
-```
-
-**Issue: Reward model not learning**
-
-Check loss type and learning rate:
-
-``` python
-config = RewardConfig(
-    learning_rate=1e-5,  # Try different LR
-    num_train_epochs=3  # Train longer
-)
-```
-
-Ensure preference dataset has clear winners:
-
-``` python
-# Verify dataset
-print(dataset[0])
-# Should have clear chosen > rejected
-```
-
-**Issue: Online RL (RLOO/GRPO) training unstable**
-
-Adjust the KL/beta regularization toward the reference policy:
-
-``` python
-from trl import RLOOConfig
-
-config = RLOOConfig(
-    beta=0.05,          # KL coefficient toward the reference model (increase for stability)
-    num_generations=4,  # more samples per prompt = lower-variance advantage estimates
-)
-```
-
-## Advanced topics
-
-**SFT training guide**: See [references/sft-training.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/training/trl-fine-tuning/references/sft-training.md) for dataset formats, chat templates, packing strategies, and multi-GPU training.
-
-**DPO variants**: See [references/dpo-variants.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/training/trl-fine-tuning/references/dpo-variants.md) for IPO, cDPO, RPO, and other DPO loss functions with recommended hyperparameters.
-
-**Reward modeling**: See [references/reward-modeling.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/training/trl-fine-tuning/references/reward-modeling.md) for outcome vs process rewards, Bradley-Terry loss, and reward model evaluation.
-
-**Online RL methods**: See [references/online-rl.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/training/trl-fine-tuning/references/online-rl.md) for PPO, GRPO, RLOO, and OnlineDPO with detailed configurations.
-
-**GRPO deep dive**: See [references/grpo-training.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/training/trl-fine-tuning/references/grpo-training.md) for expert-level GRPO patterns — reward function design philosophy, training insights (why loss increases, mode collapse detection), hyperparameter tuning, multi-stage training, and troubleshooting. Production-ready template in [templates/basic_grpo_training.py](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/training/trl-fine-tuning/templates/basic_grpo_training.py).
-
-## Hardware requirements
-
-- **GPU**: NVIDIA (CUDA required)
-- **VRAM**: Depends on model and method
-  - SFT 7B: 16GB (with LoRA)
-  - DPO 7B: 24GB (stores reference model)
-  - RLOO 7B: 40GB (policy + reward model)
-  - GRPO 7B: 24GB (more memory efficient)
-- **Multi-GPU**: Supported via `accelerate`
-- **Mixed precision**: BF16 recommended (A100/H100)
-
-**Memory optimization**:
-
-- Use LoRA/QLoRA for all methods
-- Enable gradient checkpointing
-- Use smaller batch sizes with gradient accumulation
-
-## Resources
-
-- Docs: [https://huggingface.co/docs/trl/](https://huggingface.co/docs/trl/)
-- GitHub: [https://github.com/huggingface/trl](https://github.com/huggingface/trl)
-- Papers:
-  - "Training language models to follow instructions with human feedback" (InstructGPT, 2022)
-  - "Direct Preference Optimization: Your Language Model is Secretly a Reward Model" (DPO, 2023)
-  - "Group Relative Policy Optimization" (GRPO, 2024)
-- Examples: [https://github.com/huggingface/trl/tree/main/examples/scripts](https://github.com/huggingface/trl/tree/main/examples/scripts)
+| [**agent-merge-conflict-arbiter**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-agent-merge-conflict-arbiter) | Neutral arbiter for merge conflicts between two agents. |
+| [**antigravity-cli**](../autonomous-ai-agents/autonomous-ai-agents-antigravity-cli.md) | Operate the Antigravity CLI (agy): plugins, auth, sandbox. |
+| [**blackbox**](../autonomous-ai-agents/autonomous-ai-agents-blackbox.md) | Delegate coding tasks to the Blackbox AI multi-model CLI. |
+| [**dynamic-workflow**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-dynamic-workflow) | Plan-in-code fan-outs, adversarial verification, waves. |
+| [**grok**](../autonomous-ai-agents/autonomous-ai-agents-grok.md) | Delegate coding to xAI Grok Build CLI (features, PRs). |
+| [**opencode**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-opencode) | Delegate coding to OpenCode CLI (features, PR review). |
+| [**openhands**](../autonomous-ai-agents/autonomous-ai-agents-openhands.md) | Delegate coding to OpenHands CLI (model-agnostic, LiteLLM). |
+
+## blockchain
+
+| Skill | Description |
+|----|----|
+| [**evm**](../blockchain/blockchain-evm.md) | Read-only EVM client: wallets, tokens, gas across 8 chains. |
+| [**hyperliquid**](../blockchain/blockchain-hyperliquid.md) | Hyperliquid market data, account history, trade review. |
+| [**solana**](../blockchain/blockchain-solana.md) | Query Solana wallets, tokens, txs, and NFTs in USD. |
+
+## communication
+
+| Skill | Description |
+|----|----|
+| [**one-three-one-rule**](../communication/communication-one-three-one-rule.md) | 1-3-1 decision briefs: problem, three options, one pick. |
+
+## creative
+
+| Skill | Description |
+|----|----|
+| [**ai-presenter-video**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-ai-presenter-video) | Make a verified AI presenter video from script + image. |
+| [**anatomy**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-anatomy) | Explain an idea as an interactive isometric machine figure. |
+| [**archify**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-archify) | Validated interactive HTML diagrams, upstream-maintained. |
+| [**ascii-art**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-ascii-art) | ASCII art: pyfiglet, cowsay, boxes, image-to-ascii. |
+| [**auteur**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-auteur) | Design and build cinematic, award-level web pages. |
+| [**baoyu-article-illustrator**](../creative/creative-baoyu-article-illustrator.md) | Article illustrations: type × style × palette consistency. |
+| [**baoyu-comic**](../creative/creative-baoyu-comic.md) | Knowledge comics (知识漫画): educational, biography, tutorial. |
+| [**brag**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-brag) | Project launch video via Hyperframes, upstream-maintained. |
+| [**brag-slim**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-brag-slim) | Launch video from a project or URL, upstream-maintained. |
+| [**comfyui**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-comfyui) | Generate images, video, and audio via diffusion workflows. |
+| [**concept-diagrams**](../creative/creative-concept-diagrams.md) | Generate flat, minimal educational SVG visuals as HTML. |
+| [**creative-ideation**](../creative/creative-creative-ideation.md) | Generate ideas via named methods from creative practice. |
+| [**design-md**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-design-md) | Author/validate/export Google's DESIGN.md token spec files. |
+| [**draw-your-font**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-draw-your-font) | Turn a handwriting photo into an installable TTF font. |
+| [**dream-loop**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-dream-loop) | Build stunning 3D scenes via a concept-art fidelity loop. |
+| [**excalidraw**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-excalidraw) | Hand-drawn Excalidraw JSON diagrams (arch, flow, seq). |
+| [**heartmula**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-heartmula) | HeartMuLa: Suno-like song generation from lyrics + tags. |
+| [**hyperframes**](../creative/creative-hyperframes.md) | Render MP4/WebM videos from HTML compositions. |
+| [**impeccable**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-impeccable) | Frontend design guidance, upstream-maintained (impeccable). |
+| [**ip-as-logo**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-ip-as-logo) | Design minimal cute IP mascot marks readable at 32px. |
+| [**kanban-video-orchestrator**](../creative/creative-kanban-video-orchestrator.md) | Plan and run multi-agent video production pipelines. |
+| [**meme-generation**](../creative/creative-meme-generation.md) | Create meme PNGs from templates with Pillow text overlay. |
+| [**mono-color**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-mono-color) | Generate one- or two-ink editorial print poster images. |
+| [**pixel-art**](../creative/creative-pixel-art.md) | Pixel art w/ era palettes (NES, Game Boy, PICO-8). |
+| [**pretext**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-pretext) | Build creative browser demos with DOM-free text layout. |
+| [**simple-english**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-simple-english) | Rewrite text to ASD-STE100 Simplified Technical English. |
+| [**sketch**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-sketch) | Throwaway HTML mockups: 2-3 design variants to compare. |
+| [**social-media-content-calendar**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-social-media-content-calendar) | Plan multi-platform social campaigns: briefs to posting. |
+| [**system-atlas**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-system-atlas) | Build explorable isometric architecture atlases as HTML. |
+| [**tldraw-offline**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-tldraw-offline) | Drive and script tldraw offline canvases with an agent. |
+| [**unreal-mcp**](../creative/creative-unreal-mcp.md) | Automate Unreal Engine editor scenes, actors, and renders. |
+
+## data-science
+
+| Skill | Description |
+|----|----|
+| [**jupyter-notebook**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/data-science/data-science-jupyter-notebook) | Iterative Python via live Jupyter kernel (hamelnb). |
+
+## devops
+
+| Skill | Description |
+|----|----|
+| [**actual-setup**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/devops/devops-actual-setup) | Set up Actual Computer (actual.inc) inference in Hermes. |
+| [**docker-management**](../devops/devops-docker-management.md) | Manage Docker containers, images, volumes, and Compose. |
+| [**hermes-s6-container-supervision**](../devops/devops-hermes-s6-container-supervision.md) | Modify or debug s6 services in the Hermes Docker image. |
+| [**inference-sh-cli**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/devops/devops-inference-sh-cli) | Run 150+ AI apps (image, video, LLM) via inference.sh CLI. |
+| [**pinggy-tunnel**](../devops/devops-pinggy-tunnel.md) | Zero-install localhost tunnels over SSH via Pinggy. |
+| [**setup-wizard-generator**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/devops/devops-setup-wizard-generator) | Generate a bash wizard guiding a human through manual setup. |
+| [**watchers**](../devops/devops-watchers.md) | Poll RSS, JSON APIs, and GitHub with watermark dedup. |
+
+## dogfood
+
+| Skill | Description |
+|----|----|
+| [**adversarial-ux-test**](../dogfood/dogfood-adversarial-ux-test.md) | Roleplay a hostile user to find and triage UX pain points. |
+
+## email
+
+| Skill | Description |
+|----|----|
+| [**agentmail**](../email/email-agentmail.md) | Use when an agent needs AgentMail CLI email inboxes. |
+
+## finance
+
+| Skill | Description |
+|----|----|
+| [**3-statement-model**](../finance/finance-3-statement-model.md) | Build integrated IS/BS/CF financial workbooks in Excel. |
+| [**comps-analysis**](../finance/finance-comps-analysis.md) | Build comparable-company valuation workbooks in Excel. |
+| [**dcf-model**](../finance/finance-dcf-model.md) | Build discounted cash flow valuation workbooks in Excel. |
+| [**excel-author**](../finance/finance-excel-author.md) | Build auditable financial workbooks headless via openpyxl. |
+| [**lbo-model**](../finance/finance-lbo-model.md) | Build leveraged buyout workbooks with IRR/MOIC in Excel. |
+| [**merger-model**](../finance/finance-merger-model.md) | Build M&A accretion/dilution workbooks in Excel. |
+| [**polymarket**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/finance/finance-polymarket) | Query Polymarket: markets, prices, orderbooks, history. |
+| [**pptx-author**](../finance/finance-pptx-author.md) | Build PowerPoint decks headless with python-pptx. |
+| [**stocks**](../finance/finance-stocks.md) | Stock quotes, history, search, compare, crypto via Yahoo. |
+
+## gaming
+
+| Skill | Description |
+|----|----|
+| [**minecraft-modpack-server**](../gaming/gaming-minecraft-modpack-server.md) | Host modded Minecraft servers (CurseForge, Modrinth). |
+| [**pokemon-player**](../gaming/gaming-pokemon-player.md) | Play Pokemon via headless emulator + RAM reads. |
+
+## health
+
+| Skill | Description |
+|----|----|
+| [**fitness-nutrition**](../health/health-fitness-nutrition.md) | Workout planning, macros, and body metrics via wger/USDA. |
+| [**neuroskill-bci**](../health/health-neuroskill-bci.md) | Use live BCI cognitive and mood state from NeuroSkill. |
+
+## mcp
+
+| Skill | Description |
+|----|----|
+| [**fastmcp**](../mcp/mcp-fastmcp.md) | Build, test, and deploy Python MCP servers. |
+| [**mcp-oauth-remote-gateway**](../mcp/mcp-mcp-oauth-remote-gateway.md) | Manual OAuth for remote MCP servers on headless gateways. |
+| [**mcporter**](../mcp/mcp-mcporter.md) | List, auth, and call MCP servers/tools from the terminal. |
+
+## media
+
+| Skill | Description |
+|----|----|
+| [**gif-search**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/media/media-gif-search) | Search/download GIFs from Tenor via curl + jq. |
+| [**songsee**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/media/media-songsee) | Audio spectrograms/features (mel, chroma, MFCC) via CLI. |
+
+## mlops
+
+| Skill | Description |
+|----|----|
+| [**accelerate**](mlops-accelerate.md) | Run PyTorch training across GPUs with minimal changes. |
+| [**axolotl**](mlops-training-axolotl.md) | Axolotl: YAML LLM fine-tuning (LoRA, DPO, GRPO). |
+| [**chroma**](mlops-chroma.md) | Embedding database for RAG and semantic search. |
+| [**dspy**](mlops-research-dspy.md) | DSPy: declarative LM programs, auto-optimize prompts, RAG. |
+| [**evaluating-llms-harness**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mlops/mlops-evaluation-evaluating-llms-harness) | lm-eval-harness: benchmark LLMs (MMLU, GSM8K, etc.). |
+| [**faiss**](mlops-faiss.md) | Fast vector similarity search at billion scale. |
+| [**flash-attention**](mlops-flash-attention.md) | Speed up long-sequence transformer training and inference. |
+| [**lambda-labs**](mlops-lambda-labs.md) | On-demand GPU cloud instances for ML training. |
+| [**llama-cpp**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mlops/mlops-inference-llama-cpp) | llama.cpp local GGUF inference + HF Hub model discovery. |
+| [**modal**](mlops-modal.md) | Serverless GPU cloud for ML jobs and model APIs. |
+| [**nemo-curator**](mlops-nemo-curator.md) | Curate LLM training data: dedupe, filter, PII redaction. |
+| [**obliteratus**](mlops-obliteratus.md) | OBLITERATUS: abliterate LLM refusals (diff-in-means). |
+| [**peft**](mlops-peft.md) | Fine-tune large LLMs with LoRA on limited GPU memory. |
+| [**pytorch-fsdp**](mlops-pytorch-fsdp.md) | Fully sharded data-parallel training for large models. |
+| [**pytorch-lightning**](mlops-pytorch-lightning.md) | Clean training loops with built-in distributed support. |
+| [**saelens**](mlops-saelens.md) | Train sparse autoencoders to interpret model features. |
+| [**segment-anything-model**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mlops/mlops-models-segment-anything-model) | SAM: zero-shot image segmentation via points, boxes, masks. |
+| [**serving-llms-vllm**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mlops/mlops-inference-serving-llms-vllm) | vLLM: high-throughput LLM serving, OpenAI API, quantization. |
+| [**simpo**](mlops-simpo.md) | Reference-free preference alignment, simpler than DPO. |
+| [**slime**](mlops-slime.md) | RL post-training for LLMs with Megatron and SGLang. |
+| [**tensorrt-llm**](mlops-tensorrt-llm.md) | High-throughput LLM inference on NVIDIA GPUs. |
+| [**torchtitan**](mlops-torchtitan.md) | Pretrain LLMs at scale with PyTorch 4D parallelism. |
+| [**unsloth**](mlops-training-unsloth.md) | Unsloth: 2-5x faster LoRA/QLoRA fine-tuning, less VRAM. |
+
+## payments
+
+| Skill | Description |
+|----|----|
+| [**stripe-link-cli**](../payments/payments-stripe-link-cli.md) | Agent payments via Stripe Link — cards, SPT, approvals. |
+| [**stripe-projects**](../payments/payments-stripe-projects.md) | Provision SaaS services + sync creds via Stripe Projects. |
+
+## productivity
+
+| Skill | Description |
+|----|----|
+| [**box**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-box) | Box manages cloud files, sharing, search, and metadata. |
+| [**canvas**](../productivity/productivity-canvas.md) | Fetch Canvas LMS courses and assignments via API token. |
+| [**decision-questionnaire**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-decision-questionnaire) | Turn an unanswerable decision into a questionnaire doc. |
+| [**here-now**](../productivity/productivity-here-now.md) | Publish sites to {slug}.here.now and store files in Drives. |
+| [**live-dashboard**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-live-dashboard) | Build self-updating dashboards from live sources. |
+| [**memento-flashcards**](../productivity/productivity-memento-flashcards.md) | Spaced-repetition flashcards: create, review, quiz, export. |
+| [**property-listings**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-property-listings) | Present property and rental listings as desktop cards. |
+| [**shop**](../productivity/productivity-shop.md) | Shop catalog search, checkout, order tracking, returns. |
+| [**siyuan**](../productivity/productivity-siyuan.md) | Query and edit a SiYuan knowledge base via its API. |
+| [**telephony**](../productivity/productivity-telephony.md) | Provision Twilio numbers, SMS/MMS, and AI outbound calls. |
+
+## research
+
+| Skill | Description |
+|----|----|
+| [**bioinformatics**](../research/research-bioinformatics.md) | Gateway to 400+ genomics and computational biology skills. |
+| [**blogwatcher**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-blogwatcher) | Monitor blogs and RSS/Atom feeds via blogwatcher-cli tool. |
+| [**darwinian-evolver**](../research/research-darwinian-evolver.md) | Evolve prompts/regex/SQL/code with Imbue's evolution loop. |
+| [**domain-intel**](../research/research-domain-intel.md) | Passive recon of subdomains, SSL certs, WHOIS, and DNS. |
+| [**drug-discovery**](../research/research-drug-discovery.md) | Drug discovery: ChEMBL search, drug-likeness, interactions. |
+| [**gitnexus-explorer**](../research/research-gitnexus-explorer.md) | Serve an interactive codebase knowledge graph web UI. |
+| [**llm-wiki**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-llm-wiki) | Karpathy's LLM Wiki: build/query interlinked markdown KB. |
+| [**osint-investigation**](../research/research-osint-investigation.md) | Follow the money via public records and sanctions data. |
+| [**parallel-cli**](../research/research-parallel-cli.md) | Agent-native web search, deep research, and enrichment. |
+| [**qmd**](../research/research-qmd.md) | Hybrid local search over notes, docs, and transcripts. |
+| [**research-paper-writing**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-research-paper-writing) | Write ML papers for NeurIPS/ICML/ICLR: design→submit. |
+| [**rss-feeds**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-rss-feeds) | Read RSS, Atom, JSON feeds; discover feeds behind a page. |
+| [**scrapling**](../research/research-scrapling.md) | Scrape sites with stealth browsing and Cloudflare bypass. |
+
+## security
+
+| Skill | Description |
+|----|----|
+| [**1password**](../security/security-1password.md) | Set up op CLI, sign in, and read or inject secrets. |
+| [**godmode**](../security/security-godmode.md) | Jailbreak LLMs: Parseltongue, GODMODE, ULTRAPLINIAN. |
+| [**oss-forensics**](../security/security-oss-forensics.md) | GitHub supply-chain forensics: recovery, IOCs, reporting. |
+| [**sherlock**](../security/security-sherlock.md) | Find accounts for a username across 400+ platforms. |
+| [**unbroker**](../security/security-unbroker.md) | Remove your info from data-broker sites, by name or phone. |
+| [**web-pentest**](../security/security-web-pentest.md) | Authorized web pentest: recon, proof-based exploits, report. |
+
+## smart-home
+
+| Skill | Description |
+|----|----|
+| [**openhue**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/smart-home/smart-home-openhue) | Control Philips Hue lights, scenes, rooms via OpenHue CLI. |
+
+## social-media
+
+| Skill | Description |
+|----|----|
+| [**reddit-reading**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/social-media/social-media-reddit-reading) | Read Reddit: subreddits, search, threads, users. No browser. |
+
+## software-development
+
+| Skill | Description |
+|----|----|
+| [**ast-grep**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-ast-grep) | AST-aware structural code search and rewrite via ast-grep. |
+| [**code-wiki**](../software-development/software-development-code-wiki.md) | Generate wiki docs + Mermaid diagrams for any codebase. |
+| [**grill-me**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-grill-me) | Adversarial plan interview before implementation. |
+| [**hermes-agent-skill-authoring**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-hermes-agent-skill-authoring) | Author in-repo SKILL.md files: frontmatter and structure. |
+| [**inspecting-hermes-desktop-dom**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-inspecting-hermes-desktop-dom) | Read the live Hermes desktop DOM/CSS over CDP. |
+| [**node-inspect-debugger**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-node-inspect-debugger) | Debug Node.js via --inspect + Chrome DevTools Protocol CLI. |
+| [**pr-lens**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-pr-lens) | Draw code changes as animated architecture/data-flow SVGs. |
+| [**python-debugpy**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-python-debugpy) | Debug Python: pdb REPL + debugpy remote (DAP). |
+| [**rest-graphql-debug**](../software-development/software-development-rest-graphql-debug.md) | Debug REST/GraphQL APIs: status codes, auth, schemas, repro. |
+| [**subagent-driven-development**](../software-development/software-development-subagent-driven-development.md) | Execute plans via delegate_task subagents (2-stage review). |
+
+## web-development
+
+| Skill | Description |
+|----|----|
+| [**cloudflare-temporary-deploy**](../web-development/web-development-cloudflare-temporary-deploy.md) | Deploy a Worker live, no account, via wrangler --temporary. |
+| [**har-derived-api-client**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/web-development/web-development-har-derived-api-client) | Record a site's XHR into a HAR, derive an HTTP client. |
+| [**page-agent**](../web-development/web-development-page-agent.md) | Embed an in-page natural-language GUI copilot in web apps. |
+| [**publish-site**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/web-development/web-development-publish-site) | Versioned site deploys to GitHub/Cloudflare/Netlify Pages. |
+| [**scrollcraft**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/web-development/web-development-scrollcraft) | Premium scroll-driven landing pages; scroll = timeline. |
+
+------------------------------------------------------------------------
+
+## Contributing Optional Skills
+
+To add a new optional skill to the repository:
+
+1.  Create a directory under `optional-skills/<category>/<skill-name>/`
+2.  Add a `SKILL.md` with standard frontmatter (name, description, version, author)
+3.  Include any supporting files in `references/`, `templates/`, or `scripts/` subdirectories
+4.  Submit a pull request — the skill will appear in this catalog and get its own docs page once merged

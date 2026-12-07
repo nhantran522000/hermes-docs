@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/profiles"
 title: "Profiles: Running Multiple Agents"
-last_crawled: 2026-11-29
+last_crawled: 2026-12-06
 ---
 
 # Profiles: Running Multiple Agents
@@ -26,7 +26,7 @@ These terms describe different parts of Hermes:
 
 - **Agent** is the running Hermes assistant that uses that configuration and state. "Hermes Agent" also names the product.
 
-- **Bot Mode bot** is a profile presented as a named entry in the desktop's [Bot Mode](https://hermes-agent.nousresearch.com/docs/user-guide/bot-mode) roster, with an avatar and a persistent Bot Chat. The same profile remains accessible from the CLI. Every Bot is a profile, but not every profile is a Bot: a profile becomes a Bot when Bot Mode stores its roster presentation (title, avatar, section, hidden state) in the profile's metadata and pins its canonical Bot Chat. A profile you only ever drive from the CLI, Docker, or a gateway and never add to the roster stays a plain profile.
+- **Bot Mode bot** is a profile presented as a named entry in the Desktop and Webapp [Bot Mode](https://hermes-agent.nousresearch.com/docs/user-guide/bot-mode) roster, with an avatar and a persistent Bot Chat. The same profile remains accessible from the CLI. Every Bot is a profile, but not every profile is a Bot: a profile becomes a Bot when Bot Mode stores its roster presentation (title, avatar, section, hidden state) in the profile's metadata and pins its canonical Bot Chat. A profile you only ever drive from the CLI, Docker, or a gateway and never add to the roster stays a plain profile.
 
 - **Messaging bot** is an account on a platform such as Telegram, Discord, or Slack, connected to Hermes through the gateway. Its [bot token](#different-bot-tokens) identifies that platform account.
 
@@ -95,7 +95,7 @@ This is explicit, opt-in and one-directional, and it links the clone to the **ex
 hermes profile create backup --clone-all
 ```
 
-Copies **everything** — config, API keys, personality, all memories, skills, plugins. A complete working snapshot. Per-profile history is excluded (session history, `state.db`, `backups/`, `state-snapshots/`, `checkpoints/`) — these belong to the source profile and can reach tens of GB. When cloning from the default profile, the local-model runtime trees (`models/`, `runtimes/`, `node/` — downloaded weights and managed binaries, re-fetched on demand) are skipped too, as `hermes backup` already does. **Cron jobs are not cloned** either: they are scheduled work bound to the source profile and its delivery channel, and a clone that inherited them would run every job twice (two gateways, same job ids). The new profile starts with an empty `cron/`. For a full backup including history and cron jobs, use `hermes profile export` or `hermes backup` instead.
+Copies **everything** — config, API keys, personality, all memories, skills, plugins. A complete working snapshot. Per-profile history is excluded (session history, `state.db`, `backups/`, `state-snapshots/`, `checkpoints/`) — these belong to the source profile and can reach tens of GB. When cloning from the default profile, the local-model runtime trees (`models/`, `runtimes/`, `node/` — downloaded weights and managed binaries, re-fetched on demand) are skipped too, as `hermes backup` already does, along with the host's own `portal-recovery/` and `lost+found/` at the root of `~/.hermes` (Hermes Cloud's recovery snapshots and the volume's `lost+found/`, often unreadable by the agent). Same-named folders inside a skill or a named profile are still copied. **Cron jobs are not cloned** either: they are scheduled work bound to the source profile and its delivery channel, and a clone that inherited them would run every job twice (two gateways, same job ids). The new profile starts with an empty `cron/`. For a full backup including history and cron jobs, use `hermes profile export` or `hermes backup` instead.
 
 OAuth logins are shared, not copied
 

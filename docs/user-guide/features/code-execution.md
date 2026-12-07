@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/code-execution"
 title: "Code Execution (Programmatic Tool Calling)"
-last_crawled: 2026-11-29
+last_crawled: 2026-12-06
 ---
 
 # Code Execution (Programmatic Tool Calling)

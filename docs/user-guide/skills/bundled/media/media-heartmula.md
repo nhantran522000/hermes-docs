@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/media/media-heartmula"
 title: "Heartmula"
-last_crawled: 2026-07-19
+last_crawled: 2026-12-06
 ---
 
 # Heartmula
@@ -12,12 +12,14 @@ HeartMuLa: Suno-like song generation from lyrics + tags.
 
 |  |  |
 |----|----|
-| Source | Bundled (installed by default) |
-| Path | `skills/media/heartmula` |
+| Source | Optional — install with `hermes skills install official/creative/heartmula` |
+| Path | `optional-skills/creative/heartmula` |
 | Version | `1.0.0` |
-| Platforms | linux, macos, windows |
+| Author | Teknium (teknium1), Hermes Agent |
+| License | MIT |
+| Platforms | linux, macos |
 | Tags | `music`, `audio`, `generation`, `ai`, `heartmula`, `heartcodec`, `lyrics`, `songs` |
-| Related skills | `audiocraft` |
+| Related skills | [`songwriting-and-ai-music`](../creative/creative-songwriting-and-ai-music.md) |
 
 ## Reference: full SKILL.md
 

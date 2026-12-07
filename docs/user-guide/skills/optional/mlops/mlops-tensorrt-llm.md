@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mlops/mlops-tensorrt-llm"
 title: "Tensorrt Llm"
-last_crawled: 2026-11-29
+last_crawled: 2026-12-06
 ---
 
 # Tensorrt Llm

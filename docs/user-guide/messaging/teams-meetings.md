@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/teams-meetings"
 title: "Microsoft Teams Meetings"
-last_crawled: 2026-11-29
+last_crawled: 2026-12-06
 ---
 
 # Microsoft Teams Meetings

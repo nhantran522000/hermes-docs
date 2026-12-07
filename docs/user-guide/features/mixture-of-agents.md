@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/mixture-of-agents"
 title: "Mixture of Agents"
-last_crawled: 2026-11-29
+last_crawled: 2026-12-06
 ---
 
 # Mixture of Agents
@@ -83,7 +83,7 @@ moa:
     default:
       reference_models:
         - provider: openai-codex
-          model: gpt-5.5
+          model: gpt-6.1-sol
         - provider: openrouter
           model: deepseek/deepseek-v4-pro
       aggregator:
@@ -100,9 +100,11 @@ moa:
 
 Default preset:
 
-- reference: `openai-codex:gpt-5.5`
+- reference: `openai-codex:gpt-6.1-sol` (`gpt-6-luna` on ChatGPT Free/Go plans)
 - reference: `openrouter:deepseek/deepseek-v4-pro`
 - aggregator / acting model: `openrouter:anthropic/claude-opus-4.8`
+
+The Codex advisor was `gpt-5.5` until Codex with ChatGPT sign-in retired it. A saved preset still naming `openai-codex:gpt-5.5` moves to `gpt-6.1-sol` on the next config migration (`hermes update` or `hermes config migrate`); other slots are left as they are.
 
 ### Advisor output
 

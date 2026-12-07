@@ -1,466 +1,283 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-honcho"
-title: "Honcho"
-last_crawled: 2026-11-01
+title: "Honcho Memory"
+last_crawled: 2026-12-06
 ---
 
-# Honcho
+# Honcho Memory
 
-Configure and troubleshoot Honcho memory for Hermes.
+[Honcho](https://github.com/plastic-labs/honcho) is an AI-native memory backend that adds dialectic reasoning and deep user modeling on top of Hermes's built-in memory system. Instead of simple key-value storage, Honcho maintains a running model of who the user is — their preferences, communication style, goals, and patterns — by reasoning about conversations after they happen.
 
-## Skill metadata
+Honcho is a catalog Memory Provider Plugin
 
-|  |  |
-|----|----|
-| Source | Optional — install with `hermes skills install official/autonomous-ai-agents/honcho` |
-| Path | `optional-skills/autonomous-ai-agents/honcho` |
-| Version | `2.0.0` |
-| Author | Hermes Agent |
-| License | MIT |
-| Platforms | linux, macos, windows |
-| Tags | `Honcho`, `Memory`, `Profiles`, `Observation`, `Dialectic`, `User-Modeling`, `Session-Summary` |
-| Related skills | [`hermes-agent`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md) |
+Honcho is maintained by Plastic Labs and installed from the [plugin catalog](../../../features/plugins.md) (`hermes plugins install honcho`); source lives in [plastic-labs/honcho](https://github.com/plastic-labs/honcho/tree/main/hermes-plugin-honcho). It plugs into the [Memory Providers](../../../features/memory-providers.md) system, so all features below are available through the unified memory provider interface. Homes upgraded from a release that bundled Honcho get the plugin installed automatically — config and memory carry over untouched.
 
-## Reference: full SKILL.md
+## What Honcho Adds
 
-info
+| Capability | Built-in Memory | Honcho |
+|----|----|----|
+| Cross-session persistence | ✔ File-based MEMORY.md/USER.md | ✔ Server-side with API |
+| User profile | ✔ Manual agent curation | ✔ Automatic dialectic reasoning |
+| Session summary | — | ✔ Session-scoped context injection |
+| Multi-agent isolation | — | ✔ Per-peer profile separation |
+| Observation modes | — | ✔ Unified or directional observation |
+| Conclusions (derived insights) | — | ✔ Server-side reasoning about patterns |
+| Search across history | ✔ FTS5 session search | ✔ Semantic search over conclusions |
 
-The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
+**Dialectic reasoning**: After each conversation turn (gated by `dialecticCadence`), Honcho analyzes the exchange and derives insights about the user's preferences, habits, and goals. These accumulate over time, giving the agent a deepening understanding that goes beyond what the user explicitly stated. The dialectic supports multi-pass depth (1–3 passes) with automatic cold/warm prompt selection — cold start queries focus on general user facts while warm queries prioritize session-scoped context.
 
-# Honcho Memory for Hermes
+**Session-scoped context**: Base context now includes the session summary alongside the user representation and peer card. This gives the agent awareness of what has already been discussed in the current session, reducing repetition and enabling continuity.
 
-Honcho provides AI-native cross-session user modeling. It learns who the user is across conversations and gives every Hermes profile its own peer identity while sharing a unified view of the user.
-
-## When to Use
-
-- Setting up Honcho (cloud or self-hosted)
-- Troubleshooting memory not working / peers not syncing
-- Creating multi-profile setups where each agent has its own Honcho peer
-- Tuning observation, recall, dialectic depth, or write frequency settings
-- Understanding what the 5 Honcho tools do and when to use them
-- Configuring context budgets and session summary injection
+**Multi-agent profiles**: When multiple Hermes instances talk to the same user (e.g., a coding assistant and a personal assistant), Honcho maintains separate "peer" profiles. Each peer sees only its own observations and conclusions, preventing cross-contamination of context.
 
 ## Setup
 
-Honcho is a plugin-catalog memory provider maintained by Plastic Labs. Install it once per machine (homes upgraded from a release that bundled Honcho get it automatically):
-
 ``` bash
-hermes plugins install honcho
+hermes plugins install honcho   # from the plugin catalog
+hermes memory setup             # select "honcho" from the provider list
 ```
 
-### Cloud (app.honcho.dev)
+Or configure manually:
 
-``` bash
-hermes memory setup honcho
-# select "cloud", paste API key from https://app.honcho.dev
+``` yaml
+# ~/.hermes/config.yaml
+memory:
+  provider: honcho
 ```
 
-### Self-hosted
-
 ``` bash
-hermes memory setup honcho
-# select "local", enter base URL (e.g. http://localhost:8000)
+echo 'HONCHO_API_KEY=***' >> ~/.hermes/.env
 ```
 
-See: [https://docs.honcho.dev/v3/guides/integrations/hermes#running-honcho-locally-with-hermes](https://docs.honcho.dev/v3/guides/integrations/hermes#running-honcho-locally-with-hermes)
-
-### Verify
-
-``` bash
-hermes honcho status    # shows resolved config, connection test, peer info
-```
+Get an API key at [honcho.dev](https://honcho.dev).
 
 ## Architecture
 
-### Base Context Injection
+### Two-Layer Context Injection
 
-When Honcho injects context into the system prompt (in `hybrid` or `context` recall modes), it assembles the base context block in this order:
+Every turn (in `hybrid` or `context` mode), Honcho assembles two layers of context injected into the system prompt:
 
-1.  **Session summary** -- a short digest of the current session so far (placed first so the model has immediate conversational continuity)
-2.  **User representation** -- Honcho's accumulated model of the user (preferences, facts, patterns)
-3.  **AI peer card** -- the identity card for this Hermes profile's AI peer
+1.  **Base context** — session summary, user representation, user peer card, AI self-representation, and AI identity card. Refreshed on `contextCadence`. This is the "who is this user" layer.
+2.  **Dialectic supplement** — LLM-synthesized reasoning about the user's current state and needs. Refreshed on `dialecticCadence`. This is the "what matters right now" layer.
 
-The session summary is generated automatically by Honcho at the start of each turn (when a prior session exists). It gives the model a warm start without replaying full history.
+Both layers are concatenated and truncated to the `contextTokens` budget (if set).
 
-### Cold / Warm Prompt Selection
+### Cold/Warm Prompt Selection
 
-Honcho automatically selects between two prompt strategies:
+The dialectic automatically selects between two prompt strategies:
 
-| Condition | Strategy | What happens |
+- **Cold start** (no base context yet): General query — "Who is this person? What are their preferences, goals, and working style?"
+- **Warm session** (base context exists): Session-scoped query — "Given what's been discussed in this session so far, what context about this user is most relevant?"
+
+This happens automatically based on whether base context has been populated.
+
+### Three Orthogonal Config Knobs
+
+Cost and depth are controlled by three independent knobs:
+
+| Knob | Controls | Default |
 |----|----|----|
-| No prior session or empty representation | **Cold start** | Lightweight intro prompt; skips summary injection; encourages the model to learn about the user |
-| Existing representation and/or session history | **Warm start** | Full base context injection (summary → representation → card); richer system prompt |
+| `contextCadence` | Turns between `context()` API calls (base layer refresh) | `1` |
+| `dialecticCadence` | Turns between `peer.chat()` LLM calls (dialectic layer refresh) | `2` (recommended 1–5) |
+| `dialecticDepth` | Number of `.chat()` passes per dialectic invocation (1–3) | `1` |
 
-You do not need to configure this -- it is automatic based on session state.
+These are orthogonal — you can have frequent context refreshes with infrequent dialectic, or deep multi-pass dialectic at low frequency. Example: `contextCadence: 1, dialecticCadence: 5, dialecticDepth: 2` refreshes base context every turn, runs dialectic every 5 turns, and each dialectic run makes 2 passes.
 
-### Peers
+### Dialectic Depth (Multi-Pass)
 
-Honcho models conversations as interactions between **peers**. Hermes creates two peers per session:
+When `dialecticDepth` \> 1, each dialectic invocation runs multiple `.chat()` passes:
 
-- **User peer** (`peerName`): represents the human. Honcho builds a user representation from observed messages.
-- **AI peer** (`aiPeer`): represents this Hermes instance. Each profile gets its own AI peer so agents develop independent views.
+- **Pass 0**: Cold or warm prompt (see above)
+- **Pass 1**: Self-audit — identifies gaps in the initial assessment and synthesizes evidence from recent sessions
+- **Pass 2**: Reconciliation — checks for contradictions between prior passes and produces a final synthesis
 
-### Observation
+Each pass uses a proportional reasoning level (lighter early passes, base level for the main pass). Override per-pass levels with `dialecticDepthLevels` — e.g., `["minimal", "medium", "high"]` for a depth-3 run.
 
-Each peer has two observation toggles that control what Honcho learns from:
+Passes bail out early if the prior pass returned strong signal (long, structured output), so depth 3 doesn't always mean 3 LLM calls.
 
-| Toggle | What it does |
+### Session-Start Prewarm
+
+On session init, Honcho fires a dialectic call in the background at the full configured `dialecticDepth` and hands the result directly to turn 1's context assembly. A single-pass prewarm on a cold peer often returns thin output — multi-pass depth runs the audit/reconcile cycle before the user ever speaks. If prewarm hasn't landed by turn 1, turn 1 falls back to a synchronous call with a bounded timeout.
+
+### Query-Adaptive Reasoning Level
+
+The auto-injected dialectic scales `dialecticReasoningLevel` by query length: +1 level at ≥120 chars, +2 at ≥400, clamped at `reasoningLevelCap` (default `"high"`). Disable with `reasoningHeuristic: false` to pin every auto call to `dialecticReasoningLevel`. Available levels: `minimal`, `low`, `medium`, `high`, `max`.
+
+## Configuration Options
+
+Honcho is configured in `~/.honcho/config.json` (global) or `$HERMES_HOME/honcho.json` (profile-local). The setup wizard handles this for you.
+
+### Self-Hosted Honcho with Authentication
+
+When pointing Hermes at a self-hosted Honcho server, `hermes honcho setup` (and `hermes memory setup`) ask for a **local JWT / bearer token** after the base URL. Paste a JWT signed with the server's `AUTH_JWT_SECRET` (the Honcho compose env var) to enable authenticated access; leave it blank for servers running with `AUTH_USE_AUTH=false`. The local token is stored under the host block (`hosts.<host>.apiKey` in `honcho.json`), separate from any cloud `apiKey`, so you can flip the `Cloud or local?` prompt back to `cloud` later without losing either credential.
+
+### Full Config Reference
+
+| Key | Default | Description |
+|----|----|----|
+| `contextTokens` | `null` (uncapped) | Token budget for auto-injected context per turn. Set to an integer (e.g. 1200) to cap. Truncates at word boundaries |
+| `contextCadence` | `1` | Minimum turns between `context()` API calls (base layer refresh) |
+| `dialecticCadence` | `2` | Minimum turns between `peer.chat()` LLM calls (dialectic layer). Recommended 1–5. In `tools` mode, irrelevant — model calls explicitly |
+| `dialecticDepth` | `1` | Number of `.chat()` passes per dialectic invocation. Clamped to 1–3 |
+| `dialecticDepthLevels` | `null` | Optional array of reasoning levels per pass, e.g. `["minimal", "low", "medium"]`. Overrides proportional defaults |
+| `dialecticReasoningLevel` | `'low'` | Base reasoning level: `minimal`, `low`, `medium`, `high`, `max` |
+| `dialecticDynamic` | `true` | When `true`, model can override reasoning level per-call via tool param |
+| `dialecticMaxChars` | `600` | Max chars of dialectic result injected into system prompt |
+| `recallMode` | `'hybrid'` | `hybrid` (auto-inject + tools), `context` (inject only), `tools` (tools only) |
+| `initOnSessionStart` | `false` | `tools` mode only. `true` creates the Honcho session **synchronously at session start** so it is ready before the first tool call; `false` (default) defers it to the first `honcho_*` call. See the startup note below |
+| `timeout` | `null` (SDK default) | Seconds allowed for each Honcho SDK call (`requestTimeout` and the `HONCHO_TIMEOUT` env var are accepted too). Caps how long an unreachable server can hold a call, including the eager init above |
+| `writeFrequency` | `'async'` | When to flush messages: `async` (background thread), `turn` (sync), `session` (batch on end), or integer N |
+| `saveMessages` | `true` | Whether to persist messages to Honcho API |
+| `observationMode` | `'directional'` | `directional` (all on) or `unified` (shared pool). Override with `observation` object for granular control |
+| `messageMaxChars` | `25000` | Max chars per message sent via `add_messages()`. Chunked if exceeded |
+| `dialecticMaxInputChars` | `10000` | Max chars for dialectic query input to `peer.chat()` |
+| `sessionStrategy` | `'per-directory'` | `per-directory`, `per-repo`, `per-session`, or `global` |
+| `pinUserPeer` | `false` | Gateway only. When `true`, every platform user collapses to `peerName` |
+| `userPeerAliases` | `{}` | Gateway only. Map of runtime IDs to peers (`{"7654321": "alice"}`). Many-to-one |
+| `runtimePeerPrefix` | `""` | Gateway only. Namespaces unknown runtime IDs (`telegram_7654321`) when no alias matches |
+| `a2aSessions` | `true` | Write DMs from other bots into their own Honcho session per sender bot, never the human's. `false` skips bot-authored turns entirely |
+
+**Session strategy** controls how Honcho sessions map to your work:
+
+- `per-session` — each `hermes` run gets a fresh session. Clean starts, memory via tools. Recommended for new users.
+- `per-directory` — one Honcho session per working directory. Context accumulates across runs.
+- `per-repo` — one session per git repository.
+- `global` — single session across all directories.
+
+Directory-based strategies and manual `sessions` mappings use the logical session working directory, not the backend's launch directory. Desktop/TUI project workspaces and ACP session directories are passed during agent construction, including deferred builds. When no directory is supplied, Honcho uses the runtime cwd resolver: session context, then the scoped `terminal.cwd` setting, then the process launch directory.
+
+Messaging gateways keep their stable per-chat session key regardless of strategy or title. For other sessions, `per-session` identity takes priority, followed by a manual directory mapping, an explicit title, and the configured strategy.
+
+Automatically generated Hermes titles (`derived` or `llm`), including lineage titles for Desktop branches, are display metadata and do not override `sessionStrategy`. An explicit user title remains an intentional session-name override for non-gateway, non-`per-session` sessions without a manual mapping.
+
+Sessions created before title provenance was recorded retain legacy behavior: because an old automatic title cannot be distinguished from an old user title, a title with no source is treated as an explicit override.
+
+**Recall mode** controls how memory flows into conversations:
+
+- `hybrid` — context auto-injected into system prompt AND tools available (model decides when to query).
+- `context` — auto-injection only, tools hidden.
+- `tools` — tools only, no auto-injection. Agent must explicitly call `honcho_reasoning`, `honcho_search`, etc.
+
+**Settings per recall mode:**
+
+| Setting | `hybrid` | `context` | `tools` |
+|----|----|----|----|
+| `writeFrequency` | flushes messages | flushes messages | flushes messages |
+| `contextCadence` | gates base context refresh | gates base context refresh | irrelevant — no injection |
+| `dialecticCadence` | gates auto LLM calls | gates auto LLM calls | irrelevant — model calls explicitly |
+| `dialecticDepth` | multi-pass per invocation | multi-pass per invocation | irrelevant — model calls explicitly |
+| `contextTokens` | caps injection | caps injection | irrelevant — no injection |
+| `dialecticDynamic` | gates model override | N/A (no tools) | gates model override |
+
+In `tools` mode, the model is fully in control — it calls `honcho_reasoning` when it wants, at whatever `reasoning_level` it picks. Cadence and budget settings only apply to modes with auto-injection (`hybrid` and `context`).
+
+**Startup behaviour and `initOnSessionStart`.** In `hybrid` and `context` mode the session is created in a background thread and startup fails open if Honcho is slow or down. `tools` mode is different by design: with `initOnSessionStart: false` (the default) nothing touches Honcho until the first `honcho_*` tool call, and with `initOnSessionStart: true` the session is created **synchronously during agent construction** so a tool call on turn 1 never races a half-initialized session. That guarantee means startup waits for Honcho: if the server is unreachable, every SDK call in that eager path runs to its connection/`timeout` limit before the agent is ready, which on Desktop shows up as `request timed out: session.resume` / `prompt.submit` (the renderer gives up after 30 s). Keep `initOnSessionStart` at `false` on Desktop and whenever your Honcho is a local service that may not be running, and set `timeout` (seconds) in `honcho.json` to bound each call if you do enable it.
+
+## Gateway Identity Mapping
+
+These settings only matter when you run the [Hermes gateway](../../../../developer-guide/gateway-internals.md) — the one entrypoint where users arrive with platform-native runtime IDs (Telegram UID, Discord snowflake, Slack user). CLI, TUI, and desktop sessions have no runtime ID and always resolve to `peerName`, so off-gateway these keys do nothing.
+
+The setup wizard detects whether a gateway platform is connected and skips this step entirely if not. When it runs, it asks one question — *who talks to this gateway?* — and derives the keys:
+
+| Answer | Result |
 |----|----|
-| `observeMe` | Peer's own messages are observed (builds self-representation) |
-| `observeOthers` | Other peers' messages are observed (builds cross-peer understanding) |
+| **just me** | `pinUserPeer: true` — every non-agent gateway user collapses to your peer. Pin overrides all aliases, so pick this only when no user-side identity needs its own peer. If separate agents reach the gateway and each needs a distinct peer, do **not** pin — leave `pinUserPeer: false` and map them via `userPeerAliases` (the `[e]` editor) instead |
+| **me + other people** (pooled) | `pinUserPeer: false` + `userPeerAliases` mapping your runtime IDs to `peerName` — you stay on your shared history, others get their own peers |
+| **only other people** | `pinUserPeer: false`, optional `runtimePeerPrefix` — each user gets their own peer |
 
-Default: all four toggles **on** (full bidirectional observation).
+Pick `[e]` at the prompt to set the three keys directly instead.
 
-Configure per-peer in `honcho.json`:
+The resolver tries the keys top-down, first match wins: `pinUserPeer` → `userPeerAliases[id]` → `runtimePeerPrefix + id` → raw runtime ID → `peerName` → session-key fallback.
+
+Each turn is written under the peer of whoever wrote it, so in a shared chat the first person to message no longer collects everyone else's facts. A turn from another bot (a Bot Mode DM tagged `bot:<profile>`, or a platform account the adapter flags as a bot) always gets its own peer: `pinUserPeer` unifies one person's accounts, never a bot. Its turn lands in a per-sender `a2a` session (see `a2aSessions`), and `honcho_conclude` / `honcho_profile` refuse writes while such a turn runs, since conclusions and cards describe the human.
+
+Un-pinning orphans pooled memory
+
+Flipping `pinUserPeer` from `true` to `false` does not migrate data — memory accumulated under `peerName` stays there, and platform users resolve to fresh, empty peers. To keep your own continuity, choose the **pooled** path so your runtime IDs alias back to `peerName`. The wizard offers this steer automatically when it detects the transition.
+
+Deprecated key
+
+`pinPeerName` is a legacy alias for `pinUserPeer` — still read for back-compat (`pinUserPeer` wins where both are set), never written. Re-running setup migrates it onto the canonical key.
+
+## Observation (Directional vs. Unified)
+
+Honcho models a conversation as peers exchanging messages. Each peer has two observation toggles that map 1:1 to Honcho's `SessionPeerConfig`:
+
+| Toggle | Effect |
+|----|----|
+| `observeMe` | Honcho builds a representation of this peer from its own messages |
+| `observeOthers` | This peer observes the other peer's messages (feeds cross-peer reasoning) |
+
+Two peers × two toggles = four flags. `observationMode` is a shorthand preset:
+
+| Preset | User flags | AI flags | Semantics |
+|----|----|----|----|
+| `"directional"` (default) | me: on, others: on | me: on, others: on | Full mutual observation. Enables cross-peer dialectic — "what does the AI know about the user, based on what the user said and the AI replied." |
+| `"unified"` | me: on, others: off | me: off, others: on | Shared-pool semantics — the AI observes the user's messages only, the user peer only self-models. Single-observer pool. |
+
+Override the preset with an explicit `observation` block for per-peer control:
 
 ``` json
-{
-  "observation": {
-    "user": { "observeMe": true, "observeOthers": true },
-    "ai":   { "observeMe": true, "observeOthers": true }
-  }
+"observation": {
+  "user": { "observeMe": true,  "observeOthers": true },
+  "ai":   { "observeMe": true,  "observeOthers": false }
 }
 ```
 
-Or use the shorthand presets:
+Common patterns:
 
-| Preset | User | AI | Use case |
-|----|----|----|----|
-| `"directional"` (default) | me:on, others:on | me:on, others:on | Multi-agent, full memory |
-| `"unified"` | me:on, others:off | me:off, others:on | Single agent, user-only modeling |
+| Intent | Config |
+|----|----|
+| Full observation (most users) | `"observationMode": "directional"` |
+| AI shouldn't re-model the user from its own replies | `"ai": {"observeMe": true, "observeOthers": false}` |
+| Strong persona the AI peer shouldn't update from self-observation | `"ai": {"observeMe": false, "observeOthers": true}` |
 
-Settings changed in the [Honcho dashboard](https://app.honcho.dev) are synced back on session init -- server-side config wins over local defaults.
-
-### Sessions
-
-Honcho sessions scope where messages and observations land. Strategy options:
-
-| Strategy                  | Behavior                              |
-|---------------------------|---------------------------------------|
-| `per-directory` (default) | One session per working directory     |
-| `per-repo`                | One session per git repository root   |
-| `per-session`             | New Honcho session each Hermes run    |
-| `global`                  | Single session across all directories |
-
-Manual override: `hermes honcho map my-project-name`
-
-### Recall Modes
-
-How the agent accesses Honcho memory:
-
-| Mode | Auto-inject context? | Tools available? | Use case |
-|----|----|----|----|
-| `hybrid` (default) | Yes | Yes | Agent decides when to use tools vs auto context |
-| `context` | Yes | No (hidden) | Minimal token cost, no tool calls |
-| `tools` | No | Yes | Agent controls all memory access explicitly |
-
-## Three Orthogonal Knobs
-
-Honcho's dialectic behavior is controlled by three independent dimensions. Each can be tuned without affecting the others:
-
-### Cadence (when)
-
-Controls **how often** dialectic and context calls happen.
-
-| Key | Default | Description |
-|----|----|----|
-| `contextCadence` | `1` | Min turns between context API calls |
-| `dialecticCadence` | `2` | Min turns between dialectic API calls. Recommended 1–5 |
-| `injectionFrequency` | `every-turn` | `every-turn` or `first-turn` for base context injection |
-
-Higher cadence values fire the dialectic LLM less often. `dialecticCadence: 2` means the engine fires every other turn. Setting it to `1` fires every turn.
-
-### Depth (how many)
-
-Controls **how many rounds** of dialectic reasoning Honcho performs per query.
-
-| Key | Default | Range | Description |
-|----|----|----|----|
-| `dialecticDepth` | `1` | 1-3 | Number of dialectic reasoning rounds per query |
-| `dialecticDepthLevels` | -- | array | Optional per-depth-round level overrides (see below) |
-
-`dialecticDepth: 2` means Honcho runs two rounds of dialectic synthesis. The first round produces an initial answer; the second refines it.
-
-`dialecticDepthLevels` lets you set the reasoning level for each round independently:
-
-``` json
-{
-  "dialecticDepth": 3,
-  "dialecticDepthLevels": ["low", "medium", "high"]
-}
-```
-
-If `dialecticDepthLevels` is omitted, rounds use **proportional levels** derived from `dialecticReasoningLevel` (the base):
-
-| Depth | Pass levels            |
-|-------|------------------------|
-| 1     | \[base\]               |
-| 2     | \[minimal, base\]      |
-| 3     | \[minimal, base, low\] |
-
-This keeps earlier passes cheap while using full depth on the final synthesis.
-
-**Depth at session start.** The session-start prewarm runs the full configured `dialecticDepth` in the background before turn 1. A single-pass prewarm on a cold peer often returns thin output — multi-pass depth runs the audit/reconcile cycle before the user ever speaks. Turn 1 consumes the prewarm result directly; if prewarm hasn't landed in time, turn 1 falls back to a synchronous call with a bounded timeout.
-
-### Level (how hard)
-
-Controls the **intensity** of each dialectic reasoning round.
-
-| Key | Default | Description |
-|----|----|----|
-| `dialecticReasoningLevel` | `low` | `minimal`, `low`, `medium`, `high`, `max` |
-| `dialecticDynamic` | `true` | When `true`, the model can pass `reasoning_level` to `honcho_reasoning` to override the default per-call. `false` = always use `dialecticReasoningLevel`, model overrides ignored |
-
-Higher levels produce richer synthesis but cost more tokens on Honcho's backend.
-
-## Multi-Profile Setup
-
-Each Hermes profile gets its own Honcho AI peer while sharing the same workspace (user context). This means:
-
-- All profiles see the same user representation
-- Each profile builds its own AI identity and observations
-- Conclusions written by one profile are visible to others via the shared workspace
-
-### Create a profile with Honcho peer
-
-``` bash
-hermes profile create coder --clone
-# creates host block hermes.coder, AI peer "coder", inherits config from default
-```
-
-What `--clone` does for Honcho:
-
-1.  Creates a `hermes.coder` host block in `honcho.json`
-2.  Sets `aiPeer: "coder"` (the profile name)
-3.  Inherits `workspace`, `peerName`, `writeFrequency`, `recallMode`, etc. from default
-4.  Eagerly creates the peer in Honcho so it exists before first message
-
-### Backfill existing profiles
-
-``` bash
-hermes honcho sync    # creates host blocks for all profiles that don't have one yet
-```
-
-### Per-profile config
-
-Override any setting in the host block:
-
-``` json
-{
-  "hosts": {
-    "hermes.coder": {
-      "aiPeer": "coder",
-      "recallMode": "tools",
-      "dialecticDepth": 2,
-      "observation": {
-        "user": { "observeMe": true, "observeOthers": false },
-        "ai": { "observeMe": true, "observeOthers": true }
-      }
-    }
-  }
-}
-```
+Server-side toggles set via the [Honcho dashboard](https://app.honcho.dev) win over local defaults — Hermes syncs them back at session init.
 
 ## Tools
 
-The agent has 5 bidirectional Honcho tools (hidden in `context` recall mode):
+When Honcho is active as the memory provider, five tools become available:
 
-| Tool | LLM call? | Cost | Use when |
-|----|----|----|----|
-| `honcho_profile` | No | minimal | Quick factual snapshot at conversation start or for fast name/role/pref lookups |
-| `honcho_search` | No | low | Fetch specific past facts to reason over yourself — raw excerpts, no synthesis |
-| `honcho_context` | No | low | Full session context snapshot: summary, representation, card, recent messages |
-| `honcho_reasoning` | Yes | medium–high | Natural language question synthesized by Honcho's dialectic engine |
-| `honcho_conclude` | No | minimal | Write or delete a persistent fact; pass `peer: "ai"` for AI self-knowledge |
-
-### `honcho_profile`
-
-Read or update a peer card — curated key facts (name, role, preferences, communication style). Pass `card: [...]` to update; omit to read. No LLM call.
-
-### `honcho_search`
-
-Semantic search over stored context for a specific peer. Returns raw excerpts ranked by relevance, no synthesis. Default 800 tokens, max 2000. Good when you need specific past facts to reason over yourself rather than a synthesized answer.
-
-### `honcho_context`
-
-Full session context snapshot from Honcho — session summary, peer representation, peer card, and recent messages. No LLM call. Use when you want to see everything Honcho knows about the current session and peer in one shot.
-
-### `honcho_reasoning`
-
-Natural language question answered by Honcho's dialectic reasoning engine (LLM call on Honcho's backend). Higher cost, higher quality. Pass `reasoning_level` to control depth: `minimal` (fast/cheap) → `low` → `medium` → `high` → `max` (thorough). Omit to use the configured default (`low`). Use for synthesized understanding of the user's patterns, goals, or current state.
-
-### `honcho_conclude`
-
-Write or delete a persistent conclusion about a peer. Pass `conclusion: "..."` to create. Pass `delete_id: "..."` to remove a conclusion (for PII removal — Honcho self-heals incorrect conclusions over time, so deletion is only needed for PII). You MUST pass exactly one of the two.
-
-### Bidirectional peer targeting
-
-All 5 tools accept an optional `peer` parameter:
-
-- `peer: "user"` (default) — operates on the user peer
-- `peer: "ai"` — operates on this profile's AI peer
-- `peer: "<explicit-id>"` — any peer ID in the workspace
-
-Examples:
-
-``` text
-honcho_profile                        # read user's card
-honcho_profile peer="ai"              # read AI peer's card
-honcho_reasoning query="What does this user care about most?"
-honcho_reasoning query="What are my interaction patterns?" peer="ai" reasoning_level="medium"
-honcho_conclude conclusion="Prefers terse answers"
-honcho_conclude conclusion="I tend to over-explain code" peer="ai"
-honcho_conclude delete_id="abc123"    # PII removal
-```
-
-## Agent Usage Patterns
-
-Guidelines for Hermes when Honcho memory is active.
-
-### On conversation start
-
-``` text
-1. honcho_profile                  → fast warmup, no LLM cost
-2. If context looks thin → honcho_context  (full snapshot, still no LLM)
-3. If deep synthesis needed → honcho_reasoning  (LLM call, use sparingly)
-```
-
-Do NOT call `honcho_reasoning` on every turn. Auto-injection already handles ongoing context refresh. Use the reasoning tool only when you genuinely need synthesized insight the base context doesn't provide.
-
-### When the user shares something to remember
-
-``` text
-honcho_conclude conclusion="<specific, actionable fact>"
-```
-
-Good conclusions: "Prefers code examples over prose explanations", "Working on a Rust async project through April 2026" Bad conclusions: "User said something about Rust" (too vague), "User seems technical" (already in representation)
-
-### When the user asks about past context / you need to recall specifics
-
-``` text
-honcho_search query="<topic>"       → fast, no LLM, good for specific facts
-honcho_context                       → full snapshot with summary + messages
-honcho_reasoning query="<question>"  → synthesized answer, use when search isn't enough
-```
-
-### When to use `peer: "ai"`
-
-Use AI peer targeting to build and query the agent's own self-knowledge:
-
-- `honcho_conclude conclusion="I tend to be verbose when explaining architecture" peer="ai"` — self-correction
-- `honcho_reasoning query="How do I typically handle ambiguous requests?" peer="ai"` — self-audit
-- `honcho_profile peer="ai"` — review own identity card
-
-### When NOT to call tools
-
-In `hybrid` and `context` modes, base context (user representation + card + session summary) is auto-injected before every turn. Do not re-fetch what was already injected. Call tools only when:
-
-- You need something the injected context doesn't have
-- The user explicitly asks you to recall or check memory
-- You're writing a conclusion about something new
-
-### Cadence awareness
-
-`honcho_reasoning` on the tool side shares the same cost as auto-injection dialectic. After an explicit tool call, the auto-injection cadence resets — avoiding double-charging the same turn.
-
-## Config Reference
-
-Config file: `$HERMES_HOME/honcho.json` (profile-local) or `~/.honcho/config.json` (global).
-
-### Key settings
-
-| Key | Default | Description |
-|----|----|----|
-| `apiKey` | -- | API key ([get one](https://app.honcho.dev)) |
-| `baseUrl` | -- | Base URL for self-hosted Honcho |
-| `peerName` | -- | User peer identity |
-| `aiPeer` | host key | AI peer identity |
-| `workspace` | host key | Shared workspace ID |
-| `recallMode` | `hybrid` | `hybrid`, `context`, or `tools` |
-| `observation` | all on | Per-peer `observeMe`/`observeOthers` booleans |
-| `writeFrequency` | `async` | `async`, `turn`, `session`, or integer N |
-| `sessionStrategy` | `per-directory` | `per-directory`, `per-repo`, `per-session`, `global` |
-| `messageMaxChars` | `25000` | Max chars per message (chunked if exceeded) |
-
-### Dialectic settings
-
-| Key | Default | Description |
-|----|----|----|
-| `dialecticReasoningLevel` | `low` | `minimal`, `low`, `medium`, `high`, `max` |
-| `dialecticDynamic` | `true` | Auto-bump reasoning by query complexity. `false` = fixed level |
-| `dialecticDepth` | `1` | Number of dialectic rounds per query (1-3) |
-| `dialecticDepthLevels` | -- | Optional array of per-round levels, e.g. `["low", "high"]` |
-| `dialecticMaxInputChars` | `10000` | Max chars for dialectic query input |
-
-### Context budget and injection
-
-| Key | Default | Description |
-|----|----|----|
-| `contextTokens` | uncapped | Max tokens for the combined base context injection (summary + representation + card). Opt-in cap — omit to leave uncapped, set to an integer to bound injection size. |
-| `injectionFrequency` | `every-turn` | `every-turn` or `first-turn` |
-| `contextCadence` | `1` | Min turns between context API calls |
-| `dialecticCadence` | `2` | Min turns between dialectic LLM calls (recommended 1–5) |
-
-The `contextTokens` budget is enforced at injection time. If the session summary + representation + card exceed the budget, Honcho trims the summary first, then the representation, preserving the card. This prevents context blowup in long sessions.
-
-### Memory-context sanitization
-
-Honcho sanitizes the `memory-context` block before injection to prevent prompt injection and malformed content:
-
-- Strips XML/HTML tags from user-authored conclusions
-- Normalizes whitespace and control characters
-- Truncates individual conclusions that exceed `messageMaxChars`
-- Escapes delimiter sequences that could break the system prompt structure
-
-This fix addresses edge cases where raw user conclusions containing markup or special characters could corrupt the injected context block.
-
-## Troubleshooting
-
-### "Honcho not configured"
-
-Run `hermes honcho setup`. Ensure `memory.provider: honcho` is in `~/.hermes/config.yaml`.
-
-### Memory not persisting across sessions
-
-Check `hermes honcho status` -- verify `saveMessages: true` and `writeFrequency` isn't `session` (which only writes on exit).
-
-### Profile not getting its own peer
-
-Use `--clone` when creating: `hermes profile create <name> --clone`. For existing profiles: `hermes honcho sync`.
-
-### Observation changes in dashboard not reflected
-
-Observation config is synced from the server on each session init. Start a new session after changing settings in the Honcho UI.
-
-### Messages truncated
-
-Messages over `messageMaxChars` (default 25k) are automatically chunked with `[continued]` markers. If you're hitting this often, check if tool results or skill content is inflating message size.
-
-### Context injection too large
-
-If you see warnings about context budget exceeded, lower `contextTokens` or reduce `dialecticDepth`. The session summary is trimmed first when the budget is tight.
-
-### Session summary missing
-
-Session summary requires at least one prior turn in the current Honcho session. On cold start (new session, no history), the summary is omitted and Honcho uses the cold-start prompt strategy instead.
+| Tool | Purpose |
+|----|----|
+| `honcho_profile` | Read or update peer card — pass `card` (list of facts) to update, omit to read |
+| `honcho_search` | Semantic search over context — raw excerpts, no LLM synthesis |
+| `honcho_context` | Full session context — summary, representation, card, recent messages |
+| `honcho_reasoning` | Synthesized answer from Honcho's LLM — pass `reasoning_level` (minimal/low/medium/high/max) to control depth |
+| `honcho_conclude` | Create or delete conclusions — pass `conclusion` to create, `delete_id` to remove (PII only) |
 
 ## CLI Commands
 
-| Command | Description |
-|----|----|
-| `hermes honcho setup` | Interactive setup wizard (cloud/local, identity, observation, recall, sessions) |
-| `hermes honcho status` | Show resolved config, connection test, peer info for active profile |
-| `hermes honcho enable` | Enable Honcho for the active profile (creates host block if needed) |
-| `hermes honcho disable` | Disable Honcho for the active profile |
-| `hermes honcho peer` | Show or update peer names (`--user <name>`, `--ai <name>`, `--reasoning <level>`) |
-| `hermes honcho peers` | Show peer identities across all profiles |
-| `hermes honcho mode` | Show or set recall mode (`hybrid`, `context`, `tools`) |
-| `hermes honcho tokens` | Show or set token budgets (`--context <N>`, `--dialectic <N>`) |
-| `hermes honcho sessions` | List known directory-to-session-name mappings |
-| `hermes honcho map <name>` | Map current working directory to a Honcho session name |
-| `hermes honcho identity` | Seed AI peer identity or show both peer representations |
-| `hermes honcho sync` | Create host blocks for all Hermes profiles that don't have one yet |
-| `hermes honcho migrate` | Step-by-step migration guide from OpenClaw native memory to Hermes + Honcho |
-| `hermes memory setup` | Generic memory provider picker (selecting "honcho" runs the same wizard) |
-| `hermes memory status` | Show active memory provider and config |
-| `hermes memory off` | Disable external memory provider |
+The `hermes honcho` subcommand is **only registered when Honcho is the active memory provider** (`memory.provider: honcho` in `config.yaml`). On a fresh install, configure Honcho directly with `hermes memory setup honcho` (or run `hermes memory setup` and pick it from the list); the `hermes honcho` subcommand then appears on the next invocation.
+
+``` bash
+hermes memory setup honcho    # Configure Honcho directly (works before activation)
+hermes honcho status          # Connection status, config, and key settings
+hermes honcho setup           # Redirects to `hermes memory setup` (post-activation alias)
+hermes honcho strategy        # Show or set session strategy (per-session/per-directory/per-repo/global)
+hermes honcho peer            # Show or update peer names + dialectic reasoning level
+hermes honcho mode            # Show or set recall mode (hybrid/context/tools)
+hermes honcho tokens          # Show or set token budget for context and dialectic
+hermes honcho identity        # Seed or show the AI peer's Honcho identity
+hermes honcho sync            # Sync Honcho config to all existing profiles
+hermes honcho peers           # Show peer identities across all profiles
+hermes honcho sessions        # List known Honcho session mappings
+hermes honcho map             # Map current directory to a Honcho session name
+hermes honcho enable          # Enable Honcho for the active profile
+hermes honcho disable         # Disable Honcho for the active profile
+hermes honcho migrate         # Step-by-step migration guide from openclaw-honcho
+```
+
+## Migrating from `hermes honcho`
+
+If you previously used the standalone `hermes honcho setup`:
+
+1.  Your existing configuration (`honcho.json` or `~/.honcho/config.json`) is preserved
+2.  Your server-side data (memories, conclusions, user profiles) is intact
+3.  Set `memory.provider: honcho` in config.yaml to reactivate
+
+No re-login or re-setup needed. Run `hermes memory setup` and select "honcho" — the wizard detects your existing config.
+
+## Full Documentation
+
+See [Memory Providers — Honcho](../../../features/memory-providers.md#honcho) for the complete reference.

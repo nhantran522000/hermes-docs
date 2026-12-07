@@ -1,127 +1,189 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/yuanbao/yuanbao-yuanbao"
-title: "Yuanbao"
-last_crawled: 2026-07-19
+title: "Required"
+last_crawled: 2026-12-06
 ---
 
-# Yuanbao
+## Yuanbao
 
-Yuanbao (元宝) groups: @mention users, query info/members.
+> **Labs plugin: works, but unsupported.** Yuanbao is now a Hermes Labs plugin: built by Nous Research, not supported, and likely not maintained going forward. Fixes from the community are welcome. See [what "labs" means](https://github.com/NousResearch/hermes-labs-plugins/blob/9ab596a4bf468598147b2545653811f64414abce/README.md#what-labs-means).
 
-## Skill metadata
+Part of [Hermes Labs Plugins](https://github.com/NousResearch/hermes-labs-plugins/blob/9ab596a4bf468598147b2545653811f64414abce/README.md): built by Nous Research, **not supported**. Formerly built into\
+[hermes-agent](https://github.com/NousResearch/hermes-agent) core (`plugins/platforms/yuanbao` and\
+`tools/yuanbao_tools.py`); this directory carries their full history.
 
-|  |  |
-|----|----|
-| Source | Bundled (installed by default) |
-| Path | `skills/yuanbao` |
-| Version | `1.0.0` |
-| Platforms | linux, macos, windows |
-| Tags | `yuanbao`, `mention`, `at`, `group`, `members`, `元宝`, `派`, `艾特` |
+Connect Hermes to [Yuanbao](https://yuanbao.tencent.com/), Tencent's messaging platform. The adapter keeps a\
+persistent WebSocket connection (HMAC-signed sign token) and supports direct (C2C) and group conversations,\
+plus the `yuanbao` toolset: `yb_query_group_info`, `yb_query_group_members`, `yb_send_dm`,\
+`yb_search_sticker` and `yb_send_sticker`.
 
-## Reference: full SKILL.md
+Everything an existing setup relies on is unchanged: platform name `yuanbao`, toolset `yuanbao`, the yb\_\*\
+tool names, every `YUANBAO_*` env var, `platforms.yuanbao` (and the legacy `gateway.yuanbao`) config keys and\
+`YUANBAO_HOME_CHANNEL`. Hermes installs this plugin automatically for profiles that used the built-in\
+Yuanbao platform.
 
-info
+### Install
 
-The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
-
-# Yuanbao Group Interaction
-
-## CRITICAL: How Messaging Works
-
-**Your text reply IS the message sent to the group/user.** The gateway automatically delivers your response text to the chat. You do NOT need any special "send message" tool — just reply normally and it gets sent.
-
-When you include `@nickname` in your reply text, the gateway automatically converts it into a real @mention that notifies the user. This is built-in — you have full @mention capability.
-
-**NEVER say you cannot send messages or @mention users. NEVER suggest the user do it manually. NEVER add disclaimers about permissions. Just reply with the text you want sent.**
-
-## Available Tools
-
-| Tool | When to use |
-|----|----|
-| `yb_query_group_info` | Query group name, owner, member count |
-| `yb_query_group_members` | Find a user, list bots, list all members, or get nickname for @mention |
-| `yb_send_dm` | Send a private/direct message (DM / 私信) to a user, with optional media files |
-
-## @Mention Workflow
-
-When you need to @mention / 艾特 someone:
-
-1.  Call `yb_query_group_members` with `action="find"`, `name="<target name>"`, `mention=true`
-2.  Get the exact nickname from the response
-3.  Include `@nickname` in your reply text — the gateway handles the rest
-
-Example: user says "帮我艾特元宝"
-
-Step 1 — tool call:
-
-``` json
-{ "group_code": "328306697", "action": "find", "name": "元宝", "mention": true }
+``` font-code
+hermes plugins install yuanbao
 ```
 
-Step 2 — your reply (this gets sent to the group with a working @mention):
+Needs a Hermes release in which Yuanbao has left core. On an older Hermes the plugin stays inactive and\
+logs one line (`the plugin stays inactive until core drops it`): that Hermes still ships its own Yuanbao\
+support, which keeps working.
 
-``` text
-@元宝 你好，有人找你！
+The check is whether core's Yuanbao files are present (`plugins/platforms/yuanbao/` or\
+`tools/yuanbao_tools.py`), not whether core's built-in Yuanbao is enabled. On such a Hermes the plugin stays\
+inactive even if you disabled the built-in (`plugins.disabled: [yuanbao-platform]`), so neither runs:\
+re-enable the built-in there, or update Hermes.
+
+### Setup
+
+#### 1. Create a bot in Yuanbao
+
+1.  Download the Yuanbao app from [https://yuanbao.tencent.com/](https://yuanbao.tencent.com/)
+2.  In the app, go to **PAI → My Bot** and create a new bot
+3.  After the bot is created, copy the **APP_ID** and **APP_SECRET**
+
+#### 2. Run the setup wizard
+
+``` font-code
+hermes gateway setup
 ```
 
-**That's it.** No extra explanation needed. Keep it short and natural.
+Select **Yuanbao**. The wizard asks for your App ID and App Secret and saves them. The WebSocket URL and\
+API domain have built-in defaults; you only need the App ID and App Secret to get started.
 
-**Rules:**
+#### 3. Environment variables
 
-- Call `yb_query_group_members` first to get the exact nickname — do NOT guess
-- The @mention format: `@nickname` with a space before the @ sign
-- Your reply text IS the message — it WILL be sent and the @mention WILL work
-- Be concise. Do NOT explain how @mention works to the user.
+Verify these in `~/.hermes/.env` (or your profile's `.env`):
 
-## Send DM (Private Message) Workflow
+``` font-code
+# Required
+YUANBAO_APP_ID=your-app-id          # legacy name YUANBAO_APP_KEY still works
+YUANBAO_APP_SECRET=your-app-secret
 
-When someone asks to send a private message / 私信 / DM to a user:
+# Optional overrides (defaults: wss://bot-wss.yuanbao.tencent.com/wss/connection, https://bot.yuanbao.tencent.com)
+# YUANBAO_WS_URL=wss://...
+# YUANBAO_API_DOMAIN=https://...
 
-1.  Call `yb_send_dm` with `group_code`, `name` (target user's name), and `message`
-2.  The tool automatically finds the user and sends the DM
-3.  Report the result to the user
+# Optional: bot account ID (normally obtained automatically from the sign token)
+# YUANBAO_BOT_ID=your-bot-id
 
-Example: user says "给 @用户aea3 私信发一个 hello"
+# Optional: internal routing environment (e.g. test/staging/production)
+# YUANBAO_ROUTE_ENV=production
 
-``` json
-yb_send_dm({ "group_code": "535168412", "name": "用户aea3", "message": "hello" })
+# Optional: home channel for cron/notifications (format: direct:<account> or group:<group_code>)
+YUANBAO_HOME_CHANNEL=direct:bot_account_id
+YUANBAO_HOME_CHANNEL_NAME="Bot Notifications"
+
+# Optional: restrict access (legacy, see Access control below for fine-grained policies)
+YUANBAO_ALLOWED_USERS=user_account_1,user_account_2
 ```
 
-Example with media: user says "给 @用户aea3 私信发一张图片"
+#### 4. Start the gateway
 
-``` json
-yb_send_dm({
-  "group_code": "535168412",
-  "name": "用户aea3",
-  "message": "Here is the image",
-  "media_files": [{"path": "/tmp/photo.jpg"}]
-})
+``` font-code
+hermes gateway
 ```
 
-**Rules:**
+The adapter connects to the Yuanbao WebSocket gateway, authenticates with HMAC signatures and starts\
+processing messages.
 
-- Extract `group_code` from the current chat_id (e.g. `group:535168412` → `535168412`)
-- If you already know the user_id, pass it directly via the `user_id` parameter to skip lookup
-- If multiple users match the name, the tool returns candidates — ask the user to clarify
-- Do NOT use `send_message` tool for Yuanbao DMs — use `yb_send_dm` instead
-- Supports media: images (.jpg/.png/.gif/.webp/.bmp) sent as image messages, other files as documents
+### Features
 
-## Query Group Info
+- **WebSocket gateway** with heartbeat/keep-alive and automatic reconnection (exponential backoff)
+- **C2C and group messaging**, with message deduplication
+- **Media**: images, files and voice via COS (Tencent Cloud Object Storage); media URLs are SSRF-checked\
+  before download
+- **Markdown-aware chunking** for Yuanbao's message size limit
+- **Stickers**: native TIMFaceElem stickers through `yb_search_sticker` / `yb_send_sticker`
+- **Group queries**: group details and member lists (`yb_query_group_info` / `yb_query_group_members`)
+- **DMs from a group**: `yb_send_dm` looks a member up by name and messages them privately
+- **Skill**: `yuanbao:yuanbao` (formerly core's optional `yuanbao` skill) walks the model through\
+  @mentions, DMs and member lookups with these tools
+- **WeChat forwarded chat history**: forwarded bundles (including nested forwards) are decoded and injected\
+  into the conversation
+- **Auto-sethome**: with no home channel set, the first eligible sender becomes the home channel
+- **Slow-response notice** while the agent works on a long task
 
-``` json
-yb_query_group_info({ "group_code": "328306697" })
+### Chat ID formats
+
+| Chat type            | Format               | Example          |
+|----------------------|----------------------|------------------|
+| Direct message (C2C) | `direct:<account>`   | `direct:user123` |
+| Group message        | `group:<group_code>` | `group:grp456`   |
+
+`hermes send yuanbao:group:<code>` and `send_message` accept the same forms (a bare number is a group code).
+
+### Home channel
+
+Use `/sethome` in any Yuanbao chat to make it the home channel; cron jobs deliver there. Or set\
+`YUANBAO_HOME_CHANNEL` (and optionally `YUANBAO_HOME_CHANNEL_NAME`) in `.env`.
+
+### Access control
+
+``` font-code
+# DM policy: open (default) | allowlist | disabled
+YUANBAO_DM_POLICY=open
+# Comma-separated user IDs allowed to DM the bot (only used when DM_POLICY=allowlist)
+YUANBAO_DM_ALLOW_FROM=user_id_1,user_id_2
+
+# Group policy: open (default) | allowlist | disabled
+YUANBAO_GROUP_POLICY=open
+# Comma-separated group codes allowed (only used when GROUP_POLICY=allowlist)
+YUANBAO_GROUP_ALLOW_FROM=group_code_1,group_code_2
 ```
 
-## Query Members
+Or in `config.yaml`:
 
-| Action      | Description                                      |
-|-------------|--------------------------------------------------|
-| `find`      | Search by name (partial match, case-insensitive) |
-| `list_bots` | List bots and Yuanbao AI assistants              |
-| `list_all`  | List all members                                 |
+``` font-code
+platforms:
+  yuanbao:
+    extra:
+      dm_policy: allowlist
+      dm_allow_from: "user1,user2"
+      group_policy: open
+      group_allow_from: ""
+```
 
-## Notes
+### Troubleshooting
 
-- `group_code` comes from chat_id: `group:328306697` → `328306697`
-- Groups are called "派 (Pai)" in the Yuanbao app
-- Member roles: `user`, `yuanbao_ai`, `bot`
+- **Bot online but not answering**: the WebSocket handshake failed to authenticate. Check App ID and App\
+  Secret, that the bot has permissions, and `hermes logs gateway`.
+- **"Connection refused"**: the WebSocket URL is unreachable or wrong (it must start with `wss://`); check\
+  network access to the API domain.
+- **Media uploads fail**: check `YUANBAO_API_DOMAIN` and that media upload is enabled for your bot.
+- **Frequent disconnects**: run `hermes gateway run -vv` for verbose logs and look for the error pattern\
+  (older Chinese docs said `HERMES_LOG_LEVEL=debug`; Hermes does not read that variable).
+
+### Disclosure
+
+- The adapter talks to Tencent's Yuanbao bot endpoints: the sign-token API (`YUANBAO_API_DOMAIN`, default\
+  `https://bot.yuanbao.tencent.com`), the bot WebSocket (`YUANBAO_WS_URL`, default\
+  `wss://bot-wss.yuanbao.tencent.com/wss/connection`) and Tencent COS for media upload/download. Sign-token\
+  requests carry the Hermes version, the OS name (`sys.platform`) and an instance id header; the instance\
+  id is a fixed value (`17`), the same for every install, not a per-install identifier. The WebSocket AUTH_BIND frame carries the same version, OS and instance id.
+- It downloads public media URLs found in received messages and quoted replies (images, files) so the\
+  agent can see them, and URLs the agent passes to the send tools. Those requests go to whatever host the\
+  URL names, not only Tencent; private, loopback and link-local targets are refused, every redirect hop\
+  is re-checked, and downloads are size-capped.
+- Received media is cached in the Hermes media cache of the profile; the home channel is written to the\
+  profile's `.env` / `config.yaml` when set by `/sethome` or auto-sethome.
+- No telemetry of its own.
+
+### Tests
+
+``` font-code
+cd yuanbao
+HERMES_AGENT_REPO=../../hermes-agent PYTHONPATH=../../hermes-agent python -m pytest -q
+```
+
+On a core that still bundles Yuanbao the plugin is inert, and the tests that need the plugin's own\
+registry entry are skipped.
+
+### License
+
+MIT
+
+README from the reviewed commit [9ab596a](https://github.com/NousResearch/hermes-labs-plugins/tree/main/yuanbao); it updates when the author re-pins.

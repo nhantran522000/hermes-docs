@@ -1,7 +1,7 @@
 ---
-source: "https://hermes-agent.nousresearch.com/docs/integrations"
+source: "https://hermes-agent.nousresearch.com/docs/integrations/index"
 title: "Integrations"
-last_crawled: 2026-11-29
+last_crawled: 2026-12-06
 ---
 
 # Integrations

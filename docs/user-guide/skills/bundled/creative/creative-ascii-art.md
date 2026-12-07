@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/creative/creative-ascii-art"
 title: "Ascii Art"
-last_crawled: 2026-09-13
+last_crawled: 2026-12-06
 ---
 
 # Ascii Art
@@ -12,14 +12,14 @@ ASCII art: pyfiglet, cowsay, boxes, image-to-ascii.
 
 |  |  |
 |----|----|
-| Source | Bundled (installed by default) |
-| Path | `skills/creative/ascii-art` |
+| Source | Optional — install with `hermes skills install official/creative/ascii-art` |
+| Path | `optional-skills/creative/ascii-art` |
 | Version | `4.0.0` |
 | Author | 0xbyt4, Hermes Agent |
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `ASCII`, `Art`, `Banners`, `Creative`, `Unicode`, `Text-Art`, `pyfiglet`, `figlet`, `cowsay`, `boxes` |
-| Related skills | [`excalidraw`](creative-excalidraw.md) |
+| Related skills | [`excalidraw`](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-excalidraw) |
 
 ## Reference: full SKILL.md
 
@@ -44,9 +44,9 @@ pip install pyfiglet --break-system-packages -q
 ### Usage
 
 ``` bash
-python3 -m pyfiglet "YOUR TEXT" -f slant
-python3 -m pyfiglet "TEXT" -f doom -w 80    # Set width
-python3 -m pyfiglet --list_fonts             # List all 571 fonts
+python -m pyfiglet "YOUR TEXT" -f slant
+python -m pyfiglet "TEXT" -f doom -w 80    # Set width
+python -m pyfiglet --list_fonts             # List all 571 fonts
 ```
 
 ### Recommended fonts
@@ -165,7 +165,7 @@ boxes -l                                       # List all 70+ designs
 ### Combine with pyfiglet or asciified
 
 ``` bash
-python3 -m pyfiglet "HERMES" -f slant | boxes -d stone
+python -m pyfiglet "HERMES" -f slant | boxes -d stone
 # Or without pyfiglet installed:
 curl -s "https://asciified.thelicato.io/api/v2/ascii?text=HERMES&font=Slant" | boxes -d stone
 ```
@@ -243,14 +243,14 @@ Large collection of classic ASCII art organized by subject. Art is inside HTML `
 **Step 1 — Fetch the page:**
 
 ``` bash
-curl -s 'https://ascii.co.uk/art/cat' -o /tmp/ascii_art.html
+curl -s 'https://ascii.co.uk/art/cat' -o ~/.hermes/cache/scratch/ascii_art.html
 ```
 
 **Step 2 — Extract art from pre tags:**
 
 ``` python
-import re, html
-with open('/tmp/ascii_art.html') as f:
+import os, re, html
+with open(os.path.expanduser('~/.hermes/cache/scratch/ascii_art.html')) as f:
     text = f.read()
 arts = re.findall(r'<pre[^>]*>(.*?)</pre>', text, re.DOTALL)
 for art in arts:

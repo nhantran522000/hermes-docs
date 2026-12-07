@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/operate-teams-meeting-pipeline"
 title: "Operate the Teams Meeting Pipeline"
-last_crawled: 2026-11-29
+last_crawled: 2026-12-06
 ---
 
 # Operate the Teams Meeting Pipeline

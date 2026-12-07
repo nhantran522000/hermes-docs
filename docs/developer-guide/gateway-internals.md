@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/gateway-internals"
 title: "Gateway Internals"
-last_crawled: 2026-11-29
+last_crawled: 2026-12-06
 ---
 
 # Gateway Internals
@@ -210,7 +210,7 @@ Each gateway listens on a local control socket. It is how a client on the same m
 
 **Rendezvous.** The socket node and its `gateway.sock.path` pointer are the only files in a profile home a client touches. They are a rendezvous, not Hermes data: read no lock, state file or config. Try the profile home, then, for a named profile `<root>/profiles/<name>` (name not starting with `.`), the root, whose multiplexer answers for the profiles it serves. For each candidate, canonicalized like Python's `Path.resolve`:
 
-- **POSIX (Linux, macOS):** the candidate must be a directory you own that others cannot write (a group-writable home needs the group-privacy check Python does: use the CLI). Use `<candidate>/gateway.sock` when it exists; it must be a socket you own with no group or other access. Otherwise read `<candidate>/gateway.sock.path` (opened without following links: a regular file you own, mode 0600, at most 4096 bytes). Its target must be absolute and end in `hermes-gw-<sha256 of the canonical home, 16 hex>/control.sock`, inside a 0700 directory you own, and be a 0600 socket you own. Do not compare the target's temp root with your own `TMPDIR`: a gateway started by **launchd** has its own `$TMPDIR` (`/var/folders/…/T/`), and the pointer is the authority. No node, or a refused connection (a crashed gateway's leftover), means try the next candidate. Any other failed check is a refusal: stop, do not try the next candidate.
+- **POSIX (Linux, macOS):** the candidate must be a directory you own that others cannot write (a group-writable home needs the group-privacy check Python does: use the CLI). Use `<candidate>/gateway.sock` when it exists and is a socket you own with no group or other access. An owned socket that still has group or other access (a shared mount such as a Docker Desktop bind mount that ignores chmod and cannot remove the node) is replaced by the pointer: when the pointer below passes every check, use its target; otherwise refuse with the direct socket's permission error. Without a direct socket, read `<candidate>/gateway.sock.path` (opened without following links: a regular file you own, mode 0600, at most 4096 bytes). Its target must be absolute and end in `hermes-gw-<sha256 of the canonical home, 16 hex>/control.sock`, inside a 0700 directory you own, and be a 0600 socket you own. Do not compare the target's temp root with your own `TMPDIR`: a gateway started by **launchd** has its own `$TMPDIR` (`/var/folders/…/T/`), and the pointer is the authority. No node, or a refused connection (a crashed gateway's leftover), means try the next candidate. Any other failed check is a refusal: stop, do not try the next candidate.
 - **Windows:** the pipe `\\.\pipe\hermes-gateway-<sha256 of the normcased canonical home, 16 hex>`. A client must verify that the pipe server runs as your SID before trusting its answer; a client that cannot (Node) uses `hermes gateway attach --json` on every connect.
 
 Ask the first candidate that answers `resolve-profile`. A `profile_mismatch` from the profile's own socket means try the next candidate; otherwise that answer is the verdict, and that socket mints the ticket. No candidate answering means no gateway runs.
@@ -359,7 +359,7 @@ The gateway reads configuration from multiple sources:
 | `~/.hermes/config.yaml` | Model settings, tool configuration, display options |
 | Environment variables | Override any of the above |
 
-Unlike the CLI (which uses `load_cli_config()` with hardcoded defaults), the gateway reads `config.yaml` directly via YAML loader. This means config keys that exist in the CLI's defaults dict but not in the user's config file may behave differently between CLI and gateway.
+Unlike the CLI (whose `load_cli_config()` is `load_config()`, with the shared `DEFAULT_CONFIG` merged in, plus a few CLI-only defaults), the gateway reads `config.yaml` and the managed overlay without defaults (`load_user_config_effective()`). A key neither sets is absent there, so a gateway reader supplies its own fallback.
 
 ## Platform Adapters
 
@@ -513,7 +513,7 @@ With `gateway.multiplex_profiles: true` one process serves the default profile p
 | Shutdown | `gateway/run_shutdown.py::_finalize_session` |
 | Post-turn media delivery | `gateway/platforms/base.py::_media_delivery_scope` |
 | Cron tick | `cron/scheduler_provider.py::_profile_cron_scope(home)` (one ticker, profiles in sequence) |
-| Child processes (`hermes -p X` workers, relay turns, browser drivers) | `tools/environments/local.py::served_profile_child_env` |
+| Child processes (`hermes -p X` workers, relay turns, browser drivers) | `terminal_backends/local.py::served_profile_child_env` |
 | Background threads | `agent/memory_provider.py::spawn_context_thread` |
 
 Secret reads fail closed (`agent.secret_scope.get_secret` raises `UnscopedSecretError`) only after `set_multiplex_active(True)`, which the gateway, cron, `gateway migrate` and the Desktop/dashboard `serve` backend set. Adapter YAML never reaches `os.environ` under multiplex: `gateway/platforms/_shared.py::apply_yaml_bridge` seeds `PlatformConfig.extra` and skips the environ write under a secondary's scope; gates read through `platform_gate_env`. Shared-ingress platforms (WhatsApp bridge, Relay) run on the default profile only; a secondary that enables one is logged once and stamped into runtime status (`run_adapters.py::_note_unserved_secondary_platform`). Per-profile isolation as the user sees it: [Multi-profile gateways § What is isolated per profile](../user-guide/multi-profile-gateways.md#what-is-isolated-per-profile).

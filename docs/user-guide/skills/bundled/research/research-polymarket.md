@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/research/research-polymarket"
 title: "Polymarket"
-last_crawled: 2026-08-02
+last_crawled: 2026-12-06
 ---
 
 # Polymarket
@@ -10,13 +10,14 @@ Query Polymarket: markets, prices, orderbooks, history.
 
 ## Skill metadata
 
-|           |                                |
-|-----------|--------------------------------|
-| Source    | Bundled (installed by default) |
-| Path      | `skills/research/polymarket`   |
-| Version   | `1.0.0`                        |
-| Author    | Hermes Agent + Teknium         |
-| Platforms | linux, macos, windows          |
+|  |  |
+|----|----|
+| Source | Optional — install with `hermes skills install official/finance/polymarket` |
+| Path | `optional-skills/finance/polymarket` |
+| Version | `1.0.0` |
+| Author | Hermes Agent + Teknium |
+| License | MIT |
+| Platforms | linux, macos, windows |
 
 ## Reference: full SKILL.md
 

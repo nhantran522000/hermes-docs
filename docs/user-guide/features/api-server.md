@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/api-server"
 title: "API Server"
-last_crawled: 2026-11-29
+last_crawled: 2026-12-06
 ---
 
 # API Server

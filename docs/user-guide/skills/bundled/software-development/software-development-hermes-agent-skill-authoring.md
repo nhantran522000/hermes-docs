@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-hermes-agent-skill-authoring"
 title: "Hermes Agent Skill Authoring"
-last_crawled: 2026-11-29
+last_crawled: 2026-12-06
 ---
 
 # Hermes Agent Skill Authoring

@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/browser"
 title: "Browser Automation"
-last_crawled: 2026-11-29
+last_crawled: 2026-12-06
 ---
 
 # Browser Automation
@@ -77,7 +77,7 @@ With no cloud provider, `/browser connect` endpoint or real-profile toggle confi
 **Which Chromium.** Hermes picks the first that exists:
 
 1.  `browser.executable_path`, when set.
-2.  The Chromium (Chrome for Testing) installed by Hermes's package manager — the installers and `hermes update` install it by default. The macOS desktop app does not ship it: the first browser use downloads it (about 195 MB) into `~/.hermes/tools`.
+2.  The Chromium (Chrome for Testing) installed by Hermes's package manager — the source installers and `hermes update` install it by default. The desktop app bundles (macOS, Windows, and Linux) do not ship it: the first browser use downloads it (about 200 MB, gated by `security.allow_lazy_installs`) into Hermes's writable tools store (`~/.hermes/tools` on macOS/Linux, `%LOCALAPPDATA%\hermes\tools` on Windows).
 3.  `/etc/hermes/chromium-executable-path` in the official Docker image.
 4.  A system `chromium` / `chromium-browser` on `PATH` (Android/Termux, and platforms the package manager has no Chromium build for).
 
@@ -243,6 +243,7 @@ Real-profile browsing never takes the browser away. If Hermes can't copy your pr
 - **Windows, first use only:** a running Chrome/Edge/Brave holds its cookie database with an exclusive (deny-all) lock, so the first copy needs the browser **fully quit**, including any background/tray instance (Chrome's "continue running background apps when closed" keeps a `chrome.exe` alive after you close the window). After one successful copy, a later launch with the browser open reuses that copy instead: your logins are as of the last copy, and they refresh the next time Hermes starts its browser while yours is closed.
 - **Your default browser isn't a supported Chromium** (Firefox, a Beta/Dev/Canary channel), or the pinned profile doesn't exist.
 - **The cookie database is unreadable or corrupt**: the message names it and the SQLite error.
+- **Your browser deletes the copied cookies when it starts on the copy**: it can't decrypt them because the copy's encryption key differs from your own profile's (Chrome's app-bound cookie encryption on Windows does this). Hermes checks the started copy's cookie jar against the snapshot, stops a copy that lost them and says so. To browse signed in there, start your browser with a debugging port and attach it with `/browser connect`.
 
 On macOS and Linux a running Chrome holds `Login Data`, `Login Data For Account` and `Web Data` (saved passwords and autofill) with a write lock, but `Cookies` still copies, and cookies are what keep you signed in to sites. Hermes copies the cookies and skips the locked password/autofill files, so you can keep your browser open. Each database is copied through SQLite's online backup (never a raw file copy, which could lose recent logins).
 

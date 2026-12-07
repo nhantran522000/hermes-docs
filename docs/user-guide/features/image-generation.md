@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/image-generation"
 title: "Image Generation"
-last_crawled: 2026-11-29
+last_crawled: 2026-12-06
 ---
 
 # Image Generation

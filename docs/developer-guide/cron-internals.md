@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/cron-internals"
 title: "Cron Internals"
-last_crawled: 2026-11-29
+last_crawled: 2026-12-06
 ---
 
 # Cron Internals
@@ -187,7 +187,9 @@ create/update a cron job
     one-shot
 ```
 
-Config (all non-secret; on hosted agents Nous sets these at provision time):
+On hosted instances that callback lands on the dashboard, which hands it to the gateway over the gateway's local control socket (`cron-fire` verb, `gateway/cron_fire.py`), so scheduled jobs keep firing with the API server channel switched off. The verb admits fires only for the scheduler the gateway actually started (on a multi-profile host that is the built-in ticker, which takes no external fire), delivers a secondary profile's fire through that profile's own bot, and counts each fire as running work from admission to the end of its run, so a shutdown drain waits for a fire that is still being claimed.
+
+Config (all non-secret; on hosted agents Nous sets these at provision time, in the root Hermes home's `config.yaml`, and every profile reads the `cron.chronos.*` keys from there):
 
 | key | meaning |
 |----|----|

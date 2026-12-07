@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/creative/creative-sketch"
 title: "Sketch"
-last_crawled: 2026-09-13
+last_crawled: 2026-12-06
 ---
 
 # Sketch
@@ -12,14 +12,14 @@ Throwaway HTML mockups: 2-3 design variants to compare.
 
 |  |  |
 |----|----|
-| Source | Bundled (installed by default) |
-| Path | `skills/creative/sketch` |
+| Source | Optional — install with `hermes skills install official/creative/sketch` |
+| Path | `optional-skills/creative/sketch` |
 | Version | `1.0.1` |
 | Author | Hermes Agent (adapted from gsd-build/get-shit-done) |
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `sketch`, `mockup`, `design`, `ui`, `prototype`, `html`, `variants`, `exploration`, `wireframe`, `comparison` |
-| Related skills | [`spike`](../software-development/software-development-spike.md), [`claude-design`](creative-claude-design.md), [`popular-web-designs`](creative-popular-web-designs.md), [`excalidraw`](creative-excalidraw.md) |
+| Related skills | [`spike`](../software-development/software-development-spike.md), [`claude-design`](creative-claude-design.md), [`popular-web-designs`](creative-popular-web-designs.md), [`excalidraw`](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-excalidraw) |
 
 ## Reference: full SKILL.md
 
@@ -103,14 +103,18 @@ Each variant is a **single self-contained HTML file**:
 
 Open it in a browser. If it looks broken, fix it before showing the user.
 
-**Verify variants visually — use Hermes' browser tools.** Don't just write HTML and hope it renders; load each variant and look at it:
+**Verify variants visually — use Hermes' `browser_exec`.** Don't just write HTML and hope it renders; load each variant and look at it:
 
 ``` text
-browser_navigate(url="file:///absolute/path/to/sketches/001-calm-editorial/index.html")
-browser_vision(question="Does this layout look clean and readable? Any visible bugs (overlapping text, unstyled elements, broken images)?")
+browser_exec(code='''
+# Checking sketch 001 renders cleanly
+new_tab("file:///absolute/path/to/sketches/001-calm-editorial/index.html")
+wait_for_load()
+capture_screenshot()
+''')
 ```
 
-`browser_vision` returns an AI description of what's actually on the page plus a screenshot path — catches layout bugs that pure source inspection misses (e.g. a font import that silently failed, a flex container that collapsed). Fix and re-navigate until each variant looks right.
+Look at the attached screenshot and ask: does this layout look clean and readable, any visible bugs (overlapping text, unstyled elements, broken images)? (non-vision models: `vision_analyze` the printed path with that question). It catches layout bugs that pure source inspection misses (e.g. a font import that silently failed, a flex container that collapsed). Fix and reload (`goto_url(...)` with the same URL) until each variant looks right.
 
 **Default CSS reset + system font stack** for fast starts:
 
@@ -225,8 +229,8 @@ Propose 2-4 named candidates. Let the user pick.
 terminal("mkdir -p sketches/001-calm-editorial")
 write_file("sketches/001-calm-editorial/index.html", "<!doctype html>...")
 write_file("sketches/001-calm-editorial/README.md", "## Variant: Calm editorial\n...")
-browser_navigate(url="file://$(pwd)/sketches/001-calm-editorial/index.html")
-browser_vision(question="How does this look? Any obvious layout issues?")
+browser_exec(code='new_tab("file:///abs/path/sketches/001-calm-editorial/index.html"); wait_for_load(); capture_screenshot()')
+# then check the screenshot: any obvious layout issues?
 ```
 
 Repeat for each variant, then present the comparison table.

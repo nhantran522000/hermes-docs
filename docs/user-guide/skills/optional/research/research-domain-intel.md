@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-domain-intel"
 title: "Domain Intel"
-last_crawled: 2026-11-29
+last_crawled: 2026-12-06
 ---
 
 # Domain Intel

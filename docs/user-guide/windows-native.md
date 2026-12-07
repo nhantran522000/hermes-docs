@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/windows-native"
 title: "Windows (Native) Guide"
-last_crawled: 2026-11-29
+last_crawled: 2026-12-06
 ---
 
 # Windows (Native) Guide
@@ -263,7 +263,7 @@ These are default paths. `HERMES_HOME` and installer path arguments can change t
 
 ## Browser tool
 
-The browser tool (`browser_exec`) is part of Hermes's Python environment. For local browsing, Hermes launches the pinned Chromium that PM installs (`hermes pm install chromium` if it is missing); set `browser.executable_path` to use another Chromium-family binary. Cloud browsers are selected in `hermes tools`. A self-contained MSIX includes the browser tools in its payload.
+The browser tool (`browser_exec`) is part of Hermes's Python environment, and the self-contained MSIX ships its driver (`browser-harness`) in its payload. For local browsing, Hermes launches the pinned Chromium that PM installs on first browser use into `%LOCALAPPDATA%\hermes\tools` (gated by `security.allow_lazy_installs`, or pre-install with `hermes pm install chromium`); set `browser.executable_path` to use another Chromium-family binary. Cloud browsers are selected in `hermes tools`.
 
 On Windows ARM64, the pinned Chromium is the x64 build and runs under Windows' x64 emulation. This differs from the native ARM64 Python runtime. See [Browser automation](features/browser.md) for browser sources.
 

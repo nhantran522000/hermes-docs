@@ -1,10 +1,10 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/sms"
-title: "SMS Setup (Twilio)"
-last_crawled: 2026-12-06
+title: "[SMS Setup (Twilio)](#sms-setup-twilio)"
+last_crawled: 2026-12-14
 ---
 
-# SMS Setup (Twilio)
+# [SMS Setup (Twilio)](#sms-setup-twilio)
 
 Python dependency commands on this page use a [PM-prepared source checkout](https://hermes-agent.nousresearch.com/docs/reference/package-management#developer-workflow). After a dependency change, reactivate the checkout and restart Hermes.
 
@@ -16,7 +16,7 @@ The SMS gateway shares credentials with the optional [telephony skill](../../ref
 
 ------------------------------------------------------------------------
 
-## Prerequisites
+## [Prerequisites](#prerequisites)
 
 - **Twilio account** — [Sign up at twilio.com](https://www.twilio.com/try-twilio) (free trial available)
 - **A Twilio phone number** with SMS capability
@@ -25,7 +25,7 @@ The SMS gateway shares credentials with the optional [telephony skill](../../ref
 
 ------------------------------------------------------------------------
 
-## Step 1: Get Your Twilio Credentials
+## [Step 1: Get Your Twilio Credentials](#step-1-get-your-twilio-credentials)
 
 1.  Go to the [Twilio Console](https://console.twilio.com/)
 2.  Copy your **Account SID** and **Auth Token** from the dashboard
@@ -33,21 +33,21 @@ The SMS gateway shares credentials with the optional [telephony skill](../../ref
 
 ------------------------------------------------------------------------
 
-## Step 2: Configure Hermes
+## [Step 2: Configure Hermes](#step-2-configure-hermes)
 
-### Interactive setup (recommended)
+### [Interactive setup (recommended)](#interactive-setup-recommended)
 
-``` bash
+``` min-w-full
 hermes gateway setup
 ```
 
 Select **SMS (Twilio)** from the platform list. The wizard will prompt for your credentials.
 
-### Manual setup
+### [Manual setup](#manual-setup)
 
 Add to `~/.hermes/.env`:
 
-``` bash
+``` min-w-full
 TWILIO_ACCOUNT_SID=ACxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 TWILIO_AUTH_TOKEN=your_auth_token_here
 TWILIO_PHONE_NUMBER=+15551234567
@@ -61,7 +61,7 @@ SMS_HOME_CHANNEL=+15559876543
 
 ------------------------------------------------------------------------
 
-## Step 3: Configure Twilio Webhook
+## [Step 3: Configure Twilio Webhook](#step-3-configure-twilio-webhook)
 
 Twilio needs to know where to send incoming messages. In the [Twilio Console](https://console.twilio.com/):
 
@@ -75,7 +75,7 @@ Exposing Your Webhook
 
 If you're running Hermes locally, use a tunnel to expose the webhook:
 
-``` bash
+``` min-w-full
 # Using cloudflared
 cloudflared tunnel --url http://localhost:8080
 
@@ -87,28 +87,28 @@ Set the resulting public URL as your Twilio webhook.
 
 **Set `SMS_WEBHOOK_URL` to the same URL you configured in Twilio.** This is required for Twilio signature validation — the adapter will refuse to start without it:
 
-``` bash
+``` min-w-full
 # Must match the webhook URL in your Twilio Console
 SMS_WEBHOOK_URL=https://your-server:8080/webhooks/twilio
 ```
 
 The webhook port defaults to `8080`. Override with:
 
-``` bash
+``` min-w-full
 SMS_WEBHOOK_PORT=3000
 ```
 
 ------------------------------------------------------------------------
 
-## Step 4: Start the Gateway
+## [Step 4: Start the Gateway](#step-4-start-the-gateway)
 
-``` bash
+``` min-w-full
 hermes gateway
 ```
 
 You should see:
 
-``` text
+``` min-w-full
 [sms] Twilio webhook server listening on 127.0.0.1:8080, from: +1555***4567
 ```
 
@@ -118,7 +118,7 @@ Text your Twilio number — Hermes will respond via SMS.
 
 ------------------------------------------------------------------------
 
-## Environment Variables
+## [Environment Variables](#environment-variables)
 
 | Variable | Required | Description |
 |----|----|----|
@@ -136,7 +136,7 @@ Text your Twilio number — Hermes will respond via SMS.
 
 ------------------------------------------------------------------------
 
-## SMS-Specific Behavior
+## [SMS-Specific Behavior](#sms-specific-behavior)
 
 - **Plain text only** — Markdown is automatically stripped since SMS renders it as literal characters
 - **1600 character limit** — Longer responses are split across multiple messages at natural boundaries (newlines, then spaces)
@@ -145,9 +145,9 @@ Text your Twilio number — Hermes will respond via SMS.
 
 ------------------------------------------------------------------------
 
-## Security
+## [Security](#security)
 
-### Webhook signature validation
+### [Webhook signature validation](#webhook-signature-validation)
 
 Hermes validates that inbound webhooks genuinely originate from Twilio by verifying the `X-Twilio-Signature` header (HMAC-SHA1). This prevents attackers from injecting forged messages.
 
@@ -155,16 +155,16 @@ Hermes validates that inbound webhooks genuinely originate from Twilio by verify
 
 For local development without a public URL, you can disable validation:
 
-``` bash
+``` min-w-full
 # Local dev only — NOT for production
 SMS_INSECURE_NO_SIGNATURE=true
 ```
 
-### User allowlists
+### [User allowlists](#user-allowlists)
 
 **The gateway denies all users by default.** Configure an allowlist:
 
-``` bash
+``` min-w-full
 # Recommended: restrict to specific phone numbers
 SMS_ALLOWED_USERS=+15559876543,+15551112222
 
@@ -178,26 +178,26 @@ SMS has no built-in encryption. Don't use SMS for sensitive operations unless yo
 
 ------------------------------------------------------------------------
 
-## Troubleshooting
+## [Troubleshooting](#troubleshooting)
 
-### Messages not arriving
+### [Messages not arriving](#messages-not-arriving)
 
 1.  Check your Twilio webhook URL is correct and publicly accessible
 2.  Verify `TWILIO_ACCOUNT_SID` and `TWILIO_AUTH_TOKEN` are correct
 3.  Check the Twilio Console → **Monitor → Logs → Messaging** for delivery errors
 4.  Ensure your phone number is in `SMS_ALLOWED_USERS` (or `SMS_ALLOW_ALL_USERS=true`)
 
-### Replies not sending
+### [Replies not sending](#replies-not-sending)
 
 1.  Check `TWILIO_PHONE_NUMBER` is set correctly (E.164 format with `+`)
 2.  Verify your Twilio account has SMS-capable numbers
 3.  Check Hermes gateway logs for Twilio API errors
 
-### Webhook port conflicts
+### [Webhook port conflicts](#webhook-port-conflicts)
 
 If port 8080 is already in use, change it:
 
-``` bash
+``` min-w-full
 SMS_WEBHOOK_PORT=3001
 ```
 

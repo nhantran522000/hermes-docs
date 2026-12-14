@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mlops/mlops-nemo-curator"
-title: "Nemo Curator"
-last_crawled: 2026-12-06
+title: "[Nemo Curator](#nemo-curator)"
+last_crawled: 2026-12-14
 ---
 
-# Nemo Curator
+# [Nemo Curator](#nemo-curator)
 
 Curate LLM training data: dedupe, filter, PII redaction.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -21,17 +21,17 @@ Curate LLM training data: dedupe, filter, PII redaction.
 | Platforms | linux, macos |
 | Tags | `Data Processing`, `NeMo Curator`, `Data Curation`, `GPU Acceleration`, `Deduplication`, `Quality Filtering`, `NVIDIA`, `RAPIDS`, `PII Redaction`, `Multimodal`, `LLM Training Data` |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# NeMo Curator - GPU-Accelerated Data Curation
+# [NeMo Curator - GPU-Accelerated Data Curation](#nemo-curator---gpu-accelerated-data-curation)
 
 NVIDIA's toolkit for preparing high-quality training data for LLMs.
 
-## When to use NeMo Curator
+## [When to use NeMo Curator](#when-to-use-nemo-curator)
 
 **Use NeMo Curator when:**
 
@@ -53,11 +53,11 @@ NVIDIA's toolkit for preparing high-quality training data for LLMs.
 - **dolma**: Allen AI's data toolkit
 - **Ray Data**: General ML data processing (no curation focus)
 
-## Quick start
+## [Quick start](#quick-start)
 
-### Installation
+### [Installation](#installation)
 
-``` bash
+``` min-w-full
 # NeMo Curator 1.x installs with uv. Extras use hyphens (PyPI-normalized):
 #   text-cuda12 / text-cpu (and image/video/audio/math variants), or `all`.
 
@@ -71,13 +71,13 @@ uv pip install "nemo-curator[all]"
 uv pip install "nemo-curator[text-cpu]"
 ```
 
-### Basic text curation pipeline
+### [Basic text curation pipeline](#basic-text-curation-pipeline)
 
 > **Major version rewrite (1.x):** NeMo Curator was rewritten around a **Ray-based pipeline/stage architecture**. The old `DocumentDataset` + `nemo_curator.modules.*` / `ScoreFilter` / `Modify` call-the-object-on-a-dataset API from 0.x is gone. In 1.x you compose `ProcessingStage`s into a `Pipeline` and run it with an executor. The exact stage/import surface differs per modality — treat the examples in this skill below as **conceptual** (0.x-style) and follow the current [quickstart](https://github.com/NVIDIA-NeMo/Curator/blob/main/tutorials/quickstart.py) and [text guide](https://docs.nvidia.com/nemo/curator/latest/get-started/text) for the exact 1.x APIs rather than copying imports verbatim.
 
 Shape of a 1.x pipeline (from the upstream quickstart):
 
-``` python
+``` min-w-full
 from nemo_curator.pipeline import Pipeline
 from nemo_curator.stages.base import ProcessingStage
 from nemo_curator.stages.resources import Resources
@@ -97,11 +97,11 @@ client.stop()
 
 The 0.x-style snippets in the sections that follow illustrate the *concepts* (quality filtering, exact/fuzzy/semantic dedup, PII redaction, classifier filtering). For runnable 1.x code, map each concept onto the corresponding stage from the modality guide.
 
-## Data curation pipeline
+## [Data curation pipeline](#data-curation-pipeline)
 
-### Stage 1: Quality filtering
+### [Stage 1: Quality filtering](#stage-1-quality-filtering)
 
-``` python
+``` min-w-full
 from nemo_curator.filters import (
     WordCountFilter,
     RepeatedLinesFilter,
@@ -122,11 +122,11 @@ dataset = dataset.filter(RepeatedLinesFilter(max_repeated_line_fraction=0.3))
 dataset = dataset.filter(UrlRatioFilter(max_url_ratio=0.2))
 ```
 
-### Stage 2: Deduplication
+### [Stage 2: Deduplication](#stage-2-deduplication)
 
 **Exact deduplication**:
 
-``` python
+``` min-w-full
 from nemo_curator.modules import ExactDuplicates
 
 # Remove exact duplicates
@@ -135,7 +135,7 @@ deduped = ExactDuplicates(id_field="id", text_field="text")(dataset)
 
 **Fuzzy deduplication** (16× faster on GPU):
 
-``` python
+``` min-w-full
 from nemo_curator.modules import FuzzyDuplicates
 
 # MinHash + LSH deduplication
@@ -152,7 +152,7 @@ deduped = fuzzy_dedup(dataset)
 
 **Semantic deduplication**:
 
-``` python
+``` min-w-full
 from nemo_curator.modules import SemanticDuplicates
 
 # Embedding-based deduplication
@@ -166,9 +166,9 @@ semantic_dedup = SemanticDuplicates(
 deduped = semantic_dedup(dataset)
 ```
 
-### Stage 3: PII redaction
+### [Stage 3: PII redaction](#stage-3-pii-redaction)
 
-``` python
+``` min-w-full
 from nemo_curator.modules import Modify
 from nemo_curator.modifiers import PIIRedactor
 
@@ -181,9 +181,9 @@ pii_redactor = PIIRedactor(
 redacted = Modify(pii_redactor)(dataset)
 ```
 
-### Stage 4: Classifier filtering
+### [Stage 4: Classifier filtering](#stage-4-classifier-filtering)
 
-``` python
+``` min-w-full
 from nemo_curator.classifiers import QualityClassifier
 
 # Quality classification
@@ -197,9 +197,9 @@ quality_clf = QualityClassifier(
 high_quality = dataset.filter(lambda doc: quality_clf(doc["text"]) > 0.5)
 ```
 
-## GPU acceleration
+## [GPU acceleration](#gpu-acceleration)
 
-### GPU vs CPU performance
+### [GPU vs CPU performance](#gpu-vs-cpu-performance)
 
 | Operation         | CPU (16 cores) | GPU (A100) | Speedup |
 |-------------------|----------------|------------|---------|
@@ -207,9 +207,9 @@ high_quality = dataset.filter(lambda doc: quality_clf(doc["text"]) > 0.5)
 | Exact dedup (1TB) | 8 hours        | 0.5 hours  | 16×     |
 | Quality filtering | 2 hours        | 0.2 hours  | 10×     |
 
-### Multi-GPU scaling
+### [Multi-GPU scaling](#multi-gpu-scaling)
 
-``` python
+``` min-w-full
 from nemo_curator import get_client
 import dask_cuda
 
@@ -220,11 +220,11 @@ client = get_client(cluster_type="gpu", n_workers=8)
 deduped = FuzzyDuplicates(...)(dataset)
 ```
 
-## Multi-modal curation
+## [Multi-modal curation](#multi-modal-curation)
 
-### Image curation
+### [Image curation](#image-curation)
 
-``` python
+``` min-w-full
 from nemo_curator.image import (
     AestheticFilter,
     NSFWFilter,
@@ -244,9 +244,9 @@ clip_embedder = CLIPEmbedder(model="openai/clip-vit-base-patch32")
 image_embeddings = clip_embedder(safe_images)
 ```
 
-### Video curation
+### [Video curation](#video-curation)
 
-``` python
+``` min-w-full
 from nemo_curator.video import (
     SceneDetector,
     ClipExtractor,
@@ -266,9 +266,9 @@ video_embedder = InternVideo2Embedder()
 video_embeddings = video_embedder(clips)
 ```
 
-### Audio curation
+### [Audio curation](#audio-curation)
 
-``` python
+``` min-w-full
 from nemo_curator.audio import (
     ASRInference,
     WERFilter,
@@ -288,11 +288,11 @@ duration_filter = DurationFilter(min_duration=1.0, max_duration=30.0)
 filtered_audio = duration_filter(high_quality_audio)
 ```
 
-## Common patterns
+## [Common patterns](#common-patterns)
 
-### Web scrape curation (Common Crawl)
+### [Web scrape curation (Common Crawl)](#web-scrape-curation-common-crawl)
 
-``` python
+``` min-w-full
 from nemo_curator import ScoreFilter, Modify
 from nemo_curator.filters import *
 from nemo_curator.modules import *
@@ -331,9 +331,9 @@ for stage in pipeline:
 dataset.to_parquet("curated_common_crawl/")
 ```
 
-### Distributed processing
+### [Distributed processing](#distributed-processing)
 
-``` python
+``` min-w-full
 from nemo_curator import get_client
 from dask_cuda import LocalCUDACluster
 
@@ -350,27 +350,27 @@ client.close()
 cluster.close()
 ```
 
-## Performance benchmarks
+## [Performance benchmarks](#performance-benchmarks)
 
-### Fuzzy deduplication (8TB RedPajama v2)
+### [Fuzzy deduplication (8TB RedPajama v2)](#fuzzy-deduplication-8tb-redpajama-v2)
 
 - **CPU (256 cores)**: 120 hours
 - **GPU (8× A100)**: 7.5 hours
 - **Speedup**: 16×
 
-### Exact deduplication (1TB)
+### [Exact deduplication (1TB)](#exact-deduplication-1tb)
 
 - **CPU (64 cores)**: 8 hours
 - **GPU (4× A100)**: 0.5 hours
 - **Speedup**: 16×
 
-### Quality filtering (100GB)
+### [Quality filtering (100GB)](#quality-filtering-100gb)
 
 - **CPU (32 cores)**: 2 hours
 - **GPU (2× A100)**: 0.2 hours
 - **Speedup**: 10×
 
-## Cost comparison
+## [Cost comparison](#cost-comparison)
 
 **CPU-based curation** (AWS c5.18xlarge × 10):
 
@@ -386,25 +386,25 @@ cluster.close()
 
 **Savings**: 89% reduction (\$3,828 saved)
 
-## Supported data formats
+## [Supported data formats](#supported-data-formats)
 
 - **Input**: Parquet, JSONL, CSV
 - **Output**: Parquet (recommended), JSONL
 - **WebDataset**: TAR archives for multi-modal
 
-## Use cases
+## [Use cases](#use-cases)
 
 **Production deployments**:
 
 - NVIDIA used NeMo Curator to prepare Nemotron-4 training data
 - Open-source datasets curated: RedPajama v2, The Pile
 
-## References
+## [References](#references)
 
 - **[Filtering Guide](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/nemo-curator/references/filtering.md)** - 30+ quality filters, heuristics
 - **[Deduplication Guide](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/nemo-curator/references/deduplication.md)** - Exact, fuzzy, semantic methods
 
-## Resources
+## [Resources](#resources)
 
 - **GitHub**: [https://github.com/NVIDIA-NeMo/Curator](https://github.com/NVIDIA-NeMo/Curator)
 - **Docs**: [https://docs.nvidia.com/nemo/curator/latest/](https://docs.nvidia.com/nemo/curator/latest/)

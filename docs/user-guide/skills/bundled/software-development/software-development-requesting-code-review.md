@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/software-development/software-development-requesting-code-review"
-title: "Requesting Code Review"
-last_crawled: 2026-12-06
+title: "[Requesting Code Review](#requesting-code-review)"
+last_crawled: 2026-12-14
 ---
 
-# Requesting Code Review
+# [Requesting Code Review](#requesting-code-review)
 
 Pre-commit review: security scan, quality gates, auto-fix.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -21,19 +21,19 @@ Pre-commit review: security scan, quality gates, auto-fix.
 | Tags | `code-review`, `security`, `verification`, `quality`, `pre-commit`, `auto-fix` |
 | Related skills | [`subagent-driven-development`](../../optional/software-development/software-development-subagent-driven-development.md), [`test-driven-development`](software-development-test-driven-development.md), [`github`](https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/software-development/software-development-github) |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# Pre-Commit Code Verification
+# [Pre-Commit Code Verification](#pre-commit-code-verification)
 
 Automated verification pipeline before code lands. Static scans, baseline-aware quality gates, an independent reviewer subagent, and an auto-fix loop.
 
 **Core principle:** No agent should verify its own work. Fresh context finds what you miss.
 
-## When to Use
+## [When to Use](#when-to-use)
 
 - After implementing a feature or bug fix, before `git commit` or `git push`
 - When user says "commit", "push", "ship", "done", "verify", or "review before merge"
@@ -44,9 +44,9 @@ Automated verification pipeline before code lands. Static scans, baseline-aware 
 
 **This skill vs github:** This skill verifies YOUR changes before committing. `github` reviews OTHER people's PRs on GitHub with inline comments.
 
-## Step 1 — Get the diff
+## [Step 1 — Get the diff](#step-1--get-the-diff)
 
-``` bash
+``` min-w-full
 git diff --cached
 ```
 
@@ -56,16 +56,16 @@ If `git diff --cached` is empty but `git diff` shows changes, tell the user to `
 
 If the diff exceeds 15,000 characters, split by file:
 
-``` bash
+``` min-w-full
 git diff --name-only
 git diff HEAD -- specific_file.py
 ```
 
-## Step 2 — Static security scan
+## [Step 2 — Static security scan](#step-2--static-security-scan)
 
 Scan added lines only. Any match is a security concern fed into Step 5.
 
-``` bash
+``` min-w-full
 # Hardcoded secrets
 git diff --cached | grep "^+" | grep -iE "(api_key|secret|password|token|passwd)\s*=\s*['\"][^'\"]{6,}['\"]"
 
@@ -82,13 +82,13 @@ git diff --cached | grep "^+" | grep -E "pickle\.loads?\("
 git diff --cached | grep "^+" | grep -E "execute\(f\"|\.format\(.*SELECT|\.format\(.*INSERT"
 ```
 
-## Step 3 — Baseline tests and linting
+## [Step 3 — Baseline tests and linting](#step-3--baseline-tests-and-linting)
 
 Detect the project language and run the appropriate tools. Capture the failure count BEFORE your changes as **baseline_failures** (stash changes, run, pop). Only NEW failures introduced by your changes block the commit.
 
 **Test frameworks** (auto-detect by project files):
 
-``` bash
+``` min-w-full
 # Python (pytest)
 python -m pytest --tb=no -q 2>&1 | tail -5
 
@@ -104,7 +104,7 @@ go test ./... 2>&1 | tail -5
 
 **Linting and type checking** (run only if installed):
 
-``` bash
+``` min-w-full
 # Python
 which ruff && ruff check . 2>&1 | tail -10
 which mypy && mypy . --ignore-missing-imports 2>&1 | tail -10
@@ -122,7 +122,7 @@ which go && go vet ./... 2>&1 | tail -10
 
 **Baseline comparison:** If baseline was clean and your changes introduce failures, that's a regression. If baseline already had failures, only count NEW ones.
 
-## Step 4 — Self-review checklist
+## [Step 4 — Self-review checklist](#step-4--self-review-checklist)
 
 Quick scan before dispatching the reviewer:
 
@@ -135,7 +135,7 @@ Quick scan before dispatching the reviewer:
 - [ ] No commented-out code
 - [ ] New code has tests (if test suite exists)
 
-## Step 5 — Independent reviewer subagent
+## [Step 5 — Independent reviewer subagent](#step-5--independent-reviewer-subagent)
 
 **Interactive sessions only.** In a one-shot run (`hermes chat -q`, `--oneshot`, a benchmark harness) there is no one to hand the verdict to and a fresh subagent re-pays the whole system prompt plus a repo re-read: skip Steps 5 and 7, apply the Step 4 checklist to the diff yourself, run the tests, and go to Step 8.
 
@@ -143,7 +143,7 @@ Call `delegate_task` directly — it is NOT available inside execute_code or scr
 
 The reviewer gets ONLY the diff and static scan results. No shared context with the implementer. Fail-closed: unparseable response = fail.
 
-``` python
+``` min-w-full
 delegate_task(
     goal="""You are an independent code reviewer. You have no context about how
 these changes were made. Review the git diff and return ONLY valid JSON.
@@ -187,7 +187,7 @@ Return ONLY this JSON:
 )
 ```
 
-## Step 6 — Evaluate results
+## [Step 6 — Evaluate results](#step-6--evaluate-results)
 
 Combine results from Steps 2, 3, and 5.
 
@@ -195,7 +195,7 @@ Combine results from Steps 2, 3, and 5.
 
 **Any failures:** Report what failed, then proceed to Step 7 (auto-fix).
 
-``` text
+``` min-w-full
 VERIFICATION FAILED
 
 Security issues: [list from static scan + reviewer]
@@ -205,13 +205,13 @@ New lint errors: [details]
 Suggestions (non-blocking): [list]
 ```
 
-## Step 7 — Auto-fix loop
+## [Step 7 — Auto-fix loop](#step-7--auto-fix-loop)
 
 **Maximum 2 fix-and-reverify cycles. Interactive sessions only (see Step 5).**
 
 Spawn a THIRD agent context — not you (the implementer), not the reviewer. It fixes ONLY the reported issues:
 
-``` python
+``` min-w-full
 delegate_task(
     goal="""You are a code fix agent. Fix ONLY the specific issues listed below.
 Do NOT refactor, rename, or change anything else. Do NOT add features.
@@ -238,21 +238,21 @@ After the fix agent completes, re-run Steps 1-6 (full verification cycle).
 - Failed and attempts \< 2: repeat Step 7
 - Failed after 2 attempts: escalate to user with the remaining issues and suggest `git stash` or `git reset` to undo
 
-## Step 8 — Commit
+## [Step 8 — Commit](#step-8--commit)
 
 If verification passed:
 
-``` bash
+``` min-w-full
 git add -A && git commit -m "[verified] <description>"
 ```
 
 The `[verified]` prefix indicates an independent reviewer approved this change.
 
-## Reference: Common Patterns to Flag
+## [Reference: Common Patterns to Flag](#reference-common-patterns-to-flag)
 
-### Python
+### [Python](#python)
 
-``` python
+``` min-w-full
 # Bad: SQL injection
 cursor.execute(f"SELECT * FROM users WHERE id = {user_id}")
 # Good: parameterized
@@ -264,16 +264,16 @@ os.system(f"ls {user_input}")
 subprocess.run(["ls", user_input], check=True)
 ```
 
-### JavaScript
+### [JavaScript](#javascript)
 
-``` javascript
+``` min-w-full
 // Bad: XSS
 element.innerHTML = userInput;
 // Good: safe
 element.textContent = userInput;
 ```
 
-## Integration with Other Skills
+## [Integration with Other Skills](#integration-with-other-skills)
 
 **subagent-driven-development:** Run this after EACH task as the quality gate. The two-stage review (spec compliance + code quality) uses this pipeline.
 
@@ -281,7 +281,7 @@ element.textContent = userInput;
 
 **plan:** Validates implementation matches the plan requirements.
 
-## Pitfalls
+## [Pitfalls](#pitfalls)
 
 - **Empty diff** — check `git status`, tell user nothing to verify
 - **Not a git repo** — skip and tell user

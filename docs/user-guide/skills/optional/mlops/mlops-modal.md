@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mlops/mlops-modal"
-title: "Modal"
-last_crawled: 2026-12-06
+title: "[Modal](#modal)"
+last_crawled: 2026-12-14
 ---
 
-# Modal
+# [Modal](#modal)
 
 Serverless GPU cloud for ML jobs and model APIs.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -21,17 +21,17 @@ Serverless GPU cloud for ML jobs and model APIs.
 | Platforms | linux, macos, windows |
 | Tags | `Infrastructure`, `Serverless`, `GPU`, `Cloud`, `Deployment`, `Modal` |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# Modal Serverless GPU
+# [Modal Serverless GPU](#modal-serverless-gpu)
 
 Guide to running ML workloads on Modal's serverless GPU cloud platform.
 
-## When to use Modal
+## [When to use Modal](#when-to-use-modal)
 
 **Use Modal when:**
 
@@ -58,18 +58,18 @@ Guide to running ML workloads on Modal's serverless GPU cloud platform.
 - **SkyPilot**: For multi-cloud orchestration and cost optimization
 - **Kubernetes**: For complex multi-service architectures
 
-## Quick start
+## [Quick start](#quick-start)
 
-### Installation
+### [Installation](#installation)
 
-``` bash
+``` min-w-full
 pip install modal
 modal setup  # Opens browser for authentication
 ```
 
-### Hello World with GPU
+### [Hello World with GPU](#hello-world-with-gpu)
 
-``` python
+``` min-w-full
 import modal
 
 app = modal.App("hello-gpu")
@@ -86,9 +86,9 @@ def main():
 
 Run: `modal run hello_gpu.py`
 
-### Basic inference endpoint
+### [Basic inference endpoint](#basic-inference-endpoint)
 
-``` python
+``` min-w-full
 import modal
 
 app = modal.App("text-generation")
@@ -110,9 +110,9 @@ def main():
     print(TextGenerator().generate.remote("Hello, world"))
 ```
 
-## Core concepts
+## [Core concepts](#core-concepts)
 
-### Key components
+### [Key components](#key-components)
 
 | Component  | Purpose                                    |
 |------------|--------------------------------------------|
@@ -123,7 +123,7 @@ def main():
 | `Volume`   | Persistent storage for models/data         |
 | `Secret`   | Secure credential storage                  |
 
-### Execution modes
+### [Execution modes](#execution-modes)
 
 | Command                  | Description                  |
 |--------------------------|------------------------------|
@@ -131,9 +131,9 @@ def main():
 | `modal serve script.py`  | Development with live reload |
 | `modal deploy script.py` | Persistent cloud deployment  |
 
-## GPU configuration
+## [GPU configuration](#gpu-configuration)
 
-### Available GPUs
+### [Available GPUs](#available-gpus)
 
 | GPU         | VRAM   | Best For                                   |
 |-------------|--------|--------------------------------------------|
@@ -147,9 +147,9 @@ def main():
 | `H200`      | 141GB  | Auto-upgrade from H100, 4.8TB/s bandwidth  |
 | `B200`      | Latest | Blackwell architecture                     |
 
-### GPU specification patterns
+### [GPU specification patterns](#gpu-specification-patterns)
 
-``` python
+``` min-w-full
 # Single GPU
 @app.function(gpu="A100")
 
@@ -166,9 +166,9 @@ def main():
 @app.function(gpu="any")
 ```
 
-## Container images
+## [Container images](#container-images)
 
-``` python
+``` min-w-full
 # Basic image with pip
 image = modal.Image.debian_slim(python_version="3.11").pip_install(
     "torch==2.1.0", "transformers==4.36.0", "accelerate"
@@ -184,9 +184,9 @@ image = modal.Image.from_registry(
 image = modal.Image.debian_slim().apt_install("git", "ffmpeg").pip_install("whisper")
 ```
 
-## Persistent storage
+## [Persistent storage](#persistent-storage)
 
-``` python
+``` min-w-full
 volume = modal.Volume.from_name("model-cache", create_if_missing=True)
 
 @app.function(gpu="A10G", volumes={"/models": volume})
@@ -200,20 +200,20 @@ def load_model():
     return load_from_path(model_path)
 ```
 
-## Web endpoints
+## [Web endpoints](#web-endpoints)
 
-### FastAPI endpoint decorator
+### [FastAPI endpoint decorator](#fastapi-endpoint-decorator)
 
-``` python
+``` min-w-full
 @app.function()
 @modal.fastapi_endpoint(method="POST")
 def predict(text: str) -> dict:
     return {"result": model.predict(text)}
 ```
 
-### Full ASGI app
+### [Full ASGI app](#full-asgi-app)
 
-``` python
+``` min-w-full
 from fastapi import FastAPI
 web_app = FastAPI()
 
@@ -227,7 +227,7 @@ def fastapi_app():
     return web_app
 ```
 
-### Web endpoint types
+### [Web endpoint types](#web-endpoint-types)
 
 | Decorator                   | Use Case                    |
 |-----------------------------|-----------------------------|
@@ -236,9 +236,9 @@ def fastapi_app():
 | `@modal.wsgi_app()`         | Django/Flask apps           |
 | `@modal.web_server(port)`   | Arbitrary HTTP servers      |
 
-## Dynamic batching
+## [Dynamic batching](#dynamic-batching)
 
-``` python
+``` min-w-full
 @app.function()
 @modal.batched(max_batch_size=32, wait_ms=100)
 async def batch_predict(inputs: list[str]) -> list[dict]:
@@ -246,23 +246,23 @@ async def batch_predict(inputs: list[str]) -> list[dict]:
     return model.batch_predict(inputs)
 ```
 
-## Secrets management
+## [Secrets management](#secrets-management)
 
-``` bash
+``` min-w-full
 # Create secret
 modal secret create huggingface HF_TOKEN=hf_xxx
 ```
 
-``` python
+``` min-w-full
 @app.function(secrets=[modal.Secret.from_name("huggingface")])
 def download_model():
     import os
     token = os.environ["HF_TOKEN"]
 ```
 
-## Scheduling
+## [Scheduling](#scheduling)
 
-``` python
+``` min-w-full
 @app.function(schedule=modal.Cron("0 0 * * *"))  # Daily midnight
 def daily_job():
     pass
@@ -272,11 +272,11 @@ def hourly_job():
     pass
 ```
 
-## Performance optimization
+## [Performance optimization](#performance-optimization)
 
-### Cold start mitigation
+### [Cold start mitigation](#cold-start-mitigation)
 
-``` python
+``` min-w-full
 # Modal 1.0 autoscaler params: scaledown_window (was container_idle_timeout).
 # Input concurrency moved to the @modal.concurrent decorator.
 @app.function(scaledown_window=300)  # Keep warm 5 min
@@ -285,9 +285,9 @@ def inference():
     pass
 ```
 
-### Model loading best practices
+### [Model loading best practices](#model-loading-best-practices)
 
-``` python
+``` min-w-full
 @app.cls(gpu="A100")
 class Model:
     @modal.enter()  # Run once at container start
@@ -299,9 +299,9 @@ class Model:
         return self.model(x)
 ```
 
-## Parallel processing
+## [Parallel processing](#parallel-processing)
 
-``` python
+``` min-w-full
 @app.function()
 def process_item(item):
     return expensive_computation(item)
@@ -314,9 +314,9 @@ def run_parallel():
     return results
 ```
 
-## Common configuration
+## [Common configuration](#common-configuration)
 
-``` python
+``` min-w-full
 @app.function(
     gpu="A100",
     memory=32768,              # 32GB RAM
@@ -338,9 +338,9 @@ def my_function():
 > - `keep_warm` → `min_containers`
 > - `allow_concurrent_inputs=N` → the `@modal.concurrent(max_inputs=N)` decorator
 
-## Debugging
+## [Debugging](#debugging)
 
-``` python
+``` min-w-full
 # Test locally
 if __name__ == "__main__":
     result = my_function.local()
@@ -349,7 +349,7 @@ if __name__ == "__main__":
 # modal app logs my-app
 ```
 
-## Common issues
+## [Common issues](#common-issues)
 
 | Issue | Solution |
 |----|----|
@@ -358,12 +358,12 @@ if __name__ == "__main__":
 | Image build fails | Pin dependency versions, check CUDA compatibility |
 | Timeout errors | Increase `timeout`, add checkpointing |
 
-## References
+## [References](#references)
 
 - **[Advanced Usage](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/modal/references/advanced-usage.md)** - Multi-GPU, distributed training, cost optimization
 - **[Troubleshooting](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/modal/references/troubleshooting.md)** - Common issues and solutions
 
-## Resources
+## [Resources](#resources)
 
 - **Documentation**: [https://modal.com/docs](https://modal.com/docs)
 - **Examples**: [https://github.com/modal-labs/modal-examples](https://github.com/modal-labs/modal-examples)

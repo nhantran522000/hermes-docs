@@ -1,10 +1,10 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/integrations/index"
-title: "Integrations"
-last_crawled: 2026-12-06
+title: "[Integrations](#integrations)"
+last_crawled: 2026-12-14
 ---
 
-# Integrations
+# [Integrations](#integrations)
 
 Hermes Agent connects to external systems for AI inference, tool servers, IDE workflows, programmatic access, and more. These integrations extend what Hermes can do and where it can run.
 
@@ -12,7 +12,7 @@ Start here
 
 If you only have time to set up one integration, set up [Nous Portal](nous-portal.md) — a single OAuth login covers 300+ models plus the four Tool Gateway tools (web search, image generation, TTS, and browser automation).
 
-## AI Providers & Routing
+## [AI Providers & Routing](#ai-providers--routing)
 
 Hermes supports multiple AI inference providers out of the box. Use `hermes model` to configure interactively, or set them in `config.yaml`.
 
@@ -20,11 +20,11 @@ Hermes supports multiple AI inference providers out of the box. Use `hermes mode
 - **[Provider Routing](../user-guide/features/provider-routing.md)** — Fine-grained control over which underlying providers handle your OpenRouter requests. Optimize for cost, speed, or quality with sorting, whitelists, blacklists, and explicit priority ordering.
 - **[Fallback Providers](../user-guide/features/fallback-providers.md)** — Automatic failover to backup LLM providers when your primary model encounters errors. Includes primary model fallback and independent fallback for auxiliary tasks such as vision, compression, and title generation.
 
-## Tool Servers (MCP)
+## [Tool Servers (MCP)](#tool-servers-mcp)
 
 - **[MCP Servers](../user-guide/features/mcp.md)** — Connect Hermes to external tool servers via Model Context Protocol. Access tools from GitHub, databases, file systems, browser stacks, internal APIs, and more without writing native Hermes tools. Supports both stdio and SSE transports, per-server tool filtering, and capability-aware resource/prompt registration.
 
-## Web Search Backends
+## [Web Search Backends](#web-search-backends)
 
 The `web_search` and `web_extract` tools support eight backend providers, configured via `config.yaml` or `hermes tools`:
 
@@ -40,14 +40,14 @@ The `web_search` and `web_extract` tools support eight backend providers, config
 
 Quick setup example:
 
-``` yaml
+``` min-w-full
 web:
   backend: firecrawl    # firecrawl | searxng | brave-free | ddgs | tavily | perplexity | keenable | exa | parallel | xai
 ```
 
 If `web.backend` is not set, the backend is auto-detected from whichever API key is available. Self-hosted Firecrawl is also supported via `FIRECRAWL_API_URL`.
 
-## Browser Automation
+## [Browser Automation](#browser-automation)
 
 Hermes includes full browser automation through `browser_exec` (Python over CDP) for navigating websites, filling forms, and extracting information, with several places the browser can run:
 
@@ -60,7 +60,7 @@ The Camofox anti-detection browser is a catalog plugin: `hermes plugins install 
 
 See [Browser Automation](../user-guide/features/browser.md) for setup and usage.
 
-## Voice & TTS Providers
+## [Voice & TTS Providers](#voice--tts-providers)
 
 Text-to-speech and speech-to-text across all messaging platforms:
 
@@ -75,20 +75,20 @@ Text-to-speech and speech-to-text across all messaging platforms:
 
 Speech-to-text supports eight providers: local faster-whisper (free, runs on-device), a local command wrapper, Groq, OpenAI Whisper API, Mistral, xAI, ElevenLabs Scribe, and DeepInfra. Voice message transcription works across Telegram, Discord, WhatsApp, and other messaging platforms. See [Voice & TTS](../user-guide/features/tts.md) and [Voice Mode](../user-guide/features/voice-mode.md) for details.
 
-## IDE & Editor Integration
+## [IDE & Editor Integration](#ide--editor-integration)
 
 - **[IDE Integration (ACP)](../user-guide/features/acp.md)** — Use Hermes Agent inside ACP-compatible editors such as VS Code, Zed, and JetBrains. Hermes runs as an ACP server, rendering chat messages, tool activity, file diffs, and terminal commands inside your editor.
 
-## Programmatic Access
+## [Programmatic Access](#programmatic-access)
 
 - **[API Server](../user-guide/features/api-server.md)** — Expose Hermes as an OpenAI-compatible HTTP endpoint. Any frontend that speaks the OpenAI format — Open WebUI, LobeChat, LibreChat, NextChat, ChatBox — can connect and use Hermes as a backend with its full toolset.
 
-## Memory & Personalization
+## [Memory & Personalization](#memory--personalization)
 
 - **[Built-in Memory](../user-guide/features/memory.md)** — Persistent, curated memory via `MEMORY.md` and `USER.md` files. The agent maintains bounded stores of personal notes and user profile data that survive across sessions.
 - **[Memory Providers](../user-guide/features/memory-providers.md)** — Plug in external memory backends for deeper personalization. Honcho (dialectic reasoning), Hindsight (knowledge graphs), Supermemory (semantic recall), Mem0 (cloud extraction), OpenViking (tiered retrieval) and Holographic (local SQLite) are available from the plugin catalog via `hermes plugins install <name>`, as are ByteRover (CLI-based) and RetainDB (hybrid search), now unsupported Hermes Labs plugins.
 
-## Messaging Platforms
+## [Messaging Platforms](#messaging-platforms)
 
 Hermes runs as a gateway bot on 27+ messaging platforms, all configured through the same `gateway` subsystem:
 
@@ -96,7 +96,7 @@ Hermes runs as a gateway bot on 27+ messaging platforms, all configured through 
 
 See the [Messaging Gateway overview](../user-guide/messaging/index.md) for the platform comparison table and setup guide.
 
-### Quick connect links
+### [Quick connect links](#quick-connect-links)
 
 The big platforms have a canonical "create your bot/app" URL, and some accept parameters that pre-open the right form. Skip the console-hunting and go straight there:
 
@@ -110,23 +110,23 @@ The big platforms have a canonical "create your bot/app" URL, and some accept pa
 
 Each platform's setup page walks through what to do once you're there.
 
-## Collaboration Workspaces
+## [Collaboration Workspaces](#collaboration-workspaces)
 
 - **[Buzz](https://hermes-agent.nousresearch.com/docs/integrations/buzz)** — Block's Nostr-based human+agent workspace. Three integration paths: Buzz Desktop spawns Hermes as a managed ACP runtime, the `buzz-acp` relay bridge hosts a Hermes identity server-side, or the native gateway platform joins Buzz channels with full Hermes memory/skills/approvals/cron. The overview page compares all three.
 
-## Home Automation
+## [Home Automation](#home-automation)
 
 - **[Home Assistant](../user-guide/messaging/homeassistant.md)** — Control smart home devices via four dedicated tools (`ha_list_entities`, `ha_get_state`, `ha_list_services`, `ha_call_service`) and react to real-time state changes through the gateway. Ships as the `homeassistant` catalog plugin (`hermes plugins install homeassistant`); its toolset activates automatically when `HASS_TOKEN` is configured.
 
-## Plugins
+## [Plugins](#plugins)
 
 - **[Plugin System](../user-guide/features/plugins.md)** — Extend Hermes with custom tools, lifecycle hooks, and CLI commands without modifying core code. Plugins are discovered from `~/.hermes/plugins/`, project-local `.hermes/plugins/`, and pip-installed entry points.
 - **[Build a Plugin](../developer-guide/plugins.md)** — Step-by-step guide for creating Hermes plugins with tools, hooks, and CLI commands.
 
-## Observability
+## [Observability](#observability)
 
 - **[NeMo Relay](https://hermes-agent.nousresearch.com/docs/integrations/nemo-relay)** — Inspect model and tool calls, export ATOF or ATIF data, send OpenTelemetry traces, and configure Relay plugins.
 
-## Training & Evaluation
+## [Training & Evaluation](#training--evaluation)
 
 - **[Batch Processing](../user-guide/features/batch-processing.md)** — Run the agent across hundreds of prompts in parallel, generating structured ShareGPT-format trajectory data for training data generation or evaluation.

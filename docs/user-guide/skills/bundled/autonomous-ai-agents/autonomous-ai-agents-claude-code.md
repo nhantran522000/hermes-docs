@@ -1,16 +1,16 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-claude-code"
-title: "Claude Code"
-last_crawled: 2026-12-06
+title: "[Claude Code](#claude-code)"
+last_crawled: 2026-12-14
 ---
 
-# Claude Code
+# [Claude Code](#claude-code)
 
 Delegate coding to Claude Code CLI (features, PRs).
 
-Want the full side-by-side? Read [Hermes Agent vs Claude Code](https://hermes-agent.nousresearch.com/compare/claude-code).
+Want the full side-by-side? Read [Hermes Agent vs Claude Code](https://hermesagent.com/compare/claude-code).
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -23,17 +23,17 @@ Want the full side-by-side? Read [Hermes Agent vs Claude Code](https://hermes-ag
 | Tags | `Coding-Agent`, `Claude`, `Anthropic`, `Code-Review`, `Refactoring`, `PTY`, `Automation` |
 | Related skills | [`codex`](autonomous-ai-agents-codex.md), [`hermes-agent`](autonomous-ai-agents-hermes-agent.md), [`opencode`](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-opencode) |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# Claude Code — Hermes Orchestration Guide
+# [Claude Code — Hermes Orchestration Guide](#claude-code--hermes-orchestration-guide)
 
 Delegate coding tasks to [Claude Code](https://code.claude.com/docs/en/cli-reference) (Anthropic's autonomous coding agent CLI) via the Hermes terminal. Claude Code v2.x can read files, write code, run shell commands, spawn subagents, and manage git workflows autonomously.
 
-## Prerequisites
+## [Prerequisites](#prerequisites)
 
 - **Install:** `npm install -g @anthropic-ai/claude-code`
 - **Auth:** run `claude` once to log in (browser OAuth for Pro/Max, or set `ANTHROPIC_API_KEY`)
@@ -44,15 +44,15 @@ Delegate coding tasks to [Claude Code](https://code.claude.com/docs/en/cli-refer
 - **Version check:** `claude --version` (requires v2.x+)
 - **Update:** `claude update` or `claude upgrade`
 
-## Two Orchestration Modes
+## [Two Orchestration Modes](#two-orchestration-modes)
 
 Hermes interacts with Claude Code in two fundamentally different ways. Choose based on the task.
 
-### Mode 1: Print Mode (`-p`) — Non-Interactive (PREFERRED for most tasks)
+### [Mode 1: Print Mode (`-p`) — Non-Interactive (PREFERRED for most tasks)](#mode-1-print-mode--p--non-interactive-preferred-for-most-tasks)
 
 Print mode runs a one-shot task, returns the result, and exits. No PTY needed. No interactive prompts. This is the cleanest integration path.
 
-``` text
+``` min-w-full
 terminal(command="claude -p 'Add error handling to all API calls in src/' --allowedTools 'Read,Edit' --max-turns 10", workdir="/path/to/project", timeout=120)
 ```
 
@@ -66,11 +66,11 @@ terminal(command="claude -p 'Add error handling to all API calls in src/' --allo
 
 **Print mode skips ALL interactive dialogs** — no workspace trust prompt, no permission confirmations. This makes it ideal for automation.
 
-### Mode 2: Interactive PTY via tmux — Multi-Turn Sessions
+### [Mode 2: Interactive PTY via tmux — Multi-Turn Sessions](#mode-2-interactive-pty-via-tmux--multi-turn-sessions)
 
 Interactive mode gives you a full conversational REPL where you can send follow-up prompts, use slash commands, and watch Claude work in real time. **Requires tmux orchestration.**
 
-``` text
+``` min-w-full
 # Start a tmux session
 terminal(command="tmux new-session -d -s claude-work -x 140 -y 40")
 
@@ -98,24 +98,24 @@ terminal(command="tmux send-keys -t claude-work '/exit' Enter")
 - Exploratory coding sessions
 - When you need to use Claude's slash commands (`/compact`, `/review`, `/model`)
 
-## PTY Dialog Handling (CRITICAL for Interactive Mode)
+## [PTY Dialog Handling (CRITICAL for Interactive Mode)](#pty-dialog-handling-critical-for-interactive-mode)
 
 Claude Code presents up to two confirmation dialogs on first launch. You MUST handle these via tmux send-keys:
 
-### Dialog 1: Workspace Trust (first visit to a directory)
+### [Dialog 1: Workspace Trust (first visit to a directory)](#dialog-1-workspace-trust-first-visit-to-a-directory)
 
-``` text
+``` min-w-full
 ❯ 1. Yes, I trust this folder    ← DEFAULT (just press Enter)
   2. No, exit
 ```
 
 **Handling:** `tmux send-keys -t <session> Enter` — default selection is correct.
 
-### Dialog 2: Individual Permission Prompts (normal flow)
+### [Dialog 2: Individual Permission Prompts (normal flow)](#dialog-2-individual-permission-prompts-normal-flow)
 
 Each tool use that needs approval (file write, shell command, network) shows a prompt. Answer that one prompt — this is different from disabling prompts for the whole run:
 
-``` text
+``` min-w-full
 # Read the prompt before answering it
 terminal(command="tmux capture-pane -t <session> -p -S -30")
 # Allow this one action (Enter = default "Yes"); Esc declines it
@@ -126,9 +126,9 @@ Never send a blind `Enter` on a timer to approve prompts you have not read — t
 
 A narrower opt-in than the full bypass is `--permission-mode acceptEdits`: file edits in the working directory are accepted, shell and other tool calls still prompt. Use it only in a dedicated worktree after reviewing the task.
 
-### Robust Dialog Handling Pattern
+### [Robust Dialog Handling Pattern](#robust-dialog-handling-pattern)
 
-``` text
+``` min-w-full
 # Default launch — keep permission prompts enabled
 terminal(command="tmux send-keys -t claude-work 'claude \"your task\"' Enter")
 
@@ -141,18 +141,18 @@ terminal(command="sleep 15 && tmux capture-pane -t claude-work -p -S -60")
 
 **Note:** After the first trust acceptance for a directory, the trust dialog won't appear again.
 
-### Opt-in: --dangerously-skip-permissions (isolated environments only)
+### [Opt-in: --dangerously-skip-permissions (isolated environments only)](#opt-in---dangerously-skip-permissions-isolated-environments-only)
 
 This disables permission prompts for the whole run — grants filesystem, shell, and network access with no prompts. Use it only when bypass was explicitly requested, and only with the whole Claude Code process inside an isolation boundary — a container, a VM, or the [sandbox runtime](https://code.claude.com/docs/en/sandbox-environments#sandbox-runtime) — run as a non-root user, where you know which files, network and credentials the session can reach. A git worktree (including `claude -w`) isolates file edits only; it is not a filesystem, network or credential sandbox. Neither is the built-in Bash sandbox (`/sandbox`) on its own: file tools, MCP servers and hooks still run on the host. Even in a container, whatever is mounted or stored there — including Claude Code's own login in `~/.claude` — stays reachable.
 
-``` text
+``` min-w-full
 ❯ 1. No, exit                    ← DEFAULT (safe choice)
   2. Yes, I accept
 ```
 
 To accept: `tmux send-keys -t <session> Down && sleep 0.3 && tmux send-keys -t <session> Enter`
 
-## CLI Subcommands
+## [CLI Subcommands](#cli-subcommands)
 
 | Subcommand | Purpose |
 |----|----|
@@ -176,17 +176,17 @@ To accept: `tmux send-keys -t <session> Down && sleep 0.3 && tmux send-keys -t <
 | `claude plugin` / `claude plugins` | Manage Claude Code plugins |
 | `claude auto-mode` | Inspect auto mode classifier configuration |
 
-## Print Mode Deep Dive
+## [Print Mode Deep Dive](#print-mode-deep-dive)
 
-### Structured JSON Output
+### [Structured JSON Output](#structured-json-output)
 
-``` text
+``` min-w-full
 terminal(command="claude -p 'Analyze auth.py for security issues' --output-format json --max-turns 5", workdir="/project", timeout=120)
 ```
 
 Returns a JSON object with:
 
-``` json
+``` min-w-full
 {
   "type": "result",
   "subtype": "success",
@@ -204,36 +204,36 @@ Returns a JSON object with:
 
 **Key fields:** `session_id` for resumption, `num_turns` for agentic loop count, `total_cost_usd` for spend tracking, `subtype` for success/error detection (`success`, `error_max_turns`, `error_budget`).
 
-### Streaming JSON Output
+### [Streaming JSON Output](#streaming-json-output)
 
 For real-time token streaming, use `stream-json` with `--verbose`:
 
-``` text
+``` min-w-full
 terminal(command="claude -p 'Write a summary' --output-format stream-json --verbose --include-partial-messages", timeout=60)
 ```
 
 Returns newline-delimited JSON events. Filter with jq for live text:
 
-``` text
+``` min-w-full
 claude -p "Explain X" --output-format stream-json --verbose --include-partial-messages | \
   jq -rj 'select(.type == "stream_event" and .event.delta.type? == "text_delta") | .event.delta.text'
 ```
 
 Stream events include `system/api_retry` with `attempt`, `max_retries`, and `error` fields (e.g., `rate_limit`, `billing_error`).
 
-### Bidirectional Streaming
+### [Bidirectional Streaming](#bidirectional-streaming)
 
 For real-time input AND output streaming:
 
-``` text
+``` min-w-full
 claude -p "task" --input-format stream-json --output-format stream-json --replay-user-messages
 ```
 
 `--replay-user-messages` re-emits user messages on stdout for acknowledgment.
 
-### Piped Input
+### [Piped Input](#piped-input)
 
-``` text
+``` min-w-full
 # Pipe a file for analysis
 terminal(command="cat src/auth.py | claude -p 'Review this code for bugs' --max-turns 1", timeout=60)
 
@@ -244,17 +244,17 @@ terminal(command="cat src/*.py | claude -p 'Find all TODO comments' --max-turns 
 terminal(command="git diff HEAD~3 | claude -p 'Summarize these changes' --max-turns 1", timeout=60)
 ```
 
-### JSON Schema for Structured Extraction
+### [JSON Schema for Structured Extraction](#json-schema-for-structured-extraction)
 
-``` text
+``` min-w-full
 terminal(command="claude -p 'List all functions in src/' --output-format json --json-schema '{\"type\":\"object\",\"properties\":{\"functions\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}},\"required\":[\"functions\"]}' --max-turns 5", workdir="/project", timeout=90)
 ```
 
 Parse `structured_output` from the JSON result. Claude validates output against the schema before returning.
 
-### Session Continuation
+### [Session Continuation](#session-continuation)
 
-``` text
+``` min-w-full
 # Start a task
 terminal(command="claude -p 'Start refactoring the database layer' --output-format json --max-turns 10 > ~/.hermes/cache/scratch/session.json", workdir="/project", timeout=180)
 
@@ -268,9 +268,9 @@ terminal(command="claude -p 'What did you do last time?' --continue --max-turns 
 terminal(command="claude -p 'Try a different approach' --resume <id> --fork-session --max-turns 10", workdir="/project", timeout=120)
 ```
 
-### Bare Mode for CI/Scripting
+### [Bare Mode for CI/Scripting](#bare-mode-for-ciscripting)
 
-``` text
+``` min-w-full
 terminal(command="claude --bare -p 'Run all tests and report failures' --allowedTools 'Read,Bash' --max-turns 10", workdir="/project", timeout=180)
 ```
 
@@ -285,17 +285,17 @@ To selectively load context in bare mode:
 | MCP servers | `--mcp-config <file-or-json>` |
 | Custom agents | `--agents '<json>'` |
 
-### Fallback Model for Overload
+### [Fallback Model for Overload](#fallback-model-for-overload)
 
-``` text
+``` min-w-full
 terminal(command="claude -p 'task' --fallback-model haiku --max-turns 5", timeout=90)
 ```
 
 Automatically falls back to the specified model when the default is overloaded (print mode only).
 
-## Complete CLI Flags Reference
+## [Complete CLI Flags Reference](#complete-cli-flags-reference)
 
-### Session & Environment
+### [Session & Environment](#session--environment)
 
 | Flag | Effect |
 |----|----|
@@ -313,7 +313,7 @@ Automatically falls back to the specified model when the default is overloaded (
 | `--from-pr [number]` | Resume session linked to a specific GitHub PR |
 | `--file <specs...>` | File resources to download at startup (format: `file_id:relative_path`) |
 
-### Model & Performance
+### [Model & Performance](#model--performance)
 
 | Flag | Effect |
 |----|----|
@@ -324,7 +324,7 @@ Automatically falls back to the specified model when the default is overloaded (
 | `--fallback-model <model>` | Auto-fallback when default model is overloaded (print mode only) |
 | `--betas <betas...>` | Beta headers to include in API requests (API key users only) |
 
-### Permission & Safety
+### [Permission & Safety](#permission--safety)
 
 | Flag | Effect |
 |----|----|
@@ -335,7 +335,7 @@ Automatically falls back to the specified model when the default is overloaded (
 | `--disallowedTools <tools...>` | Blacklist specific tools |
 | `--tools <tools...>` | Override built-in tool set (`""` = none, `"default"` = all, or tool names) |
 
-### Output & Input Format
+### [Output & Input Format](#output--input-format)
 
 | Flag | Effect |
 |----|----|
@@ -346,7 +346,7 @@ Automatically falls back to the specified model when the default is overloaded (
 | `--include-partial-messages` | Include partial message chunks as they arrive (stream-json + print) |
 | `--replay-user-messages` | Re-emit user messages on stdout (stream-json bidirectional) |
 
-### System Prompt & Context
+### [System Prompt & Context](#system-prompt--context)
 
 | Flag | Effect |
 |----|----|
@@ -363,23 +363,23 @@ Automatically falls back to the specified model when the default is overloaded (
 | `--plugin-dir <paths...>` | Load plugins from directories for this session only |
 | `--disable-slash-commands` | Disable all skills/slash commands |
 
-### Debugging
+### [Debugging](#debugging)
 
 | Flag | Effect |
 |----|----|
 | `-d, --debug [filter]` | Enable debug logging with optional category filter (e.g., `"api,hooks"`, `"!1p,!file"`) |
 | `--debug-file <path>` | Write debug logs to file (implicitly enables debug mode) |
 
-### Agent Teams
+### [Agent Teams](#agent-teams)
 
 | Flag | Effect |
 |----|----|
 | `--teammate-mode <mode>` | How agent teams display: `auto`, `in-process`, or `tmux` |
 | `--brief` | Enable `SendUserMessage` tool for agent-to-user communication |
 
-### Tool Name Syntax for --allowedTools / --disallowedTools
+### [Tool Name Syntax for --allowedTools / --disallowedTools](#tool-name-syntax-for---allowedtools----disallowedtools)
 
-``` text
+``` min-w-full
 Read                    # All file reading
 Edit                    # File editing (existing files)
 Write                   # File creation (new files)
@@ -392,18 +392,18 @@ WebFetch                # Web page fetching
 mcp__<server>__{tool}   # Specific MCP tool
 ```
 
-## Settings & Configuration
+## [Settings & Configuration](#settings--configuration)
 
-### Settings Hierarchy (highest to lowest priority)
+### [Settings Hierarchy (highest to lowest priority)](#settings-hierarchy-highest-to-lowest-priority)
 
 1.  **CLI flags** — override everything
 2.  **Local project:** `.claude/settings.local.json` (personal, gitignored)
 3.  **Project:** `.claude/settings.json` (shared, git-tracked)
 4.  **User:** `~/.claude/settings.json` (global)
 
-### Permissions in Settings
+### [Permissions in Settings](#permissions-in-settings)
 
-``` json
+``` min-w-full
 {
   "permissions": {
     "allow": ["Bash(npm run lint:*)", "WebSearch", "Read"],
@@ -413,7 +413,7 @@ mcp__<server>__{tool}   # Specific MCP tool
 }
 ```
 
-### Memory Files (CLAUDE.md) Hierarchy
+### [Memory Files (CLAUDE.md) Hierarchy](#memory-files-claudemd-hierarchy)
 
 1.  **Global:** `~/.claude/CLAUDE.md` — applies to all projects
 2.  **Project:** `./CLAUDE.md` — project-specific context (git-tracked)
@@ -421,9 +421,9 @@ mcp__<server>__{tool}   # Specific MCP tool
 
 Use the `#` prefix in interactive mode to quickly add to memory: `# Always use 2-space indentation`.
 
-## Interactive Session: Slash Commands
+## [Interactive Session: Slash Commands](#interactive-session-slash-commands)
 
-### Session & Context
+### [Session & Context](#session--context)
 
 | Command | Purpose |
 |----|----|
@@ -439,7 +439,7 @@ Use the `#` prefix in interactive mode to quickly add to memory: `# Always use 2
 | `/todos` | List tracked action items from the conversation |
 | `/exit` or `Ctrl+D` | End session |
 
-### Development & Review
+### [Development & Review](#development--review)
 
 | Command | Purpose |
 |----|----|
@@ -449,7 +449,7 @@ Use the `#` prefix in interactive mode to quickly add to memory: `# Always use 2
 | `/loop [interval]` | Schedule recurring tasks within the session |
 | `/batch` | Auto-create worktrees for large parallel changes (5-30 worktrees) |
 
-### Configuration & Tools
+### [Configuration & Tools](#configuration--tools)
 
 | Command | Purpose |
 |----|----|
@@ -466,11 +466,11 @@ Use the `#` prefix in interactive mode to quickly add to memory: `# Always use 2
 | `/voice` | Enable push-to-talk voice mode (20 languages; hold Space to record, release to send) |
 | `/release-notes` | Interactive picker for version release notes |
 
-### Custom Slash Commands
+### [Custom Slash Commands](#custom-slash-commands)
 
 Create `.claude/commands/<name>.md` (project-shared) or `~/.claude/commands/<name>.md` (personal):
 
-``` markdown
+``` min-w-full
 # .claude/commands/deploy.md
 Run the deploy pipeline:
 1. Run all tests
@@ -481,11 +481,11 @@ Run the deploy pipeline:
 
 Usage: `/deploy production` — `$ARGUMENTS` is replaced with the user's input.
 
-### Skills (Natural Language Invocation)
+### [Skills (Natural Language Invocation)](#skills-natural-language-invocation)
 
 Unlike slash commands (manually invoked), skills in `.claude/skills/` are markdown guides that Claude invokes automatically via natural language when the task matches:
 
-``` markdown
+``` min-w-full
 # .claude/skills/database-migration.md
 When asked to create or modify database migrations:
 1. Use Alembic for migration generation
@@ -493,9 +493,9 @@ When asked to create or modify database migrations:
 3. Test migrations against a local database copy
 ```
 
-## Interactive Session: Keyboard Shortcuts
+## [Interactive Session: Keyboard Shortcuts](#interactive-session-keyboard-shortcuts)
 
-### General Controls
+### [General Controls](#general-controls)
 
 | Key | Action |
 |----|----|
@@ -508,7 +508,7 @@ When asked to create or modify database migrations:
 | `Ctrl+G` or `Ctrl+X Ctrl+E` | Open prompt in external editor |
 | `Esc Esc` | Rewind conversation or code state / summarize |
 
-### Mode Toggles
+### [Mode Toggles](#mode-toggles)
 
 | Key         | Action                                               |
 |-------------|------------------------------------------------------|
@@ -517,7 +517,7 @@ When asked to create or modify database migrations:
 | `Alt+T`     | Toggle thinking mode                                 |
 | `Alt+O`     | Toggle Fast Mode                                     |
 
-### Multiline Input
+### [Multiline Input](#multiline-input)
 
 | Key           | Action                |
 |---------------|-----------------------|
@@ -525,7 +525,7 @@ When asked to create or modify database migrations:
 | `Shift+Enter` | Newline (alternative) |
 | `Ctrl+J`      | Newline (alternative) |
 
-### Input Prefixes
+### [Input Prefixes](#input-prefixes)
 
 | Prefix | Action |
 |----|----|
@@ -534,21 +534,21 @@ When asked to create or modify database migrations:
 | `#` | Quick add to CLAUDE.md memory (e.g., `# Use 2-space indentation`) |
 | `/` | Slash commands |
 
-### Pro Tip: "ultrathink"
+### [Pro Tip: "ultrathink"](#pro-tip-ultrathink)
 
 Use the keyword "ultrathink" in your prompt for maximum reasoning effort on a specific turn. This triggers the deepest thinking mode regardless of the current `/effort` setting.
 
-## PR Review Pattern
+## [PR Review Pattern](#pr-review-pattern)
 
-### Quick Review (Print Mode)
+### [Quick Review (Print Mode)](#quick-review-print-mode)
 
-``` text
+``` min-w-full
 terminal(command="cd /path/to/repo && git diff main...feature-branch | claude -p 'Review this diff for bugs, security issues, and style problems. Be thorough.' --max-turns 1", timeout=60)
 ```
 
-### Deep Review (Interactive + Worktree)
+### [Deep Review (Interactive + Worktree)](#deep-review-interactive--worktree)
 
-``` text
+``` min-w-full
 terminal(command="tmux new-session -d -s review -x 140 -y 40")
 terminal(command="tmux send-keys -t review 'cd /path/to/repo && claude -w pr-review' Enter")
 terminal(command="sleep 5 && tmux send-keys -t review Enter")  # Trust dialog
@@ -556,25 +556,25 @@ terminal(command="sleep 2 && tmux send-keys -t review 'Review all changes vs mai
 terminal(command="sleep 30 && tmux capture-pane -t review -p -S -60")
 ```
 
-### PR Review from Number
+### [PR Review from Number](#pr-review-from-number)
 
-``` text
+``` min-w-full
 terminal(command="claude -p 'Review this PR thoroughly' --from-pr 42 --max-turns 10", workdir="/path/to/repo", timeout=120)
 ```
 
-### Claude Worktree with tmux
+### [Claude Worktree with tmux](#claude-worktree-with-tmux)
 
-``` text
+``` min-w-full
 terminal(command="claude -w feature-x --tmux", workdir="/path/to/repo")
 ```
 
 Creates an isolated git worktree at `.claude/worktrees/feature-x` AND a tmux session for it. Uses iTerm2 native panes when available; add `--tmux=classic` for traditional tmux.
 
-## Parallel Claude Instances
+## [Parallel Claude Instances](#parallel-claude-instances)
 
 Run multiple independent Claude tasks simultaneously:
 
-``` text
+``` min-w-full
 # Task 1: Fix backend
 terminal(command="tmux new-session -d -s task1 -x 140 -y 40 && tmux send-keys -t task1 'cd ~/project && claude -p \"Fix the auth bug in src/auth.py\" --allowedTools \"Read,Edit\" --max-turns 10' Enter")
 
@@ -588,11 +588,11 @@ terminal(command="tmux new-session -d -s task3 -x 140 -y 40 && tmux send-keys -t
 terminal(command="sleep 30 && for s in task1 task2 task3; do echo '=== '$s' ==='; tmux capture-pane -t $s -p -S -5 2>/dev/null; done")
 ```
 
-## CLAUDE.md — Project Context File
+## [CLAUDE.md — Project Context File](#claudemd--project-context-file)
 
 Claude Code auto-loads `CLAUDE.md` from the project root. Use it to persist project context:
 
-``` markdown
+``` min-w-full
 # Project: My API
 
 ## Architecture
@@ -614,7 +614,7 @@ Claude Code auto-loads `CLAUDE.md` from the project root. Use it to persist proj
 
 **Be specific.** Instead of "Write good code", use "Use 2-space indentation for JS" or "Name test files with `.test.ts` suffix." Specific instructions save correction cycles.
 
-### Rules Directory (Modular CLAUDE.md)
+### [Rules Directory (Modular CLAUDE.md)](#rules-directory-modular-claudemd)
 
 For projects with many rules, use the rules directory instead of one massive CLAUDE.md:
 
@@ -623,26 +623,26 @@ For projects with many rules, use the rules directory instead of one massive CLA
 
 Each `.md` file in the rules directory is loaded as additional context. This is cleaner than cramming everything into a single CLAUDE.md.
 
-### Auto-Memory
+### [Auto-Memory](#auto-memory)
 
 Claude automatically stores learned project context in `~/.claude/projects/<project>/memory/`.
 
 - **Limit:** 25KB or 200 lines per project
 - This is separate from CLAUDE.md — it's Claude's own notes about the project, accumulated across sessions
 
-## Custom Subagents
+## [Custom Subagents](#custom-subagents)
 
 Define specialized agents in `.claude/agents/` (project), `~/.claude/agents/` (personal), or via `--agents` CLI flag (session):
 
-### Agent Location Priority
+### [Agent Location Priority](#agent-location-priority)
 
 1.  `.claude/agents/` — project-level, team-shared
 2.  `--agents` CLI flag — session-specific, dynamic
 3.  `~/.claude/agents/` — user-level, personal
 
-### Creating an Agent
+### [Creating an Agent](#creating-an-agent)
 
-``` markdown
+``` min-w-full
 # .claude/agents/security-reviewer.md
 ---
 name: security-reviewer
@@ -659,19 +659,19 @@ You are a senior security engineer. Review code for:
 
 Invoke via: `@security-reviewer review the auth module`
 
-### Dynamic Agents via CLI
+### [Dynamic Agents via CLI](#dynamic-agents-via-cli)
 
-``` text
+``` min-w-full
 terminal(command="claude --agents '{\"reviewer\": {\"description\": \"Reviews code\", \"prompt\": \"You are a code reviewer focused on performance\"}}' -p 'Use @reviewer to check auth.py'", timeout=120)
 ```
 
 Claude can orchestrate multiple agents: "Use @db-expert to optimize queries, then @security to audit the changes."
 
-## Hooks — Automation on Events
+## [Hooks — Automation on Events](#hooks--automation-on-events)
 
 Configure in `.claude/settings.json` (project) or `~/.claude/settings.json` (global):
 
-``` json
+``` min-w-full
 {
   "hooks": {
     "PostToolUse": [{
@@ -689,7 +689,7 @@ Configure in `.claude/settings.json` (project) or `~/.claude/settings.json` (glo
 }
 ```
 
-### All 8 Hook Types
+### [All 8 Hook Types](#all-8-hook-types)
 
 | Hook | When it fires | Common use |
 |----|----|----|
@@ -702,7 +702,7 @@ Configure in `.claude/settings.json` (project) or `~/.claude/settings.json` (glo
 | `PreCompact` | Before context memory is cleared | Backup session transcripts |
 | `SessionStart` | When a session begins | Load dev context (e.g., `git status`) |
 
-### Hook Environment Variables
+### [Hook Environment Variables](#hook-environment-variables)
 
 | Variable             | Content                 |
 |----------------------|-------------------------|
@@ -710,9 +710,9 @@ Configure in `.claude/settings.json` (project) or `~/.claude/settings.json` (glo
 | `CLAUDE_FILE_PATHS`  | Files being modified    |
 | `CLAUDE_TOOL_INPUT`  | Tool parameters as JSON |
 
-### Security Hook Examples
+### [Security Hook Examples](#security-hook-examples)
 
-``` json
+``` min-w-full
 {
   "PreToolUse": [{
     "matcher": "Bash",
@@ -721,11 +721,11 @@ Configure in `.claude/settings.json` (project) or `~/.claude/settings.json` (glo
 }
 ```
 
-## MCP Integration
+## [MCP Integration](#mcp-integration)
 
 Add external tool servers for databases, APIs, and services:
 
-``` text
+``` min-w-full
 # GitHub integration
 terminal(command="claude mcp add -s user github -- npx @modelcontextprotocol/server-github", timeout=30)
 
@@ -736,7 +736,7 @@ terminal(command="claude mcp add -s local postgres -- npx @anthropic-ai/server-p
 terminal(command="claude mcp add puppeteer -- npx @anthropic-ai/server-puppeteer", timeout=30)
 ```
 
-### MCP Scopes
+### [MCP Scopes](#mcp-scopes)
 
 | Flag | Scope | Storage |
 |----|----|----|
@@ -744,9 +744,9 @@ terminal(command="claude mcp add puppeteer -- npx @anthropic-ai/server-puppeteer
 | `-s local` | This project (personal) | `.claude/settings.local.json` (gitignored) |
 | `-s project` | This project (team-shared) | `.claude/settings.json` (git-tracked) |
 
-### MCP in Print/CI Mode
+### [MCP in Print/CI Mode](#mcp-in-printci-mode)
 
-``` text
+``` min-w-full
 terminal(command="claude --bare -p 'Query database' --mcp-config mcp-servers.json --strict-mcp-config", timeout=60)
 ```
 
@@ -754,18 +754,18 @@ terminal(command="claude --bare -p 'Query database' --mcp-config mcp-servers.jso
 
 Reference MCP resources in chat: `@github:issue://123`
 
-### MCP Limits & Tuning
+### [MCP Limits & Tuning](#mcp-limits--tuning)
 
 - **Tool descriptions:** 2KB cap per server for tool descriptions and server instructions
 - **Result size:** Default capped; use `maxResultSizeChars` annotation to allow up to **500K** characters for large outputs
 - **Output tokens:** `export MAX_MCP_OUTPUT_TOKENS=50000` — cap output from MCP servers to prevent context flooding
 - **Transports:** `stdio` (local process), `http` (remote), `sse` (server-sent events)
 
-## Monitoring Interactive Sessions
+## [Monitoring Interactive Sessions](#monitoring-interactive-sessions)
 
-### Reading the TUI Status
+### [Reading the TUI Status](#reading-the-tui-status)
 
-``` text
+``` min-w-full
 # Periodic capture to check if Claude is still working or waiting for input
 terminal(command="tmux capture-pane -t dev -p -S -10")
 ```
@@ -778,7 +778,7 @@ Look for these indicators:
 - `◐ medium · /effort` = current effort level in status bar
 - `ctrl+o to expand` = tool output was truncated (can be expanded interactively)
 
-### Context Window Health
+### [Context Window Health](#context-window-health)
 
 Use `/context` in interactive mode to see a colored grid of context usage. Key thresholds:
 
@@ -786,7 +786,7 @@ Use `/context` in interactive mode to see a colored grid of context usage. Key t
 - **70-85%** — Precision starts dropping, consider `/compact`
 - **\> 85%** — Hallucination risk spikes significantly, use `/compact` or `/clear`
 
-## Environment Variables
+## [Environment Variables](#environment-variables)
 
 | Variable | Effect |
 |----|----|
@@ -797,7 +797,7 @@ Use `/context` in interactive mode to see a colored grid of context usage. Key t
 | `CLAUDE_CODE_NO_FLICKER=1` | Enable alt-screen rendering to eliminate terminal flicker |
 | `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` | Strip credentials from sub-processes for security |
 
-## Cost & Performance Tips
+## [Cost & Performance Tips](#cost--performance-tips)
 
 1.  **Use `--max-turns`** in print mode to prevent runaway loops. Start with 5-10 for most tasks.
 2.  **Use `--max-budget-usd`** for cost caps. Note: minimum ~\$0.05 for system prompt cache creation.
@@ -811,7 +811,7 @@ Use `/context` in interactive mode to see a colored grid of context usage. Key t
 10. **Start new sessions for distinct tasks** — sessions last 5 hours; fresh context is more efficient.
 11. **Use `--no-session-persistence`** in CI to avoid accumulating saved sessions on disk.
 
-## Pitfalls & Gotchas
+## [Pitfalls & Gotchas](#pitfalls--gotchas)
 
 1.  **Interactive mode REQUIRES tmux** — Claude Code is a full TUI app. Using `pty=true` alone in Hermes terminal works but tmux gives you `capture-pane` for monitoring and `send-keys` for input, which is essential for orchestration.
 2.  **The `--dangerously-skip-permissions` warning dialog defaults to "No, exit"** — that default is the safe answer; only send Down then Enter when you deliberately opted into the bypass in an isolated environment. Print mode (`-p`) skips the dialog entirely.
@@ -826,7 +826,7 @@ Use `/context` in interactive mode to see a colored grid of context usage. Key t
 11. **`--bare` skips OAuth** — requires `ANTHROPIC_API_KEY` env var or an `apiKeyHelper` in settings.
 12. **Context degradation is real** — AI output quality measurably degrades above 70% context window usage. Monitor with `/context` and proactively `/compact`.
 
-## Rules for Hermes Agents
+## [Rules for Hermes Agents](#rules-for-hermes-agents)
 
 1.  **Prefer print mode (`-p`) for single tasks** — cleaner, no dialog handling, structured output
 2.  **Use tmux for multi-turn interactive work** — the only reliable way to orchestrate the TUI

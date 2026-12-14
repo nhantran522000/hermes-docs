@@ -1,16 +1,16 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/architecture"
-title: "Architecture"
-last_crawled: 2026-12-06
+title: "[Architecture](#architecture)"
+last_crawled: 2026-12-14
 ---
 
-# Architecture
+# [Architecture](#architecture)
 
 This page is the top-level map of Hermes Agent internals. Use it to orient yourself in the codebase, then dive into subsystem-specific docs for implementation details.
 
-## System Overview
+## [System Overview](#system-overview)
 
-``` text
+``` min-w-full
 ┌─────────────────────────────────────────────────────────────────────┐
 │                        Entry Points                                  │
 │                                                                      │
@@ -48,9 +48,9 @@ This page is the top-level map of Hermes Agent internals. Use it to orient yours
                                    └──────────────────────┘
 ```
 
-## Directory Structure
+## [Directory Structure](#directory-structure)
 
-``` text
+``` min-w-full
 hermes-agent/
 ├── run_agent.py              # AIAgent facade — loop lives in agent/conversation_loop.py + agent/turn_*.py
 ├── cli.py                    # HermesCLI facade — mixins in hermes_cli/cli_*_mixin.py
@@ -138,15 +138,15 @@ hermes-agent/
 ├── plugins/context_engine/   # Context engine plugins
 ├── skills/                   # Bundled skills (always available)
 ├── optional-skills/          # Official optional skills (install explicitly)
-├── website/                  # Docusaurus documentation site
+├── apps/docs/                # Fumadocs documentation app
 └── tests/                    # Pytest suite (~25,000 tests across ~1,250 files)
 ```
 
-## Data Flow
+## [Data Flow](#data-flow)
 
-### CLI Session
+### [CLI Session](#cli-session)
 
-``` text
+``` min-w-full
 User input → HermesCLI.process_input()
   → AIAgent.run_conversation()
     → prompt_builder.build_system_prompt()
@@ -156,9 +156,9 @@ User input → HermesCLI.process_input()
     → final response → display → save to the session store
 ```
 
-### Gateway Message
+### [Gateway Message](#gateway-message)
 
-``` text
+``` min-w-full
 Platform event → Adapter.on_message() → MessageEvent
   → GatewayRunner._handle_message()
     → authorize user
@@ -168,9 +168,9 @@ Platform event → Adapter.on_message() → MessageEvent
     → deliver response back through adapter
 ```
 
-### Cron Job
+### [Cron Job](#cron-job)
 
-``` text
+``` min-w-full
 Scheduler tick → load due jobs from jobs.json
   → create fresh AIAgent (no history)
   → inject attached skills as context
@@ -179,7 +179,7 @@ Scheduler tick → load due jobs from jobs.json
   → update job state and next_run
 ```
 
-## Recommended Reading Order
+## [Recommended Reading Order](#recommended-reading-order)
 
 If you are new to the codebase:
 
@@ -194,15 +194,15 @@ If you are new to the codebase:
 9.  **[Context Compression & Prompt Caching](context-compression-and-caching.md)** — compression and caching
 10. **[ACP Internals](acp-internals.md)** — IDE integration
 
-## Major Subsystems
+## [Major Subsystems](#major-subsystems)
 
-### Agent Loop
+### [Agent Loop](#agent-loop)
 
 The synchronous orchestration engine (`AIAgent`, exposed by the `run_agent.py` facade; the loop lives in `agent/conversation_loop.py` and `agent/turn_*.py`). Handles provider selection, prompt construction, tool execution, retries, fallback, callbacks, compression, and persistence. Supports three API modes for different provider backends.
 
 → [Agent Loop Internals](agent-loop.md)
 
-### Prompt System
+### [Prompt System](#prompt-system)
 
 Prompt construction and maintenance across the conversation lifecycle:
 
@@ -212,55 +212,55 @@ Prompt construction and maintenance across the conversation lifecycle:
 
 → [Prompt Assembly](prompt-assembly.md), [Context Compression & Prompt Caching](context-compression-and-caching.md)
 
-### Provider Resolution
+### [Provider Resolution](#provider-resolution)
 
 A shared runtime resolver used by CLI, gateway, cron, ACP, and auxiliary calls. Maps `(provider, model)` tuples to `(api_mode, api_key, base_url)`. Handles 18+ providers, OAuth flows, credential pools, and alias resolution.
 
 → [Provider Runtime Resolution](provider-runtime.md)
 
-### Tool System
+### [Tool System](#tool-system)
 
 Central tool registry (`tools/registry.py`) with 70+ registered tools across ~28 toolsets. Each tool file self-registers at import time. The registry handles schema collection, dispatch, availability checking, and error wrapping. Terminal tools support 6 built-in backends (local, Docker, SSH, Daytona, Modal, Vercel Sandbox) plus plugin backends (e.g. Singularity).
 
 → [Tools Runtime](tools-runtime.md)
 
-### Session Persistence
+### [Session Persistence](#session-persistence)
 
 SQLite-based session storage with FTS5 full-text search. Sessions have lineage tracking (parent/child across compressions), per-platform isolation, and atomic writes with contention handling.
 
 → [Session Storage](session-storage.md)
 
-### Messaging Gateway
+### [Messaging Gateway](#messaging-gateway)
 
 Long-running process with 25+ platform adapters (built-in + bundled plugins), unified session routing, user authorization (allowlists + DM pairing), slash command dispatch, hook system, cron ticking, and background maintenance.
 
 → [Gateway Internals](gateway-internals.md)
 
-### Plugin System
+### [Plugin System](#plugin-system)
 
 Three discovery sources: `~/.hermes/plugins/` (user), `.hermes/plugins/` (project), and pip entry points. Plugins register tools, hooks, and CLI commands through a context API. Two specialized plugin types exist: memory providers (`plugins/memory/`) and context engines (`plugins/context_engine/`). Both are single-select — only one of each can be active at a time, configured via `hermes plugins` or `config.yaml`.
 
 → [Plugin Guide](plugins.md), [Memory Provider Plugin](memory-provider-plugin.md)
 
-### Cron
+### [Cron](#cron)
 
 First-class agent tasks (not shell tasks). Jobs store in JSON, support multiple schedule formats, can attach skills and scripts, and deliver to any platform.
 
 → [Cron Internals](cron-internals.md)
 
-### ACP Integration
+### [ACP Integration](#acp-integration)
 
 Exposes Hermes as an editor-native agent over stdio/JSON-RPC for VS Code, Zed, and JetBrains.
 
 → [ACP Internals](acp-internals.md)
 
-### Trajectories
+### [Trajectories](#trajectories)
 
 Generates ShareGPT-format trajectories from agent sessions for training data generation.
 
 → [Trajectories & Training Format](trajectory-format.md)
 
-## Design Principles
+## [Design Principles](#design-principles)
 
 | Principle | What it means in practice |
 |----|----|
@@ -269,11 +269,11 @@ Generates ShareGPT-format trajectories from agent sessions for training data gen
 | **Interruptible** | API calls and tool execution can be cancelled mid-flight by user input or signals. |
 | **Platform-agnostic core** | One AIAgent class serves CLI, gateway, ACP, batch, and API server. Platform differences live in the entry point, not the agent. |
 | **Loose coupling** | Optional subsystems (MCP, plugins, memory providers, RL environments) use registry patterns and check_fn gating, not hard dependencies. |
-| **Profile isolation** | Each profile (`hermes -p <name>`) gets its own HERMES_HOME, config, memory, sessions, and gateway PID. Multiple profiles run concurrently. |
+| **Agent isolation** | Each agent (`hermes -p <name>`) gets its own HERMES_HOME, config, memory, sessions, and gateway PID. Multiple agents run concurrently. |
 
-## File Dependency Chain
+## [File Dependency Chain](#file-dependency-chain)
 
-``` text
+``` min-w-full
 tools/registry.py  (no deps — imported by all tool files)
        ↑
 tools/*.py  (each calls registry.register() at import time)

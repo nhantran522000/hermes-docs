@@ -1,14 +1,14 @@
 ---
-source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-llm-wiki"
-title: "Llm Wiki"
-last_crawled: 2026-12-06
+source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/research/research-llm-wiki"
+title: "[Llm Wiki](#llm-wiki)"
+last_crawled: 2026-12-14
 ---
 
-# Llm Wiki
+# [Llm Wiki](#llm-wiki)
 
 Karpathy's LLM Wiki: build/query interlinked markdown KB.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -21,13 +21,13 @@ Karpathy's LLM Wiki: build/query interlinked markdown KB.
 | Tags | `wiki`, `knowledge-base`, `research`, `notes`, `markdown`, `rag-alternative` |
 | Related skills | [`obsidian`](../note-taking/note-taking-obsidian.md), [`arxiv`](research-arxiv.md) |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# Karpathy's LLM Wiki
+# [Karpathy's LLM Wiki](#karpathys-llm-wiki)
 
 Build and maintain a persistent, compounding knowledge base as interlinked markdown files. Based on [Andrej Karpathy's LLM Wiki pattern](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f).
 
@@ -35,7 +35,7 @@ Unlike traditional RAG (which rediscovers knowledge from scratch per query), the
 
 **Division of labor:** The human curates sources and directs analysis. The agent summarizes, cross-references, files, and maintains consistency.
 
-## When This Skill Activates
+## [When This Skill Activates](#when-this-skill-activates)
 
 Use this skill when the user:
 
@@ -46,21 +46,21 @@ Use this skill when the user:
 - References their wiki, knowledge base, or "notes" in a research context
 - Asks for typed relations, multi-hop questions, or merging duplicate entities in their wiki (opt-in graph mode, see Core Operations § 4)
 
-## Wiki Location
+## [Wiki Location](#wiki-location)
 
 **Location:** Set via `WIKI_PATH` environment variable (e.g. in `${HERMES_HOME:-~/.hermes}/.env`).
 
 If unset, defaults to `~/wiki`.
 
-``` bash
+``` min-w-full
 WIKI="${WIKI_PATH:-$HOME/wiki}"
 ```
 
 The wiki is just a directory of markdown files — open it in Obsidian, VS Code, or any editor. No database, no special tooling required.
 
-## Architecture: Three Layers
+## [Architecture: Three Layers](#architecture-three-layers)
 
-``` text
+``` min-w-full
 wiki/
 ├── SCHEMA.md           # Conventions, structure rules, domain config
 ├── index.md            # Sectioned content catalog with one-line summaries
@@ -78,13 +78,13 @@ wiki/
 
 **Layer 1 — Raw Sources:** Immutable. The agent reads but never modifies these. **Layer 2 — The Wiki:** Agent-owned markdown files. Created, updated, and cross-referenced by the agent. **Layer 3 — The Schema:** `SCHEMA.md` defines structure, conventions, and tag taxonomy.
 
-## Resuming an Existing Wiki (CRITICAL — do this every session)
+## [Resuming an Existing Wiki (CRITICAL — do this every session)](#resuming-an-existing-wiki-critical--do-this-every-session)
 
 When the user has an existing wiki, **always orient yourself before doing anything**:
 
 ① **Read `SCHEMA.md`** — understand the domain, conventions, and tag taxonomy. ② **Read `index.md`** — learn what pages exist and their summaries. ③ **Scan recent `log.md`** — read the last 20-30 entries to understand recent activity.
 
-``` bash
+``` min-w-full
 WIKI="${WIKI_PATH:-$HOME/wiki}"
 # Orientation reads at session start
 read_file "$WIKI/SCHEMA.md"
@@ -101,7 +101,7 @@ Only after orientation should you ingest, query, or lint. This prevents:
 
 For large wikis (100+ pages), also run a quick `search_files` for the topic at hand before creating anything new.
 
-## Initializing a New Wiki
+## [Initializing a New Wiki](#initializing-a-new-wiki)
 
 When the user asks to create or start a wiki:
 
@@ -113,11 +113,11 @@ When the user asks to create or start a wiki:
 6.  Write initial `log.md` with creation entry
 7.  Confirm the wiki is ready and suggest first sources to ingest
 
-### SCHEMA.md Template
+### [SCHEMA.md Template](#schemamd-template)
 
 Adapt to the user's domain. The schema constrains agent behavior and ensures consistency:
 
-``` markdown
+``` min-w-full
 # Wiki Schema
 
 ## Domain
@@ -153,11 +153,11 @@ Adapt to the user's domain. The schema constrains agent behavior and ensures con
 
 `confidence` and `contested` are optional but recommended for opinion-heavy or fast-moving topics. Lint surfaces `contested: true` and `confidence: low` pages for review so weak claims don't silently harden into accepted wiki fact.
 
-### raw/ Frontmatter
+### [raw/ Frontmatter](#raw-frontmatter)
 
 Raw sources ALSO get a small frontmatter block so re-ingests can detect drift:
 
-``` yaml
+``` min-w-full
 ---
 source_url: https://example.com/article   # original URL, if applicable
 ingested: YYYY-MM-DD
@@ -167,7 +167,7 @@ sha256: &lt;hex digest of the raw content below the frontmatter>
 
 The `sha256:` lets a future re-ingest of the same URL skip processing when content is unchanged, and flag drift when it has changed. Compute over the body only (everything after the closing `---`), not the frontmatter itself.
 
-## Tag Taxonomy
+## [Tag Taxonomy](#tag-taxonomy)
 
 \[Define 10-20 top-level tags for the domain. Add new tags here BEFORE using them.\]
 
@@ -180,7 +180,7 @@ Example for AI/ML:
 
 Rule: every tag on a page must appear in this taxonomy. If a new tag is needed, add it here first, then use it. This prevents tag sprawl.
 
-## Page Thresholds
+## [Page Thresholds](#page-thresholds)
 
 - **Create a page** when an entity/concept appears in 2+ sources OR is central to one source
 - **Add to existing page** when a source mentions something already covered
@@ -188,7 +188,7 @@ Rule: every tag on a page must appear in this taxonomy. If a new tag is needed, 
 - **Split a page** when it exceeds ~200 lines — break into sub-topics with cross-links
 - **Archive a page** when its content is fully superseded — move to `_archive/`, remove from index
 
-## Entity Pages
+## [Entity Pages](#entity-pages)
 
 One page per notable entity. Include:
 
@@ -197,7 +197,7 @@ One page per notable entity. Include:
 - Relationships to other entities (\[\[wikilinks\]\])
 - Source references
 
-## Concept Pages
+## [Concept Pages](#concept-pages)
 
 One page per concept or topic. Include:
 
@@ -206,7 +206,7 @@ One page per concept or topic. Include:
 - Open questions or debates
 - Related concepts (\[\[wikilinks\]\])
 
-## Comparison Pages
+## [Comparison Pages](#comparison-pages)
 
 Side-by-side analyses. Include:
 
@@ -215,7 +215,7 @@ Side-by-side analyses. Include:
 - Verdict or synthesis
 - Sources
 
-## Update Policy
+## [Update Policy](#update-policy)
 
 When new information conflicts with existing content:
 
@@ -224,7 +224,7 @@ When new information conflicts with existing content:
 3.  Mark the contradiction in frontmatter: `contradictions: [page-name]`
 4.  Flag for user review in the lint report
 
-``` text
+``` min-w-full
 
 ### index.md Template
 
@@ -249,9 +249,9 @@ The index is sectioned by type. Each entry is one line: wikilink + summary.
 
 **Scaling rule:** When any section exceeds 50 entries, split it into sub-sections by first letter or sub-domain. When the index exceeds 200 entries total, create a `_meta/topic-map.md` that groups pages by theme for faster navigation.
 
-### log.md Template
+### [log.md Template](#logmd-template)
 
-``` markdown
+``` min-w-full
 # Wiki Log
 
 > Chronological record of all wiki actions. Append-only.
@@ -264,9 +264,9 @@ The index is sectioned by type. Each entry is one line: wikilink + summary.
 - Structure created with SCHEMA.md, index.md, log.md
 ```
 
-## Core Operations
+## [Core Operations](#core-operations)
 
-### 1. Ingest
+### [1. Ingest](#1-ingest)
 
 When the user provides a source (URL, file, paste), integrate it into the wiki:
 
@@ -302,19 +302,19 @@ When the user provides a source (URL, file, paste), integrate it into the wiki:
 
 A single source can trigger updates across 5-15 wiki pages. This is normal and desired — it's the compounding effect.
 
-### 2. Query
+### [2. Query](#2-query)
 
 When the user asks a question about the wiki's domain:
 
 ① **Read `index.md`** to identify relevant pages. ② **For wikis with 100+ pages**, also `search_files` across all `.md` files for key terms — the index alone may miss relevant content. ③ **Read the relevant pages** using `read_file`. ④ **Synthesize an answer** from the compiled knowledge. Cite the wiki pages you drew from: "Based on \[\[page-a\]\] and \[\[page-b\]\]..." ⑤ **File valuable answers back** — if the answer is a substantial comparison, deep dive, or novel synthesis, create a page in `queries/` or `comparisons/`. Don't file trivial lookups — only answers that would be painful to re-derive. ⑥ **Update log.md** with the query and whether it was filed.
 
-### 3. Lint
+### [3. Lint](#3-lint)
 
 When the user asks to lint, health-check, or audit the wiki:
 
 ① **Orphan pages:** Find pages with no inbound `[[wikilinks]]` from other pages.
 
-``` python
+``` min-w-full
 # Use execute_code for this — programmatic scan across all wiki pages
 import os, re
 from collections import defaultdict
@@ -348,15 +348,15 @@ wiki = "<WIKI_PATH>"
 
 ⑬ **Append to log.md:** `## [YYYY-MM-DD] lint | N issues found`
 
-### 4. Typed Graph (opt-in)
+### [4. Typed Graph (opt-in)](#4-typed-graph-opt-in)
 
 Only when the user asks for graph-shaped work: typed relations ("who ACQUIRED whom"), multi-hop questions, merging duplicate entities, or event timelines. Read `references/typed-graph.md` first. It adds an optional `relations:` frontmatter field and a `## Relations` section in `SCHEMA.md` (written only after the user approves it); it never changes ordinary ingest, and every entity merge is proposed to the user before it is applied. Wikis without that schema section are not in graph mode.
 
-## Working with the Wiki
+## [Working with the Wiki](#working-with-the-wiki)
 
-### Searching
+### [Searching](#searching)
 
-``` bash
+``` min-w-full
 # Find pages by content
 search_files "transformer" path="$WIKI" file_glob="*.md"
 
@@ -370,7 +370,7 @@ search_files "tags:.*alignment" path="$WIKI" file_glob="*.md"
 read_file "$WIKI/log.md" offset=<last 20 lines>
 ```
 
-### Bulk Ingest
+### [Bulk Ingest](#bulk-ingest)
 
 When ingesting multiple sources at once, batch the updates:
 
@@ -381,7 +381,7 @@ When ingesting multiple sources at once, batch the updates:
 5.  Update index.md once at the end
 6.  Write a single log entry covering the batch
 
-### Archiving
+### [Archiving](#archiving)
 
 When content is fully superseded or the domain scope changes:
 
@@ -391,7 +391,7 @@ When content is fully superseded or the domain scope changes:
 4.  Update any pages that linked to it — replace wikilink with plain text + "(archived)"
 5.  Log the archive action
 
-### Obsidian Integration
+### [Obsidian Integration](#obsidian-integration)
 
 The wiki directory works as an Obsidian vault out of the box:
 
@@ -408,13 +408,13 @@ For best results:
 
 If using the Obsidian skill alongside this one, set `OBSIDIAN_VAULT_PATH` to the same directory as the wiki path.
 
-### Obsidian Headless (servers and headless machines)
+### [Obsidian Headless (servers and headless machines)](#obsidian-headless-servers-and-headless-machines)
 
 On machines without a display, use `obsidian-headless` instead of the desktop app. It syncs vaults via Obsidian Sync without a GUI — perfect for agents running on servers that write to the wiki while Obsidian desktop reads it on another device.
 
 **Setup:**
 
-``` bash
+``` min-w-full
 # Requires Node.js 22+
 npm install -g obsidian-headless
 
@@ -437,7 +437,7 @@ ob sync --continuous
 
 **Continuous background sync via systemd:**
 
-``` ini
+``` min-w-full
 # ~/.config/systemd/user/obsidian-wiki-sync.service
 [Unit]
 Description=Obsidian LLM Wiki Sync
@@ -454,7 +454,7 @@ RestartSec=10
 WantedBy=default.target
 ```
 
-``` bash
+``` min-w-full
 systemctl --user daemon-reload
 systemctl --user enable --now obsidian-wiki-sync
 # Enable linger so sync survives logout:
@@ -463,7 +463,7 @@ sudo loginctl enable-linger $USER
 
 This lets the agent write to `~/wiki` on a server while you browse the same vault in Obsidian on your laptop/phone — changes appear within seconds.
 
-## Pitfalls
+## [Pitfalls](#pitfalls)
 
 - **Never modify files in `raw/`** — sources are immutable. Corrections go in wiki pages.
 - **Always orient first** — read SCHEMA + index + recent log before any operation in a new session. Skipping this causes duplicates and missed cross-references.
@@ -477,6 +477,6 @@ This lets the agent write to `~/wiki` on a server while you browse the same vaul
 - **Rotate the log** — when log.md exceeds 500 entries, rename it `log-YYYY.md` and start fresh. The agent should check log size during lint.
 - **Handle contradictions explicitly** — don't silently overwrite. Note both claims with dates, mark in frontmatter, flag for user review.
 
-## Related Tools
+## [Related Tools](#related-tools)
 
 [llm-wiki-compiler](https://github.com/atomicmemory/llm-wiki-compiler) is a Node.js CLI that compiles sources into a concept wiki with the same Karpathy inspiration. It's Obsidian-compatible, so users who want a scheduled/CLI-driven compile pipeline can point it at the same vault this skill maintains. Trade-offs: it owns page generation (replaces the agent's judgment on page creation) and is tuned for small corpora. Use this skill when you want agent-in-the-loop curation; use llmwiki when you want batch compile of a source directory.

@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/cron-internals"
-title: "Cron Internals"
-last_crawled: 2026-12-06
+title: "[Cron Internals](#cron-internals)"
+last_crawled: 2026-12-14
 ---
 
-# Cron Internals
+# [Cron Internals](#cron-internals)
 
 The cron subsystem provides scheduled task execution — from simple one-shot delays to recurring cron-expression jobs with skill injection and cross-platform delivery.
 
-## Key Files
+## [Key Files](#key-files)
 
 | File | Purpose |
 |----|----|
@@ -19,7 +19,7 @@ The cron subsystem provides scheduled task execution — from simple one-shot de
 | `gateway/run.py` | Gateway integration — cron ticking in the long-running loop |
 | `hermes_cli/cron.py` | CLI `hermes cron` subcommands |
 
-## Scheduling Model
+## [Scheduling Model](#scheduling-model)
 
 Four schedule formats are supported:
 
@@ -32,19 +32,19 @@ Four schedule formats are supported:
 
 The model-facing surface is a single `cronjob_manage` tool with action-style operations: `create`, `list`, `update`, `pause`, `resume`, `run`, `remove`.
 
-## Per-job timezone
+## [Per-job timezone](#per-job-timezone)
 
-`compute_next_run(schedule, last_run_at, *, timezone=...)` resolves the zone as *job pin → profile `timezone` → base offset*, and **every** caller that advances `next_run_at` passes the job's pin (the advance sites, the claim path, resume/re-arm, the recovery paths, and the quota/unreachable planners). One missed site shows up as a burst re-run or a skipped slot, because the stored instant and the expression would be interpreted in different zones.
+`compute_next_run(schedule, last_run_at, *, timezone=...)` resolves the zone as *job pin → agent `timezone` → base offset*, and **every** caller that advances `next_run_at` passes the job's pin (the advance sites, the claim path, resume/re-arm, the recovery paths, and the quota/unreachable planners). One missed site shows up as a burst re-run or a skipped slot, because the stored instant and the expression would be interpreted in different zones.
 
-The dispatch path needs the pin just as much as the compute does. `_evaluate_due_job` builds its `_DueJob` with `_ensure_aware(raw, zone_for_job(job))`, which gives every downstream predicate the job's clock; a job with a pinned zone **skips `_repair_timezone_shifted_cron` entirely**. That repair exists for jobs that FOLLOW the profile zone across a zone change: for a pinned job its stored offset legitimately differs from the profile's, and the repair's wall-clock comparison (`_stored_wall_clock_is_future`) then reads a due occurrence as still-in-the-future and re-anchors to the next one — the job silently never fires. This is why a fix to `compute_next_run` alone is not enough.
+The dispatch path needs the pin just as much as the compute does. `_evaluate_due_job` builds its `_DueJob` with `_ensure_aware(raw, zone_for_job(job))`, which gives every downstream predicate the job's clock; a job with a pinned zone **skips `_repair_timezone_shifted_cron` entirely**. That repair exists for jobs that FOLLOW the agent zone across a zone change: for a pinned job its stored offset legitimately differs from the agent's, and the repair's wall-clock comparison (`_stored_wall_clock_is_future`) then reads a due occurrence as still-in-the-future and re-anchors to the next one — the job silently never fires. This is why a fix to `compute_next_run` alone is not enough.
 
-`timezone` and `grace_minutes` are top-level record fields (not inside `schedule`), validated by `jobs_time.normalize_*` at both the create and update door. A corrupt persisted value degrades to the profile zone with one warning per value — the 60s scan must not die on one bad record. No migration is needed: the keys simply do not exist in older stores, and every reader uses `.get()`.
+`timezone` and `grace_minutes` are top-level record fields (not inside `schedule`), validated by `jobs_time.normalize_*` at both the create and update door. A corrupt persisted value degrades to the agent zone with one warning per value — the 60s scan must not die on one bad record. No migration is needed: the keys simply do not exist in older stores, and every reader uses `.get()`.
 
-## Job Storage
+## [Job Storage](#job-storage)
 
 Jobs are stored in `~/.hermes/cron/jobs.json` with atomic write semantics (write to temp file, then rename). Each job record contains:
 
-``` json
+``` min-w-full
 {
   "id": "a1b2c3d4e5f6",
   "name": "Daily briefing",
@@ -72,7 +72,7 @@ Jobs are stored in `~/.hermes/cron/jobs.json` with atomic write semantics (write
 }
 ```
 
-### `last_status` literals
+### [`last_status` literals](#last_status-literals)
 
 `last_status` is written by `cron.jobs.mark_job_run` when a run finishes and, for a queued delivery, rewritten once by the delivery write-back below. Every renderer (`hermes cron list`/`doctor`, the `cronjob_manage` tool, the web dashboard badge, the Desktop routine inspector) maps each literal explicitly — a consumer must never test `== "ok"` for "the user got their result":
 
@@ -84,9 +84,9 @@ Jobs are stored in `~/.hermes/cron/jobs.json` with atomic write semantics (write
 | `delivery_failed` | Agent run succeeded, but the output never reached its target | `last_delivery_error` (`last_error` is `null`) |
 | `blocked_config` | Pre-dispatch validation refused to burn a run | `last_error` |
 
-### Queued delivery lifecycle and write-back
+### [Queued delivery lifecycle and write-back](#queued-delivery-lifecycle-and-write-back)
 
-An agent run with a delivery target and an `execution_id` does not send inline: it hands the content to `cron/delivery_queue.py` (the profile's `cron/deliveries.db`, keyed by `execution_id`) and books `last_status = "delivery_queued"` with ledger `delivery_outcome = "queued"`. A gateway's housekeeping tick drains the queue through its live adapters (`scheduler.drain_delivery_queue`); each row is claimed at most once (`pending → delivering → delivered | failed | suppressed`). A row whose claiming gateway died mid-send is fenced `unknown` and never retried.
+An agent run with a delivery target and an `execution_id` does not send inline: it hands the content to `cron/delivery_queue.py` (the agent's `cron/deliveries.db`, keyed by `execution_id`) and books `last_status = "delivery_queued"` with ledger `delivery_outcome = "queued"`. A gateway's housekeeping tick drains the queue through its live adapters (`scheduler.drain_delivery_queue`); each row is claimed at most once (`pending → delivering → delivered | failed | suppressed`). A row whose claiming gateway died mid-send is fenced `unknown` and never retried.
 
 `cron/delivery_outcome.py::settle_queued_delivery` then writes the terminal outcome back onto the run that queued it:
 
@@ -99,7 +99,7 @@ An agent run with a delivery target and an `execution_id` does not send inline: 
 
 Both sides call it: the drain right after it terminalizes a row, and the run right after its own bookkeeping, because a drain can finish before the run's `mark_job_run` lands. Every write is fenced on the `execution_id` (it must still be the job's latest ledger attempt and latest recorded completion), so the call is idempotent and never rewrites a later run's status; the ledger only ever moves `queued` to a terminal outcome. Until a gateway drains the row, `last_status` stays `delivery_queued` and `hermes cron list` shows "finished; delivery is still in progress".
 
-### Job Lifecycle States
+### [Job Lifecycle States](#job-lifecycle-states)
 
 | State       | Meaning                                           |
 |-------------|---------------------------------------------------|
@@ -108,17 +108,17 @@ Both sides call it: the drain right after it terminalizes a row, and the run rig
 | `completed` | Repeat count exhausted or one-shot that has fired |
 | `running`   | Currently executing (transient state)             |
 
-### Backward Compatibility
+### [Backward Compatibility](#backward-compatibility)
 
 Older jobs may have a single `skill` field instead of the `skills` array. The scheduler normalizes this at load time — single `skill` is promoted to `skills: [skill]`.
 
-## Scheduler Runtime
+## [Scheduler Runtime](#scheduler-runtime)
 
-### Tick Cycle
+### [Tick Cycle](#tick-cycle)
 
 The scheduler runs on a periodic tick (default: every 60 seconds):
 
-``` text
+``` min-w-full
 tick()
   1. Acquire scheduler lock (prevents overlapping ticks)
   2. Load all jobs from jobs.json
@@ -136,7 +136,7 @@ tick()
   6. Release scheduler lock
 ```
 
-### Missed-occurrence contract (restart gaps)
+### [Missed-occurrence contract (restart gaps)](#missed-occurrence-contract-restart-gaps)
 
 Recurring jobs are **at-most-once per occurrence, and every occurrence is accounted for**: it either runs (one execution row carrying its `scheduled_instant`), or its skip is logged with a reason. An occurrence is never dropped silently. The mechanics, in the order the due scan applies them (`cron/jobs.py::_evaluate_due_job`):
 
@@ -147,11 +147,11 @@ Recurring jobs are **at-most-once per occurrence, and every occurrence is accoun
 5.  **Past grace → collapse the backlog, fire once** (`kind = catch_up`), or skip with a logged reason when the operator set `cron.catch_up_missed: false` (planned downtime). One-shots past their 120 s grace are retired with a diagnostic, never resurrected.
 6.  **Paused / disabled / terminal jobs never fire**; the due scan drops them before any of the above, and pause/resume clears any pending slot. A recurring occurrence that came due *while paused* is not lost, though: `resume_job` keeps a past stored `next_run_at` as the due instant instead of re-anchoring from now (and logs that it did), so the first tick after resume applies rules 3–5 to it — one late/catch-up run, or a logged skip. One-shots and future instants recompute from now on resume.
 
-The same store fields drive every topology: a standalone `hermes -p X gateway run` and a profile served by the host gateway (`_start_multiplex` ticks each home under `_profile_cron_scope`) evaluate the identical record. One gateway process per host ticks *every* profile's store — `gateway.multiplex_profiles` gates adapters, not cron — and per-run bookkeeping (in-flight claims, the parallel worker pool, the stale-code yield decision) is keyed by profile home, so two profiles may carry identically named jobs without colliding. A profile that runs its own gateway is skipped per tick, so the two processes never race its store and its deliveries always leave through its own live adapters.
+The same store fields drive every topology: a standalone `hermes -p X gateway run` and an agent served by the host gateway (`_start_multiplex` ticks each home under `_profile_cron_scope`) evaluate the identical record. One gateway process per host ticks *every* agent's store — `gateway.multiplex_profiles` gates adapters, not cron — and per-run bookkeeping (in-flight claims, the parallel worker pool, the stale-code yield decision) is keyed by agent home, so two agents may carry identically named jobs without colliding. An agent that runs its own gateway is skipped per tick, so the two processes never race its store and its deliveries always leave through its own live adapters.
 
 **Fire-claim lease during a run.** A firing run holds `fire_claim = {at, by}` and a heartbeat thread refreshes `at` every 60 s (the lease is 300 s). A heartbeat sample that reads the claim as someone else's is re-sampled once before it counts: only a confirmed loss cancels the in-flight run. Even then the run's outcome is decided against the store at completion, not against that latch — a claim the store still validates records the run's real result (`ok`, or the real error), while a genuinely re-owned claim discards the stale result and never writes over the new owner. `Interrupted by shutdown before terminal completion.` is therefore recorded only when a real transport cancel (gateway drain) stops a run that still holds its claim.
 
-### Gateway Integration
+### [Gateway Integration](#gateway-integration)
 
 In gateway mode, the cron **trigger** (the part that decides *when* a due job fires — "Axis B") is selected through a pluggable `CronScheduler` provider. The gateway calls `resolve_cron_scheduler()` (`cron/scheduler_provider.py`) and runs the resolved provider's `start()` in a dedicated background thread, alongside a separate gateway-housekeeping thread.
 
@@ -170,13 +170,13 @@ In CLI mode, cron jobs only fire when `hermes cron` commands are run or during a
 
 Upgrade notes for the gateway-owned runtime (the retired `cron.bot_chat_delivery_timeout_seconds` key, legacy `cron/bot_chat_pending/` records, and runs interrupted by the cutover restart) are in [Updating](../getting-started/updating.md#upgrading-to-the-gateway-owned-session-runtime).
 
-### Managed cron (Chronos) for scale-to-zero
+### [Managed cron (Chronos) for scale-to-zero](#managed-cron-chronos-for-scale-to-zero)
 
 Hosted gateways can run the **Chronos** provider (`cron.provider: chronos`) instead of the built-in ticker. Chronos lets an idle gateway **scale to zero** and still fire cron jobs: rather than a 60-second in-process loop (which would keep the process awake), it asks Nous infrastructure to arm exactly **one managed one-shot per job at that job's real next-fire time**. At fire time Nous calls the gateway back over an authenticated webhook (`POST /api/cron/fire`); the gateway runs the job through the same `run_one_job` path as the built-in, then re-arms the next one-shot. Between fires the process can be fully stopped — it wakes only on a genuine fire, never on a periodic timer.
 
 The flow (the managed scheduler is provided by Nous; the agent holds no scheduler credentials):
 
-``` text
+``` min-w-full
 create/update a cron job
   → Chronos asks Nous to arm a one-shot at the job's next_run_at
       (authenticated with the agent's existing Nous token)
@@ -187,9 +187,9 @@ create/update a cron job
     one-shot
 ```
 
-On hosted instances that callback lands on the dashboard, which hands it to the gateway over the gateway's local control socket (`cron-fire` verb, `gateway/cron_fire.py`), so scheduled jobs keep firing with the API server channel switched off. The verb admits fires only for the scheduler the gateway actually started (on a multi-profile host that is the built-in ticker, which takes no external fire), delivers a secondary profile's fire through that profile's own bot, and counts each fire as running work from admission to the end of its run, so a shutdown drain waits for a fire that is still being claimed.
+On hosted instances that callback lands on the dashboard, which hands it to the gateway over the gateway's local control socket (`cron-fire` verb, `gateway/cron_fire.py`), so scheduled jobs keep firing with the API server channel switched off. The verb admits fires only for the scheduler the gateway actually started (on a multi-agent host that is the built-in ticker, which takes no external fire), delivers a secondary agent's fire through that agent's own bot, and counts each fire as running work from admission to the end of its run, so a shutdown drain waits for a fire that is still being claimed.
 
-Config (all non-secret; on hosted agents Nous sets these at provision time, in the root Hermes home's `config.yaml`, and every profile reads the `cron.chronos.*` keys from there):
+Config (all non-secret; on hosted agents Nous sets these at provision time, in the root Hermes home's `config.yaml`, and every agent reads the `cron.chronos.*` keys from there):
 
 | key | meaning |
 |----|----|
@@ -201,7 +201,7 @@ Config (all non-secret; on hosted agents Nous sets these at provision time, in t
 
 If Chronos is misconfigured or the agent isn't logged into Nous, `resolve_cron_scheduler()` falls back to the built-in ticker (logged warning) — cron never loses its trigger. Recurring jobs re-arm after each fire; `repeat`-N jobs stop cleanly when the count is exhausted (no orphaned one-shot). The full agent↔Nous wire contract lives in [Chronos managed-cron contract](https://hermes-agent.nousresearch.com/docs/developer-guide/chronos-managed-cron-contract).
 
-### Fresh Session Isolation
+### [Fresh Session Isolation](#fresh-session-isolation)
 
 Each cron job runs in a completely fresh agent session:
 
@@ -210,7 +210,7 @@ Each cron job runs in a completely fresh agent session:
 - The prompt must be self-contained — cron jobs cannot ask clarifying questions
 - The `cronjob` toolset is disabled (recursion guard)
 
-## Skill-Backed Jobs
+## [Skill-Backed Jobs](#skill-backed-jobs)
 
 A cron job can attach one or more skills via the `skills` field. At execution time:
 
@@ -221,15 +221,15 @@ A cron job can attach one or more skills via the `skills` field. At execution ti
 
 This enables reusable, tested workflows without pasting full instructions into cron prompts. For example:
 
-``` text
+``` min-w-full
 Create a daily funding report → attach "ai-funding-daily-report" skill
 ```
 
-### Script-Backed Jobs
+### [Script-Backed Jobs](#script-backed-jobs)
 
 Jobs can also attach a Python script via the `script` field. The script runs *before* each agent turn, and its stdout is injected into the prompt as context. This enables data collection and change detection patterns:
 
-``` python
+``` min-w-full
 # ~/.hermes/scripts/check_competitors.py
 import requests, json
 # Fetch competitor release notes, diff against last run
@@ -247,7 +247,7 @@ This timeout bounds the **pre-run script only**, not the agent. Skill-based / LL
 
 On timeout or ownership cancellation, `cron.scheduler_script` uses the shared `agent.deadline.kill_process_tree` hard-kill path. On POSIX it briefly stops and rescans the live tree before signalling descendants and their parent, including children in separate sessions with no inherited output pipes. This closes the fork-after-snapshot race. The stop wait is bounded; discovery or permission failures still use best-effort group cleanup, not a sandbox guarantee. Any target stopped by cleanup is resumed if termination fails; already-stopped targets keep their original state. Explicit graceful signals do not suspend their recipients. Windows continues to use `taskkill /F /T`.
 
-### Provider Recovery
+### [Provider Recovery](#provider-recovery)
 
 `run_job()` passes the user's configured fallback providers and credential pool into the `AIAgent` instance:
 
@@ -256,7 +256,7 @@ On timeout or ownership cancellation, `cron.scheduler_script` uses the shared `a
 
 This mirrors the gateway's behavior — without it, cron agents would fail on rate limits without attempting recovery.
 
-## Delivery Model
+## [Delivery Model](#delivery-model)
 
 Cron job results can be delivered to any supported platform.
 
@@ -284,7 +284,7 @@ Most platforms also accept an optional thread/topic as a third segment: `platfor
 | WeCom | `wecom` or `wecom:<chat_id>` | Bare name delivers to WeCom |
 | BlueBubbles | `bluebubbles` or `bluebubbles:<chat_guid>` | Bare name delivers to iMessage via BlueBubbles |
 | QQ Bot (plugin) | `qqbot` or `qqbot:<chat_id>` | Bare name delivers to `QQBOT_HOME_CHANNEL`; from the official `qqbot` plugin (installed by default) |
-| Bot Chat | `bot-chat` or `bot-chat:<profile>` | Inject into a local profile's canonical Bot Chat (the bot responds) |
+| Bot Chat | `bot-chat` or `bot-chat:<profile>` | Inject into a local agent's canonical Bot Chat (the agent responds) |
 
 Platforms in the first group have explicit, validated target syntax — named channels (`#channel`), topics/threads, room/user IDs, group IDs, or phone numbers. The remaining platforms accept the generic `platform:<chat_id>` form (the value after the colon is used verbatim as the destination ID); a bare platform name always delivers to the home channel.
 
@@ -292,9 +292,9 @@ Platforms in the first group have explicit, validated target syntax — named ch
 
 For **Telegram topics**, use `telegram:<chat_id>:<thread_id>` (e.g., `telegram:-1001234567890:17585`). For **Slack threads**, the third segment is the parent message's `thread_ts` (e.g., `slack:C0123ABCD45:1700000000.000100`), so it only applies when replying under an existing message.
 
-**Bot Chat** (`bot-chat`, `bot-chat:<profile>`) is a machine-local pseudo-platform, not a gateway adapter. A mailbox-capable canonical live owner receives durable admission immediately (idle or busy); only that owner executes the incoming turn. `scheduler_delivery._deliver_to_bot_chat` resolves the target with `get_profile_dir` or the job's current `get_hermes_home`, derives the receipt ID from the source home, job ID, durable `execution_id`, and target home, and checks the receipt before discovering an owner. A profile with no Bot Chat yet gets one created by the authority on first delivery (the `--create-if-missing` semantics of the retired CLI lane). There is no local CLI fallback: without a running authority the run is recorded `delivery_failed` with the reason in `last_delivery_error` and the output kept under `hermes cron runs`; it is not redelivered automatically, and the scheduler never becomes a second writer to the profile's store. Delivery is a real inbound turn, not a transcript mirror. Queued/claimed receipts populate `last_delivery_queued` with receipt IDs. The delivery aggregator excludes admission notices from genuine errors and records execution `delivery_outcome=queued`; successful jobs use `last_status=delivery_queued`. Genuine errors on mixed targets take precedence as failed while retaining queued receipt metadata. The target profile’s durable receipt is authoritative for terminal completion. Queued is the historical admission outcome, not proof of delivery. When the Bot Chat send went through the gateway delivery queue (an agent run), the write-back above settles the cron run once the drain's send returns: `ok`/`delivered` then means the target's authority **accepted** the turn, and `last_delivery_queued` keeps the receipt IDs whose Bot Chat turn may still be running. A Bot Chat delivery made inline (a `no_agent` job, or a Bot-Chat-only external worker) is not on the queue, so its run keeps `last_status=delivery_queued` / `delivery_outcome=queued`; nothing writes the later receipt completion back into cron history. Bot-chat targets are excluded from `all` and credential preflight. Bot-chat-only external workers bypass the gateway delivery queue; mixed external-worker targets retain gateway handoff.
+**Bot Chat** (`bot-chat`, `bot-chat:<profile>`) is a machine-local pseudo-platform, not a gateway adapter. A mailbox-capable canonical live owner receives durable admission immediately (idle or busy); only that owner executes the incoming turn. `scheduler_delivery._deliver_to_bot_chat` resolves the target with `get_profile_dir` or the job's current `get_hermes_home`, derives the receipt ID from the source home, job ID, durable `execution_id`, and target home, and checks the receipt before discovering an owner. An agent with no Bot Chat yet gets one created by the authority on first delivery (the `--create-if-missing` semantics of the retired CLI lane). There is no local CLI fallback, and the scheduler never becomes a second writer to the agent's store. When nothing was admitted under the receipt ID (the authority is not ready, its dial fails before the request goes out, or it answers an owner-state refusal from `bots/failure_reasons.py::OWNER_STATE_REFUSALS` such as `runtime_draining`, `session_busy` or `queue_full`), `cron.bot_chat_legacy.defer` parks the payload under that same ID in `cron/bot_chat_pending/` and every tick's `drain_legacy_pending` resends it in parked order until the authority answers; the door is idempotent per ID, so a resend admits at most once (#141890). Any other refusal is final: `delivery_failed` with the reason in `last_delivery_error`. Delivery is a real inbound turn, not a transcript mirror. Queued/claimed receipts populate `last_delivery_queued` with receipt IDs. The delivery aggregator excludes admission notices from genuine errors and records execution `delivery_outcome=queued`; successful jobs use `last_status=delivery_queued`. Genuine errors on mixed targets take precedence as failed while retaining queued receipt metadata. The target agent’s durable receipt is authoritative for terminal completion. Queued is the historical admission outcome, not proof of delivery. When the Bot Chat send went through the gateway delivery queue (an agent run), the write-back above settles the cron run once the drain's send returns: `ok`/`delivered` then means the target's authority **accepted** the turn, and `last_delivery_queued` keeps the receipt IDs whose Bot Chat turn may still be running. A Bot Chat delivery made inline (a `no_agent` job, or a Bot-Chat-only external worker) is not on the queue, so its run keeps `last_status=delivery_queued` / `delivery_outcome=queued`; nothing writes the later receipt completion back into cron history. Bot-chat targets are excluded from `all` and credential preflight. Bot-chat-only external workers bypass the gateway delivery queue; mixed external-worker targets retain gateway handoff.
 
-### Response Wrapping
+### [Response Wrapping](#response-wrapping)
 
 By default (`cron.wrap_response: true`), cron deliveries are wrapped with:
 
@@ -305,11 +305,11 @@ By default (`cron.wrap_response: true`), cron deliveries are wrapped with:
 
 The `[SILENT]` prefix in a cron response suppresses delivery entirely — useful for jobs that only need to write to files or perform side effects.
 
-### Session Isolation
+### [Session Isolation](#session-isolation)
 
 Cron deliveries are NOT mirrored into gateway session conversation history. They exist only in the cron job's own session. This prevents message alternation violations in the target chat's conversation.
 
-## Recursion Guard
+## [Recursion Guard](#recursion-guard)
 
 Cron-run sessions have the `cronjob` toolset disabled. This prevents:
 
@@ -317,19 +317,19 @@ Cron-run sessions have the `cronjob` toolset disabled. This prevents:
 - Recursive scheduling that could explode token usage
 - Accidental mutation of the job schedule from within a job
 
-## Locking
+## [Locking](#locking)
 
 The scheduler uses cross-process file-based locking (`fcntl.flock` on Unix, `msvcrt.locking` on Windows) to prevent overlapping ticks from executing the same due-job batch twice — even between the gateway's in-process ticker and a standalone `hermes cron` / manual `tick()` call. If the lock cannot be acquired, `tick()` returns 0 immediately.
 
-### Stale-code yield
+### [Stale-code yield](#stale-code-yield)
 
 Before the tick lock, a gateway whose checkout was updated under it (boot revision ≠ disk revision) yields the tick when another process holds the gateway runtime lock — a fresher gateway's ticker dispatches instead, and the stale one must not race it with mixed `sys.modules`. The yield is raised (`CronTickYielded`) and persisted as the ticker's last error, so `hermes cron status` reports **"Gateway is running STALE code — its cron ticker yields every tick and fires NOTHING"** with both revisions and the restart command, even though the liveness heartbeat keeps refreshing. `hermes update` closes the loop: a gateway the post-update fleet version matrix proves stale is handed to the drain-first `request_restart` path (SIGUSR1) instead of being left running; a supervised gateway respawns on the new code, a bare `gateway run` is stopped and listed under "Restart manually".
 
-## CLI Interface
+## [CLI Interface](#cli-interface)
 
 The `hermes cron` CLI provides direct job management:
 
-``` bash
+``` min-w-full
 hermes cron list                    # Show all jobs
 hermes cron create                  # Interactive job creation (alias: add)
 hermes cron edit <job_id>           # Edit job configuration
@@ -339,7 +339,7 @@ hermes cron run <job_id>            # Trigger immediate execution
 hermes cron remove <job_id>         # Delete a job
 ```
 
-## Related Docs
+## [Related Docs](#related-docs)
 
 - [Cron Feature Guide](../user-guide/features/cron.md)
 - [Gateway Internals](gateway-internals.md)

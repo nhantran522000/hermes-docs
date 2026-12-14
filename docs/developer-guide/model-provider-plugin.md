@@ -1,10 +1,10 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/model-provider-plugin"
-title: "Building a Model Provider Plugin"
-last_crawled: 2026-12-06
+title: "[Building a Model Provider Plugin](#building-a-model-provider-plugin)"
+last_crawled: 2026-12-14
 ---
 
-# Building a Model Provider Plugin
+# [Building a Model Provider Plugin](#building-a-model-provider-plugin)
 
 Model provider plugins declare an inference backend — an OpenAI-compatible endpoint, an Anthropic Messages server, a Codex-style Responses API, or a Bedrock-native surface — that Hermes can route `AIAgent` calls through. Every built-in provider (OpenRouter, Anthropic, GMI, DeepSeek, Nvidia, …) ships as one of these plugins. Third parties can add their own by dropping a directory under `$HERMES_HOME/plugins/model-providers/` with zero changes to the repo.
 
@@ -12,7 +12,7 @@ tip
 
 Model provider plugins are the third kind of **provider plugin**. The others are [Memory Provider Plugins](memory-provider-plugin.md) (cross-session knowledge) and [Context Engine Plugins](context-engine-plugin.md) (context compression strategies). All three follow the same "drop a directory, declare a profile, no repo edits" pattern.
 
-## How discovery works
+## [How discovery works](#how-discovery-works)
 
 `providers/__init__.py._discover_providers()` runs lazily the first time any code calls `get_provider_profile()` or `list_providers()`. Discovery order:
 
@@ -21,15 +21,15 @@ Model provider plugins are the third kind of **provider plugin**. The others are
 3.  **Installed plugins** — `$HERMES_HOME/plugins/<name>/` (where `hermes plugins install owner/repo` clones) — imported only when `plugin.yaml` declares `kind: model-provider`; every other kind there belongs to the general PluginManager. `model-providers` is the folder from step 2, so `hermes plugins install` refuses a plugin whose own name is `model-providers` (in any letter case), except a re-install of an existing install of that name from its recorded source
 4.  **Legacy single-file** — `<repo>/providers/<name>.py` — back-compat for out-of-tree editable installs
 
-Steps 2 and 3 are **per profile home**: one process that serves several profiles (the multiplex gateway a local Desktop attaches to, a `hermes serve` backend) resolves the plugins of whichever profile's `$HERMES_HOME` is bound at lookup time, and a plugin installed in one profile is not visible from another. Install the plugin in every profile that should use it (`hermes -p <profile> plugins install ...`).
+Steps 2 and 3 are **per agent home**: one process that serves several agents (the multiplex gateway a local Desktop attaches to, a `hermes serve` backend) resolves the plugins of whichever agent's `$HERMES_HOME` is bound at lookup time, and a plugin installed in one agent is not visible from another. Install the plugin in every agent that should use it (`hermes -p <profile> plugins install ...`).
 
-Updates reach a running process too. `hermes plugins update`, the dashboard and Desktop update, and the gateway's auto-apply tick all end in a forced plugin sweep, which re-scans the profile's provider plugins. A plugin whose tree changed (its catalog pin in `.hermes-catalog.json`, else the mtimes of its Python files and manifest) is dropped whole, package and submodules, then imported again, so its profiles re-register from the new version. New requests use it; a client already built keeps its objects, and anything it imports afterwards comes from the new package, never a mix of the two versions.
+Updates reach a running process too. `hermes plugins update`, the dashboard and Desktop update, and the gateway's auto-apply tick all end in a forced plugin sweep, which re-scans the agent's provider plugins. A plugin whose tree changed (its catalog pin in `.hermes-catalog.json`, else the mtimes of its Python files and manifest) is dropped whole, package and submodules, then imported again, so its profiles re-register from the new version. New requests use it; a client already built keeps its objects, and anything it imports afterwards comes from the new package, never a mix of the two versions.
 
 **User plugins override bundled plugins of the same name** because `register_provider()` is last-writer-wins. Drop a `$HERMES_HOME/plugins/model-providers/gmi/` directory to replace the built-in GMI profile without touching the repo.
 
-## Directory structure
+## [Directory structure](#directory-structure)
 
-``` text
+``` min-w-full
 plugins/model-providers/my-provider/
 ├── __init__.py       # Calls register_provider(profile) at module-level
 ├── plugin.yaml       # kind: model-provider + metadata (optional but recommended)
@@ -38,9 +38,9 @@ plugins/model-providers/my-provider/
 
 The only required file is `__init__.py`. `plugin.yaml` is used by `hermes plugins` for introspection and by the general PluginManager to route the plugin to the right loader; without it, the general loader falls back to a source-text heuristic.
 
-## Minimal example — a simple API-key provider
+## [Minimal example — a simple API-key provider](#minimal-example--a-simple-api-key-provider)
 
-``` python
+``` min-w-full
 # plugins/model-providers/acme-inference/__init__.py
 from providers import register_provider
 from providers.base import ProviderProfile
@@ -65,7 +65,7 @@ acme = ProviderProfile(
 register_provider(acme)
 ```
 
-``` yaml
+``` min-w-full
 # plugins/model-providers/acme-inference/plugin.yaml
 name: acme-inference
 kind: model-provider
@@ -89,7 +89,7 @@ That's it. After dropping these two files, the following **auto-wire** with no o
 | Runtime resolution | `hermes_cli/runtime_provider.py` | Returns correct `base_url`, `api_key`, `api_mode` |
 | Transport | `agent/transports/chat_completions.py` | Profile path generates kwargs via `prepare_messages` / `build_extra_body` / `build_api_kwargs_extras` |
 
-## ProviderProfile fields
+## [ProviderProfile fields](#providerprofile-fields)
 
 Full definition in `providers/base.py`. The most useful ones:
 
@@ -119,11 +119,11 @@ Full definition in `providers/base.py`. The most useful ones:
 | `unsupported_response_formats` | `tuple` | `response_format` types the API rejects outright; auxiliary requests omit them instead of paying a guaranteed 400 (DeepSeek: `("json_schema",)`) |
 | `default_aux_model` | str | Cheap model for auxiliary tasks (compression, vision, summarization) |
 
-## Declaring model capabilities
+## [Declaring model capabilities](#declaring-model-capabilities)
 
 Hermes resolves per-model capabilities (`supports_reasoning`, `supports_vision`, `supports_tools`, `context_window`) from the models.dev catalog, which does not know an out-of-tree provider's models. Declare them once on the profile:
 
-``` python
+``` min-w-full
 register_provider(ProviderProfile(
     name="acme",
     auth_type="api_key",
@@ -148,11 +148,11 @@ One declaration feeds every consumer that reads the catalog through `agent.model
 
 Not covered: the picker's `fast` badge (a model-name heuristic in `hermes_cli/models.py::model_supports_fast_mode`), reasoning-effort vocabulary (`agent/reasoning_effort.py`), and transport request fields. Declarations do not add models to a picker — use `fallback_models` / `fetch_models` for that. The registry is discovered once per process: restart Hermes after editing them.
 
-## Overridable hooks
+## [Overridable hooks](#overridable-hooks)
 
 Subclass `ProviderProfile` for non-trivial quirks:
 
-``` python
+``` min-w-full
 from typing import Any
 from providers.base import ProviderProfile
 
@@ -216,7 +216,7 @@ class AcmeProfile(ProviderProfile):
         return None
 ```
 
-## ProviderProfile fields and hooks
+## [ProviderProfile fields and hooks](#providerprofile-fields-and-hooks)
 
 Every field and hook `providers/base.py` declares, in declaration order. Names ending in `()` are methods to override in a subclass; the rest are dataclass fields (a few, such as `picker_catalog` and the device-login callables, take a callable). Endpoint-keyed hooks (`client_headers`, `request_headers`, `max_tokens_param`) receive the request's `base_url` and return `None` / `{}` for an endpoint that is not yours; the `responses_*` and `message_carrier_*` fields and the reasoning-replay hooks apply only on hosts the profile lists in `hostnames`. Hot-path hooks must be pure and cheap (no I/O) unless the meaning says otherwise.
 
@@ -249,6 +249,7 @@ Every field and hook `providers/base.py` declares, in declaration order. Names e
 | `process_command_env_vars` | Env vars overriding the binary, in priority order | `()` |
 | `process_args_env_var` | Env var overriding argv (shlex-split) | `""` |
 | `login_args` | External-process CLI's own sign-in, as an argv tail after the resolved binary; sign-in hints show it | `()` |
+| `login_dir_env_var` | Env var naming a directory the CLI keeps one login in (e.g. `CLAUDE_CONFIG_DIR`); lets Desktop add more accounts | `""` |
 | `fallback_models` | Curated picker list when the live fetch fails | `()` |
 | `model_aliases` | Short name → model id; `/model <alias>` resolves here first | `{}` |
 | `hostname` | Base hostname for URL → provider reverse mapping (derived from `base_url` when empty) | `""` |
@@ -262,7 +263,7 @@ Every field and hook `providers/base.py` declares, in declaration order. Names e
 | `account_status` | Live status for that card; subprocess- and network-free | `None` (`auth.get_auth_status(name)`) |
 | `start_device_login` | In-app device-code sign-in: returns `{user_code, verification_url, expires_in, interval, state}` | `None` |
 | `poll_device_login` | One poll of that login: `{status, interval?, credential?, message?}` | `None` |
-| `save_device_login` | Persists the approved credential (core calls it in the session's profile scope) | `None` |
+| `save_device_login` | Persists the approved credential (core calls it in the session's agent scope) | `None` |
 | `model_setup_flow` | The provider's own `hermes model` step (credential prompt, catalog, persist) | `None` (generic flow for `auth_type`) |
 | `setup_reasoning_efforts` | Effort levels the setup picker offers for a model; `()` = no reasoning control | `None` (generic ladder) |
 | `fetch_account_usage()` | `/usage` snapshot when no built-in usage fetcher owns the provider | `None` |
@@ -304,6 +305,8 @@ Every field and hook `providers/base.py` declares, in declaration order. Names e
 | `request_rejection_hint()` | User-facing lines for an endpoint's hard rejection of any route | `()` |
 | `external_auth_evidence()` | Subprocess-free `(verified, source)` login evidence for an external CLI | `None` (binary resolves) |
 | `missing_credentials_hint()` | One sentence appended to every "No usable credentials found" message (runtime resolution, CLI and Desktop readiness), e.g. the provider's sign-in command | `None` |
+| `missing_command_hint()` | External-process providers: the next step when `process_command` resolves nowhere (chat replies, `hermes model`), e.g. the CLI's install command; pure | `None` ("Install it") |
+| `login_env()` | External-process providers: env assignments the CLI's own sign-in needs for this profile's login (e.g. its config directory); sign-in hints show them before the binary and `hermes model` runs the login with them; pure | `{}` |
 | `responses_replay_item_ids` | Replayed Responses `message` items keep their `id` | `True` |
 | `responses_prompt_cache_key` | The Responses body carries `prompt_cache_key` | `True` |
 | `responses_issuer_kind` | Persisted issuer stamp for encrypted reasoning minted here | `""` (URL-derived) |
@@ -317,8 +320,9 @@ Every field and hook `providers/base.py` declares, in declaration order. Names e
 | `replay_message_carriers()` | Captured `message_carrier_*` values to put back on a replayed assistant message | `{}` |
 | `replays_function_thought_signature()` | Replayed tool calls keep `function.thought_signature` | `False` |
 | `picker_catalog` | `(force_refresh) -> list`: the provider's own model-picker catalog, tried before the generic fetch | `None` |
-| `static_models` | Curated ids answered as this provider's row of the static catalog (looked up per profile home, never copied into the shared table) | `()` |
+| `static_models` | Curated ids answered as this provider's row of the static catalog (looked up per agent home, never copied into the shared table) | `()` |
 | `catalog_credential_files` | Credential files whose mtime joins every cached catalog's fingerprint | `()` |
+| `relay_aware_catalog` | `True`: the catalog source runs when `model.base_url` differs from `base_url` (a first-party plan or regional host) instead of core's relay probe. The source then lists what that endpoint serves, and for a host the provider does not run returns its curated list or `None` without sending the credential to its own host | `False` (core probes the configured URL and otherwise serves the curated list) |
 | `probe_models()` | `(ids or None, probed_url, resolved_base_url)` for a `/models` probe this provider answers | `None` (generic HTTP probe) |
 | `invalidate_catalog_cache()` | Drops in-process catalog memos (`/model --refresh`) | no-op |
 | `picker_after` | Provider slug this row follows in the provider list | `""` (appended) |
@@ -331,7 +335,7 @@ Every field and hook `providers/base.py` declares, in declaration order. Names e
 | `base_url_env_var` | Env var overriding `base_url` on the registry row when not in `env_vars` | `""` |
 | `registry_after` | Registry id this row follows in priority-ordered scans | `""` (appended) |
 
-### Public helpers for a `model_setup_flow`
+### [Public helpers for a `model_setup_flow`](#public-helpers-for-a-model_setup_flow)
 
 A provider's own `hermes model` step calls these instead of re-implementing core's config rules:
 
@@ -341,7 +345,7 @@ A provider's own `hermes model` step calls these instead of re-implementing core
 | `hermes_cli.model_setup.note_setup_failure(failure_class)` | Records why the flow ended without a pick (`"auth"`, `"no_models"`, ...) for the opt-in provider-setup metric; a no-op outside a tracked flow. |
 | `agent.secret_scope.secret_source_label(name)` | `" (from Bitwarden)"`-style suffix naming the secret-source plugin that supplied env var `name`; `""` for `.env` / shell values. |
 
-### Public helpers for native Gemini reasoning
+### [Public helpers for native Gemini reasoning](#public-helpers-for-native-gemini-reasoning)
 
 A provider on the native Gemini wire (`generateContent`) maps the reasoning config with these, so its efforts follow the same per-model rules as the built-in `gemini` provider. The profile still chooses the request field and its own output budget.
 
@@ -351,13 +355,13 @@ A provider on the native Gemini wire (`generateContent`) maps the reasoning conf
 | `agent.reasoning_effort.clamp_effort(effort, supported, overrides=None)` | Clamps an effort onto a declared level tuple: unchanged when supported, else the nearest weaker level (the weakest one when nothing is weaker). |
 | `agent.reasoning_effort.bare_gemini_model_id(model)` | The model id the native Gemini client sends (`gemini/` and `google/` prefixes stripped). `gemini_thinking_config` already applies it; it imports no HTTP stack. |
 
-## Account usage
+## [Account usage](#account-usage)
 
 Model-provider plugins can provide account or plan usage to `/usage` by overriding `ProviderProfile.fetch_account_usage`. Import and return the shared `agent.account_usage.AccountUsageSnapshot` (with any `AccountUsageWindow` entries); do not format output in the plugin. Returning `None`, or raising an exception, leaves `/usage` empty just as it does for providers without usage data. Built-in usage fetchers always take precedence, so this hook cannot replace the account-usage behavior for a built-in provider. The hook runs under a shared 10 s deadline (`agent.account_usage.PLUGIN_USAGE_HOOK_DEADLINE_S`) on every surface; overrunning it renders nothing for that turn rather than stalling `/usage`, so give your own HTTP calls a shorter timeout.
 
 The bundled `plugins/model-providers/opencode-zen/` profile implements this hook for the OpenCode Go plan windows; every `/usage` surface (CLI `hermes usage` and `/usage`, the messaging gateway, the TUI/Desktop usage feed) renders the snapshot through the same core formatter.
 
-``` python
+``` min-w-full
 from datetime import datetime, timezone
 
 from agent.account_usage import AccountUsageSnapshot, AccountUsageWindow
@@ -371,7 +375,7 @@ def fetch_account_usage(self, *, api_key=None, base_url=None):
     )
 ```
 
-## External-process (ACP) providers
+## [External-process (ACP) providers](#external-process-acp-providers)
 
 An agent CLI driven over stdio is not an HTTP endpoint. Set `auth_type="external_process"`, describe how to launch the binary, and supply the client with `create_client`. No core edits are needed — `hermes -m <name>`, `/model`, credential resolution, runtime resolution and the auxiliary client (compression, vision) all key on `auth_type`, not on the provider name. The `copilot-acp` provider in the [`github-copilot` labs plugin](https://github.com/NousResearch/hermes-labs-plugins/tree/main/github-copilot) is a worked out-of-tree example (its client subclasses the public `ACPClient` below).
 
@@ -381,17 +385,20 @@ An agent CLI driven over stdio is not an HTTP endpoint. Set `auth_type="external
 | `process_args` | Default argv tail, e.g. `("--mode", "acp")` |
 | `process_command_env_vars` | Env vars that override the binary, checked in order |
 | `process_args_env_var` | Env var that overrides argv (shlex-split) |
-| `login_args` | The CLI's own sign-in after the binary, e.g. `("auth", "login")`. Error replies, cron notices and the Desktop sign-in card show the binary plus these; empty keeps `hermes model`. Read from the declaration only, never by running the CLI |
+| `login_args` | The CLI's own sign-in after the binary, e.g. `("auth", "login")`. Error replies, cron notices and the Desktop sign-in card show the binary plus these, also when the plugin ships an `auth_handler` (its `hermes auth add` fills a pool and does not renew the CLI's own login); empty keeps `hermes model`, or `hermes auth add` when an `auth_handler` exists. Read from the declaration only, never by running the CLI |
+| `login_dir_env_var` | The env var the CLI reads for a separate login directory, e.g. `"CLAUDE_CONFIG_DIR"`. Declaring it adds **Add another account** to the provider's Desktop Accounts row (below) |
+
+**Signing in from Desktop.** A profile that declares `login_args` gets a **Sign in** button on its Desktop card: the gateway runs `<binary> <login_args>` on its own machine (where the provider later runs) with the profile's scrubbed environment plus the profile's `login_env()` assignments when it defines that method (the env its own sign-in needs, e.g. its configured login directory), sets `BROWSER` to a recorder so the CLI opens no browser on that machine, and relays to the app the URL the CLI prints and the one it hands `BROWSER`. The app opens the second when the gateway is the same computer (its loopback callback finishes the sign-in by itself), else the first, and types a code the user pastes into the CLI's stdin. The CLI's exit status completes the sign-in; Hermes never reads its tokens. With `login_dir_env_var`, **Add another account** runs the same login against a fresh `<HERMES_HOME>/cli-logins/<provider>/account-N` directory and then calls the profile's `auth_handler("add", args)` with `args.api_key` set to that directory and `args.keep_profile_login = True` (a handler whose first pooled row would replace the profile's own login should add that login as a row first), so the row is the same one `hermes auth add` makes. Core stores the directory on the row as `login_dir` (a handler may set it itself for rows added from the terminal); a row with one can be signed in again from Desktop, and removing a row deletes a directory under `cli-logins/`.
 
 The `process_command_env_vars` and `process_args_env_var` names are executable authority: Hermes' generic env writers (dashboard, MCP and connector installs, `save_env_value`) refuse them, so set them in `.env` or the shell.
 
 The client your `create_client` returns receives `command` and `args` in `client_kwargs`. If it is already complete and async-safe, declare `HERMES_SKIP_TRANSPORT_WRAP = True` / `HERMES_SKIP_ASYNC_WRAP = True` as class attributes so the auxiliary client does not re-dispatch it through an HTTP wire adapter.
 
-#### The public ACP client: `agent.acp_client.ACPClient`
+#### [The public ACP client: `agent.acp_client.ACPClient`](#the-public-acp-client-agentacp_clientacpclient)
 
 For an agent CLI that speaks the [Agent Client Protocol](https://agentclientprotocol.com) on stdio, return an `ACPClient` (or a subclass) from `create_client` instead of writing your own shim. It is an OpenAI-client facade (`client.chat.completions.create(...)`, streaming included) that starts one short-lived ACP session per request, applies the requested model over ACP (`session/set_config_option`, else `session/set_model`), forwards Hermes' tools as a prompt-level bridge, answers `fs/read_text_file` / `fs/write_text_file` inside the session cwd with Hermes' file-safety rules, cancels permission requests, and lists the session's models with `list_models(timeout_seconds=...)`. It already declares both `HERMES_SKIP_*` attributes.
 
-``` python
+``` min-w-full
 from agent.acp_client import ACPClient
 
 class MyAgentClient(ACPClient):
@@ -417,9 +424,9 @@ class MyAgentProfile(ProviderProfile):
 
 Keep the class attributes in step with the profile's `process_*` fields. Override `_handle_server_message(msg, *, process, cwd, text_parts, reasoning_parts, allow_file_requests=True)` to render extra `session/update` kinds (call `super()` for the rest). `hermes_cli.auth.resolve_external_process_provider_credentials(name)` returns the resolved `command`/`args`/`base_url` for a `fetch_models()` probe.
 
-### Several logins in one profile (credential pool)
+### [Several logins in one agent (credential pool)](#several-logins-in-one-profile-credential-pool)
 
-An agent CLI keeps its login outside Hermes (a config directory, a keychain entry, a long-lived token), so by default one profile means one login. To let a user put several of their logins in one profile, ship an `auth_handler` whose `add` step stores one credential-pool row per login (`agent.credential_pool.load_pool(name).add_entry(PooledCredential(...))`). The row's `access_token` is whatever names that login to your CLI: a token, or a reference such as `my-cli-config-dir:/home/u/.my-cli-work`. Core then does the rest with the pool's own machinery:
+An agent CLI keeps its login outside Hermes (a config directory, a keychain entry, a long-lived token), so by default one agent means one login. To let a user put several of their logins in one agent, ship an `auth_handler` whose `add` step stores one credential-pool row per login (`agent.credential_pool.load_pool(name).add_entry(PooledCredential(...))`). The row's `access_token` is whatever names that login to your CLI: a token, or a reference such as `my-cli-config-dir:/home/u/.my-cli-work`. Core then does the rest with the pool's own machinery:
 
 | Step | What core does |
 |----|----|
@@ -427,11 +434,11 @@ An agent CLI keeps its login outside Hermes (a config directory, a keychain entr
 | Usage limit | An error with `status_code = 429` (a `body` with `resets_at` epoch seconds sets the bench until then) benches the row and the next request rotates to the next one, after one retry (at once when the error carries the rejected plan window's `anthropic-ratelimit-unified-*` headers as `response.headers`); `status_code = 402` rotates at once. The default `fill_first` strategy stays on the first row until it is benched, which keeps the prompt cache warm on one account; `round_robin` and `least_used` move on each runtime resolution (not each turn: a session keeps its row until it is benched; a one-shot run can resolve more than once), and each pick is saved under the auth-store lock, so concurrent processes advance it too. |
 | Signed out | An error with `status_code = 401` and `body = {"type": "invalid_token"}` (any reason in the pool's terminal set) takes the row out of rotation; `hermes auth list` shows it as signed out until `hermes auth reset <name> <row>`. |
 
-`hermes auth list/remove/reset/priority` stay core's. Rows are per profile, and a named profile never reads an agent CLI's rows through the root `auth.json` fallback that API-key pools use (`hermes_cli.auth_plugin_providers.pool_is_per_profile`). Rotation happens between requests (core builds a new client), so a client keeps one login for its whole life.
+`hermes auth list/remove/reset/priority` stay core's. Rows are per agent, and a named agent never reads an external agent CLI's rows through the root `auth.json` fallback that API-key pools use (`hermes_cli.auth_plugin_providers.pool_is_per_profile`). Rotation happens between requests (core builds a new client), so a client keeps one login for its whole life.
 
 `agent.copilot_acp_client.CopilotACPClient` is a deprecated alias of `ACPClient` with the old GitHub Copilot launch defaults. The module keeps its whole former surface for listed catalog plugins pinned to it (`ACP_MARKER_BASE_URL`, its former private helpers, `subprocess` for `Popen` patching); the first access of any of its names warns once per process. Subclass `ACPClient` instead (set `placeholder_model` to your own placeholder id). The alias stays for at least two minor releases.
 
-### Picker rows for non-api-key plugins
+### [Picker rows for non-api-key plugins](#picker-rows-for-non-api-key-plugins)
 
 Every registered profile joins `CANONICAL_PROVIDERS` by slug (a plugin re-declaring a built-in slug such as `bedrock` is deduped, never doubled), so external-process and OAuth plugins appear in `hermes model`, `/model` and the Desktop model selector alongside the built-in providers. Visibility is gated by credentials, not by `auth_type`:
 
@@ -444,7 +451,7 @@ The catalog cache is keyed on the profile's `process_command_env_vars` / `proces
 
 Selecting the row in `hermes model` (and the setup wizard) runs one generic flow keyed by the profile's `auth_type`: external-process profiles are launch-checked (`resolve_external_process_provider_credentials`), OAuth profiles need a live pool row (otherwise the flow prints `hermes auth add <name>` and stops), then the merged catalog is offered and `config.model` is persisted with the profile's `base_url`/`api_mode`. No `_model_flow_*` entry in core is needed.
 
-#### Optional external-process hooks
+#### [Optional external-process hooks](#optional-external-process-hooks)
 
 External-process profiles may implement `setup_status(**kwargs)` returning `{available, logged_in, plan, detail, login_command}` and `discover_models(**kwargs)` returning `[{id, label, note}]`. The generic flow gates on `logged_in` (running `login_command` inline on a TTY, printing `detail` otherwise) and, when `discover_models()` returns rows, offers them merged with `fallback_models`; `note` renders as a dim per-row annotation (`· usage credits`) and never hides a model. Keep `fetch_models()` returning the same ids so `/model` and the Desktop picker agree with setup. Both hooks must be cheap and must never perform inference; return `None` to fall back to `fallback_models`.
 
@@ -460,14 +467,14 @@ Providers may override `get_model_context_length(model)` with a qualified positi
 
 For a nonstandard cost surface, `get_usage_cost(model, usage)` may return an `agent.usage_pricing.CostResult`, or `None` for normal pricing. `usage` is a `CanonicalUsage` whose `raw_usage` retains response metadata when available. Classify native list-price totals as `estimated`, never `actual` or `included`; missing invoice information is not proof of zero charges. The default hooks return `None`, preserving existing providers.
 
-## Hook reference examples
+## [Hook reference examples](#hook-reference-examples)
 
 Look at these bundled plugins for idioms:
 
 | Plugin | Why look |
 |----|----|
 | `plugins/model-providers/openrouter/` | Aggregator with provider preferences, public model catalog |
-| `plugins/model-providers/google/` | `thinking_config` translation (native + OpenAI-compat nested forms) |
+| `plugins/model-providers/vertex/` | Gemini `thinking_config` translation (OpenAI-compat nested form) |
 | `plugins/model-providers/kimi-coding/` | `OMIT_TEMPERATURE`, `extra_body.thinking`, top-level `reasoning_effort`, key-prefix `runtime_base_url` |
 | `plugins/model-providers/zai/` | `runtime_base_url` can probe for a regional endpoint and cache successful results |
 | `plugins/model-providers/qwen-oauth/` | Message normalization, `cache_control` injection, VL high-res |
@@ -475,11 +482,11 @@ Look at these bundled plugins for idioms:
 | `plugins/model-providers/custom/` | Ollama `num_ctx` + `think: false` quirks |
 | `plugins/model-providers/bedrock/` | `api_mode="bedrock_converse"`, `fetch_models` returns None (no REST endpoint) |
 
-## User overrides — replace a built-in without editing the repo
+## [User overrides — replace a built-in without editing the repo](#user-overrides--replace-a-built-in-without-editing-the-repo)
 
 Say you want to point `gmi` at your private staging endpoint for testing. Create `~/.hermes/plugins/model-providers/gmi/__init__.py`:
 
-``` python
+``` min-w-full
 from providers import register_provider
 from providers.base import ProviderProfile
 
@@ -505,7 +512,7 @@ The override also reaches the runtime. Built-in providers have a row in `hermes_
 
 Only a **user** plugin (`$HERMES_HOME/plugins/model-providers/` or an installed `kind: model-provider` plugin) triggers this; a bundled profile never rewrites a built-in row, and `kimi-coding`, `kimi-coding-cn` and `zai` keep their bespoke credential resolution. A field the profile leaves empty keeps the built-in value. A `*_BASE_URL` env var still wins over both.
 
-## api_mode selection
+## [api_mode selection](#api_mode-selection)
 
 Four built-in values are recognized (`chat_completions`, `codex_responses`, `anthropic_messages`, `bedrock_converse`), plus any mode a plugin registers itself. Hermes picks one based on:
 
@@ -517,11 +524,11 @@ Four built-in values are recognized (`chat_completions`, `codex_responses`, `ant
 
 Set `profile.api_mode` to match the default your provider ships — it acts as a hint. User URL overrides still win.
 
-### Shipping your own wire dialect
+### [Shipping your own wire dialect](#shipping-your-own-wire-dialect)
 
 A plugin that speaks a protocol none of the built-in transports cover registers one and names it in the profile:
 
-``` python
+``` min-w-full
 from agent.transports import register_transport
 from agent.transports.chat_completions import ChatCompletionsTransport
 
@@ -535,7 +542,7 @@ register_provider(ProviderProfile(name="myprovider", api_mode="mydialect", ...))
 
 Every `api_mode` gate (`determine_api_mode`, runtime resolution, agent construction, delegation) accepts a mode iff the transport registry knows it; a profile naming a mode nobody registered still degrades to `chat_completions`.
 
-## Auth types
+## [Auth types](#auth-types)
 
 | `auth_type` | Meaning | Who uses it |
 |----|----|----|
@@ -548,11 +555,11 @@ Every `api_mode` gate (`determine_api_mode`, runtime resolution, agent construct
 
 Every profile is mirrored into Hermes' auth registry under the `auth_type` it declares (two exclusions: an `api_key` profile with empty `env_vars`, and the aggregator/user-supplied slugs `openrouter`/`custom` plus the bespoke-refresh built-ins `kimi-coding`/`kimi-coding-cn`/`zai`), so `hermes auth`, `--provider <name>` and runtime resolution accept it whatever its shape. What differs is who performs the login: `api_key` profiles get the built-in key prompt / env-var resolution; every other `auth_type` is **provider-owned** — the plugin ships the two hooks below, and a non-api-key profile without an `auth_handler` makes `hermes auth add <name>` fail with a clear "ships no auth_handler" error instead of silently doing nothing.
 
-## Provider-owned auth (`auth_handler`, `refresh_credential`)
+## [Provider-owned auth (`auth_handler`, `refresh_credential`)](#provider-owned-auth-auth_handler-refresh_credential)
 
 `auth_type` describes *what kind* of credential a provider needs; `auth_handler` is how the plugin **acquires** it — its own device-code / OIDC / IdC flow inside the existing `hermes auth` command family (model-provider manifests are skipped by the generic command-plugin loader, so `register(ctx)` is not the way to add commands). `refresh_credential` is how the credential pool **rotates** a pooled token the plugin stored.
 
-``` python
+``` min-w-full
 import uuid
 from providers import register_provider
 from providers.base import ProviderProfile
@@ -590,18 +597,18 @@ register_provider(ProviderProfile(
 | `auth_handler(action, args)` | `args` is the parsed `hermes auth` namespace for CLI actions; the interactive setup picker passes a minimal namespace carrying only `provider`, so read options with `getattr(args, name, None)`. Truthy = handled (Hermes prints nothing more, exit 0); falsy = fall back to the built-in path **for that action**. An exception becomes `SystemExit("<provider> auth handler failed for `\<action\>`: …")`. |
 | `refresh_credential(entry)` | Receives the `PooledCredential`; returns a mapping of rotated values or `None`. Keys that are `PooledCredential` fields (`access_token`, `refresh_token`, `expires_at_ms`, …) replace the row's fields; every other key (`expires_in`, `token_type`, `scope` — the raw token-endpoint shape) lands in `entry.extra` and round-trips through `auth.json`. Returning `None`/an empty mapping means the plugin could not rotate: the row is benched exactly like a failed refresh request (never reported as refreshed, so a dead bearer is not replayed). Its presence is what makes the provider *refreshable* — `hermes auth refresh <name>` and the main-loop 401 recovery call it through the pool with no core name list involved; the auxiliary client's 401 recovery reaches it only for pooled rows it already treats as recoverable (api-key rows and the built-in OAuth routes). |
 | Refresh failures | Raise `hermes_cli.auth_constants.AuthError(..., relogin_required=True)` (or with `code` `invalid_grant` / `invalid_token` / `refresh_token_reused`) when the grant is dead: the row goes **DEAD**, leaves rotation and Hermes logs a WARNING naming `hermes auth add <name>`. Any other exception (network, 429, 5xx) is transient — the row is benched for one cooldown and retried. |
-| Concurrency | The hook runs under the shared `auth.json` lock. Before calling it the pool re-reads the row; if another Hermes process (gateway + CLI, two profiles) already rotated the pair, that pair is adopted and your hook is **not** called — safe for single-use refresh tokens. After the hook returns, the rotated row is written through to `auth.json`. |
+| Concurrency | The hook runs under the shared `auth.json` lock. Before calling it the pool re-reads the row; if another Hermes process (gateway + CLI, two agents) already rotated the pair, that pair is adopted and your hook is **not** called — safe for single-use refresh tokens. After the hook returns, the rotated row is written through to `auth.json`. |
 | No hooks | `api_key` profiles behave exactly as before. Any other `auth_type` without `auth_handler` fails loud on `hermes auth add`. |
 
 `hermes auth add|status|logout|refresh <provider>` consults the handler **first** — before the built-in credential-pool flow. Registering the same name twice is last-writer-wins, so a user plugin can replace a bundled provider's flow.
 
 Hermes passes the parsed namespace, not provider-declared flags: ask for provider-specific values interactively (or read your own config/env). Rows the plugin stores in the pool are its own — extra keys survive `load → save → load`, and Hermes passes no secrets beyond that pooled row to `refresh_credential`.
 
-### Declarative OAuth (PKCE) for plugins
+### [Declarative OAuth (PKCE) for plugins](#declarative-oauth-pkce-for-plugins)
 
 A provider whose IdP speaks standard OAuth 2.0 Authorization Code + PKCE does not need to write the hooks above by hand: declare the endpoints in `OAuthPKCEConfig` and let the two factories build them.
 
-``` python
+``` min-w-full
 from hermes_cli.auth_oauth_pkce_plugin import OAuthPKCEConfig, pkce_auth_handler, pkce_refresh_credential
 from providers import register_provider
 from providers.base import ProviderProfile
@@ -625,11 +632,11 @@ Security boundary (enforced before any request, on login and refresh alike): bot
 
 A confidential client whose secret lives behind your own broker sets `token_request` instead of `token_url`: Hermes calls it with the grant fields (`grant_type`, `code` / `refresh_token`, `redirect_uri`, `code_verifier`) and stores whatever token-endpoint JSON it returns, keeping the old `refresh_token` when the response omits one. Raise `AuthError(..., relogin_required=True)` for a grant the broker reports dead. Rows rotate ahead of their stored `expires_at_ms`, so opaque (non-JWT) access tokens refresh on time; the auxiliary client (compression, titles) leases the same pooled row.
 
-## Recovery and error classification
+## [Recovery and error classification](#recovery-and-error-classification)
 
 A `kind: model-provider` plugin is loaded by provider discovery, **not** by the generic plugin manager, so the `transform_api_error_classification` plugin hook is not reachable from it without shipping a second plugin component. The profile carries the equivalent seam instead:
 
-``` python
+``` min-w-full
 def classify(error, *, status_code, error_code, message, body, model):
     # A vendor-specific 403 that is a spent plan, not a bad credential.
     if status_code == 403 and error_code == "quota_exhausted":
@@ -649,11 +656,11 @@ register_provider(ProviderProfile(name="example-oauth", auth_type="oauth_externa
 
 Recovery that remains name-keyed in core is behaviour with no safe generic shape (a provider-specific token store to re-sync, a plan-tier entitlement wall, a single-use refresh-token quarantine). A plugin that needs one of those owns it inside `refresh_credential` / `classify_api_error`.
 
-## Discovery timing
+## [Discovery timing](#discovery-timing)
 
 Provider discovery is **lazy** — triggered by the first `get_provider_profile()` or `list_providers()` call in the process. In practice this happens early at startup (`auth.py` module load extends `PROVIDER_REGISTRY` eagerly). If you need to verify your plugin loaded, run:
 
-``` bash
+``` min-w-full
 hermes doctor
 ```
 
@@ -661,23 +668,23 @@ hermes doctor
 
 For programmatic inspection:
 
-``` python
+``` min-w-full
 from providers import list_providers
 for p in list_providers():
     print(p.name, p.base_url, p.api_mode)
 ```
 
-## Testing your plugin
+## [Testing your plugin](#testing-your-plugin)
 
 Point `HERMES_HOME` at a throwaway directory so you don't pollute your real config, then write `$HERMES_HOME/plugins/model-providers/my-provider/__init__.py` (an agent uses `write_file`, which creates the directory):
 
-``` bash
+``` min-w-full
 export HERMES_HOME=$HOME/hermes-plugin-test
 ```
 
-Keep that directory out of `~/.hermes/cache/scratch` and other temp directories that are cleaned by age: a running Hermes imports your plugin from a copy under the Hermes root's `runtime/provider-plugins/` (`$HERMES_HOME` itself, or the root above `profiles/` for a named profile), and a cleaner that deletes it makes the plugin's later imports fail until the process restarts.
+Keep that directory out of `~/.hermes/cache/scratch` and other temp directories that are cleaned by age: a running Hermes imports your plugin from a copy under the Hermes root's `runtime/provider-plugins/` (`$HERMES_HOME` itself, or the root above `profiles/` for a named agent), and a cleaner that deletes it makes the plugin's later imports fail until the process restarts.
 
-``` python
+``` min-w-full
 from providers import register_provider
 from providers.base import ProviderProfile
 register_provider(ProviderProfile(
@@ -688,20 +695,20 @@ register_provider(ProviderProfile(
 ))
 ```
 
-``` bash
+``` min-w-full
 export MY_API_KEY=your-test-key
 hermes -z "hello" --provider my-provider -m some-model
 ```
 
-## General PluginManager integration
+## [General PluginManager integration](#general-pluginmanager-integration)
 
 The general `PluginManager` (the thing `hermes plugins` operates on) **sees** model-provider plugins but does not import them — `providers/__init__.py` owns their lifecycle. The manager records the manifest for introspection and categorizes by `kind: model-provider`. When you drop an unlabeled user plugin into `$HERMES_HOME/plugins/` that happens to call `register_provider` with a `ProviderProfile`, the manager auto-coerces it to `kind: model-provider` via a source-text heuristic — so the plugin still routes correctly even without `plugin.yaml`.
 
-## Distribute via pip
+## [Distribute via pip](#distribute-via-pip)
 
 Model providers can ship as a pip package. Expose an entry point in the `hermes_agent.plugins` group in your `pyproject.toml`:
 
-``` toml
+``` min-w-full
 [project.entry-points."hermes_agent.plugins"]
 acme-inference = "acme_hermes_plugin:register"
 ```
@@ -715,7 +722,7 @@ The target may be either:
 
 - **Opt-in required.** The same `plugins.enabled` allow-list (and `plugins.disabled` deny-list) from `config.yaml` governs this scan. A pip package is never imported just because it is installed — users must add the entry-point name to `plugins.enabled`:
 
-  ``` yaml
+  ``` min-w-full
   plugins:
     enabled:
       - acme-inference
@@ -727,7 +734,7 @@ Targets that require arguments (a general plugin's `register(ctx)`) are skipped 
 
 See [Building a Hermes Plugin](plugins.md#distribute-via-pip) for the full entry-points setup.
 
-## Related pages
+## [Related pages](#related-pages)
 
 - [Provider Runtime](provider-runtime.md) — resolution precedence + where each layer reads the profile
 - [Adding Providers](adding-providers.md) — end-to-end checklist for new inference backends (covers both the fast plugin path and the full CLI/auth integration)

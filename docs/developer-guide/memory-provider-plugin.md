@@ -1,10 +1,10 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/memory-provider-plugin"
-title: "Building a Memory Provider Plugin"
-last_crawled: 2026-12-06
+title: "[Building a Memory Provider Plugin](#building-a-memory-provider-plugin)"
+last_crawled: 2026-12-14
 ---
 
-# Building a Memory Provider Plugin
+# [Building a Memory Provider Plugin](#building-a-memory-provider-plugin)
 
 Memory provider plugins give Hermes Agent persistent, cross-session knowledge beyond the built-in MEMORY.md and USER.md. This guide covers how to build one.
 
@@ -12,14 +12,14 @@ tip
 
 Memory providers are one of two **provider plugin** types. The other is [Context Engine Plugins](context-engine-plugin.md), which replace the built-in context compressor. Both follow the same pattern: single-select, config-driven, managed via `hermes plugins`.
 
-## Installation Layouts
+## [Installation Layouts](#installation-layouts)
 
 Hermes discovers memory providers from four sources, in this precedence order:
 
 | Source | Location | Notes |
 |----|----|----|
 | Bundled | `plugins/memory/<name>/` | Ships with Hermes. Closed to new providers — see [CONTRIBUTING](https://github.com/NousResearch/hermes-agent/blob/main/CONTRIBUTING.md). |
-| User | `$HERMES_HOME/plugins/<name>/` | Dropped in by the user, per profile. |
+| User | `$HERMES_HOME/plugins/<name>/` | Dropped in by the user, per agent. |
 | Project | `./.hermes/plugins/<name>/` | Opt-in via `HERMES_ENABLE_PROJECT_PLUGINS=1`. |
 | Package | `hermes_agent.memory_providers` entry point | Distribution supplied by the installation owner; nothing to copy. |
 
@@ -35,24 +35,24 @@ Entry-point discovery does not install packages. Do not inject a provider into H
 
 CLI and dashboard setup share candidate preparation. PM includes the provider's `pyproject.toml` or legacy `pip_dependencies` / `python_dependencies` alongside the active plugin union; an importable module does not bypass declared version constraints. Dashboard readiness checks the same inputs without installing anything. A successful preparation may require restarting Hermes before the running process can use the selected dependency generation. External sidecar checks and setup commands remain separate from the Python union.
 
-### Directory Provider
+### [Directory Provider](#directory-provider)
 
 A directory provider lives in `plugins/memory/<name>/` when bundled with Hermes, in `$HERMES_HOME/plugins/<name>/` when installed by a user, or in `./.hermes/plugins/<name>/` for a project-local one:
 
-``` text
+``` min-w-full
 plugins/memory/my-provider/
 ├── __init__.py      # MemoryProvider implementation + register() entry point
 ├── plugin.yaml      # Metadata (name, description, hooks)
 └── README.md        # Setup instructions, config reference, tools
 ```
 
-### Packaged Provider
+### [Packaged Provider](#packaged-provider)
 
 A pip-installed provider publishes an entry point in the `hermes_agent.memory_providers` group. The entry-point name is the provider name users select in `memory.provider`; its value points to the provider's `register(ctx)` function:
 
 pyproject.toml
 
-``` toml
+``` min-w-full
 [project.entry-points."hermes_agent.memory_providers"]
 my-provider = "my_provider:register"
 ```
@@ -61,11 +61,11 @@ Point the entry point at the **package**, or at a `register(ctx)` inside it, and
 
 A package entry point gets everything a directory install does, including the two files Hermes reads from disk rather than importing — `config_schema.py` (the dashboard config panel) and `cli.py` (your `hermes <provider>` subcommands). Both are found next to your package's `__init__.py`, so point the entry point at a package rather than a single module if you ship either.
 
-## The MemoryProvider ABC
+## [The MemoryProvider ABC](#the-memoryprovider-abc)
 
 Your plugin implements the `MemoryProvider` abstract base class from `agent/memory_provider.py`:
 
-``` python
+``` min-w-full
 from agent.memory_provider import MemoryProvider
 from agent.secret_scope import get_secret
 
@@ -90,23 +90,23 @@ class MyMemoryProvider(MemoryProvider):
     # ... implement remaining methods
 ```
 
-### Initialization context
+### [Initialization context](#initialization-context)
 
 `AIAgent` passes session context through `MemoryManager.initialize_all()` to `initialize(session_id, **kwargs)`. Accept `**kwargs` and tolerate missing optional fields; callers may initialize a provider without an agent or a session database.
 
 | Keyword | Meaning |
 |----|----|
-| `hermes_home` | Active profile's storage directory. |
+| `hermes_home` | Active agent's storage directory. |
 | `platform` | Session surface, such as `cli`, `gui`, `acp`, or `telegram`. |
 | `session_title` | Stored session title, when available. A display label is not necessarily a user-selected identity. |
 | `session_title_source` | Stored title provenance, when available: `derived`, `llm`, or `user`. Automatic sources must not be mistaken for explicit identity overrides; missing provenance retains a provider's legacy behavior. The values are `persistence.conversation.sessions.TitleSource`. |
 | `cwd` | Non-empty logical workspace supplied as `AIAgent(cwd=...)`, available before provider initialization. Omitted for `None` or an empty string. |
 | `gateway_session_key` | Stable messaging-chat identity for per-chat session isolation. |
 | `user_id`, `user_id_alt`, `user_name`, `chat_id` | Gateway identity fields, included when present. |
-| `agent_identity` | Active profile name, when available. |
+| `agent_identity` | Active agent name, when available. |
 | `resumed` | `True` when an earlier turn of this session id ran (the agent continues a stored transcript: `--resume`, a gateway chat after a restart, a reopened Desktop/TUI session). `False` for a new session id: a subagent, a cron run, a fresh chat. A `/branch` child seeded with copied history is `True`. A mid-process `/resume` arrives through `on_session_switch()` instead. |
 | `message_count` | Messages already stored for this session id. On TUI/Desktop it can include the prompt being submitted, so a fresh chat may report `1` with `resumed` `False`. |
-| `agent_workspace`, `agent_context` | Runtime agent scope. `agent_workspace` is `hermes`; `agent_context` is `cron` for scheduler runs, `subagent` for `delegate_task` children, else `primary` — skip automatic writes for the non-primary values. |
+| `agent_workspace`, `agent_context` | Runtime agent scope. `agent_workspace` is `hermes`; `agent_context` is `cron` for scheduler runs, `subagent` for `delegate_task` children, else `primary` — skip automatic writes for the non-primary values. A provider that opts in to keeping cron turns still never sees a run that delivered nothing: when the job's final reply is `[SILENT]` (or empty), the host skips that run's `sync_turn`, `queue_prefetch` and `on_session_end`. |
 | `notice_callback` | Call once with an `AgentNotice` (`agent.credits_tracker.AgentNotice`) when the provider pauses or degrades for the session — out of credits, rejected credential. Passed by every `AIAgent` build (read with `kwargs.get` and guard for `None`: older Hermes omits it, and a direct `MemoryManager.initialize_all()` call may too). It resolves against the active driver's notice sink at call time; emissions are not buffered, so a notice fired while no sink is attached is dropped. Gateway surfaces wire the sink per turn after the build — mid-session degradations are delivered, an emit during `initialize()` itself is not. Under `plugins.isolation: host` the callback crosses as a callable reference and behaves the same; a callback whose receiver is gone (a superseded turn) no-ops. |
 
 Read optional keys with `kwargs.get(...)`; older Hermes versions omit the newer ones (`resumed`, `message_count`).
@@ -119,9 +119,9 @@ Do not assume `os.getcwd()` identifies the conversation's workspace: one Desktop
 
 Desktop/TUI workspace changes synchronize the live agent's `session_cwd` through `tui_gateway/session_workdir.py::_register_session_cwd`, including when a deferred agent is attached after a workspace move. This lets a first or restarted Codex app-server session use the current workspace instead of its construction-time cwd. It does not move an already-running Codex thread, reinitialize memory providers, change an existing Honcho session identity, or invalidate the cached system prompt. Provider initialization still receives the construction-time workspace; absent or empty cwd remains unpinned.
 
-## Required Methods
+## [Required Methods](#required-methods)
 
-### Core Lifecycle
+### [Core Lifecycle](#core-lifecycle)
 
 | Method | When Called | Must Implement? |
 |----|----|----|
@@ -131,14 +131,14 @@ Desktop/TUI workspace changes synchronize the live agent's `session_cwd` through
 | `get_tool_schemas()` | After init, for tool injection | **Yes** |
 | `handle_tool_call(tool_name, args, **kwargs)` | When agent uses your tools | **Yes** (if you have tools) |
 
-### Config
+### [Config](#config)
 
 | Method | Purpose | Must Implement? |
 |----|----|----|
 | `get_config_schema()` | Declare config fields for `hermes memory setup` | **Yes** |
 | `save_config(values, hermes_home)` | Write non-secret config to native location | **Yes** (unless env-var-only) |
 
-### Optional Hooks
+### [Optional Hooks](#optional-hooks)
 
 | Method | When Called | Use Case |
 |----|----|----|
@@ -150,18 +150,18 @@ Desktop/TUI workspace changes synchronize the live agent's `session_cwd` through
 | `on_pre_compress(messages)` | Before context compression | Save insights before discard |
 | `on_memory_write(action, target, content, metadata=None)` | Built-in memory writes | Mirror to your backend |
 | `shutdown()` | Process exit | Clean up connections |
-| `on_profile_created(profile_name, hermes_home)` | A profile selecting your provider was created (a clone carries `memory.provider`), from the CLI, dashboard or Desktop | Per-profile state: a peer, a host entry |
-| `on_profile_renamed(old_name, new_name, hermes_home)` | That profile was renamed (`hermes_home` is the new directory) | Re-key state stored under the old name |
+| `on_profile_created(profile_name, hermes_home)` | An agent selecting your provider was created (a clone carries `memory.provider`), from the CLI, dashboard or Desktop | Per-agent state: a peer, a host entry |
+| `on_profile_renamed(old_name, new_name, hermes_home)` | That agent was renamed (`hermes_home` is the new directory) | Re-key state stored under the old name |
 
-The two profile hooks run on an uninitialized instance with that profile's home and its own secrets bound: its `.env` plus its configured secret sources (1Password and the like). A key it lacks reads as unset: the caller's environment is never used. An exception (`SystemExit` included) is logged and never fails the create or rename. They run inside the create/rename request on every surface, so do network work on a background thread. Under `plugins.isolation: host` they run in a plugin host of their own, separate from the profile's shared host and stopped when they return, so module-level state from the shared host's import isn't visible to them.
+The two agent hooks run on an uninitialized instance with that agent's home and its own secrets bound: its `.env` plus its configured secret sources (1Password and the like). A key it lacks reads as unset: the caller's environment is never used. An exception (`SystemExit` included) is logged and never fails the create or rename. They run inside the create/rename request on every surface, so do network work on a background thread. Under `plugins.isolation: host` they run in a plugin host of their own, separate from the agent's shared host and stopped when they return, so module-level state from the shared host's import isn't visible to them.
 
 For native `replace` and `remove`, `metadata["previous_content"]` contains the full entry selected under the native-store lock. Notifications are emitted only after the complete write or batch succeeds. Batch notifications preserve operation order; each operation's previous content reflects earlier operations in that batch. `old_text` is the caller's search text, not the identity of the changed entry. Older Hermes versions can omit `previous_content`. Providers that require exact identity should skip destructive mirroring when it is absent.
 
-### Oversized prefetch results
+### [Oversized prefetch results](#oversized-prefetch-results)
 
-External `prefetch()` results are returned in full by default, preserving the provider's relevance-ranked recall, up to a safety ceiling of 10× `hooks.output_spill.max_chars` (at least 100,000 characters) above which they still spill. Keep your own recall budget well under that. To opt into spilling oversized results for the active profile, set:
+External `prefetch()` results are returned in full by default, preserving the provider's relevance-ranked recall, up to a safety ceiling of 10× `hooks.output_spill.max_chars` (at least 100,000 characters) above which they still spill. Keep your own recall budget well under that. To opt into spilling oversized results for the active agent, set:
 
-``` yaml
+``` min-w-full
 memory:
   prefetch_spill_enabled: true  # default: false
 ```
@@ -170,11 +170,11 @@ When enabled, results above the shared `hooks.output_spill.max_chars` threshold 
 
 The shared `hooks.output_spill` preview lengths and directory still apply, and `hooks.output_spill.enabled: false` disables spilling even with memory opt-in. Both settings are snapshotted when the external provider is registered; restart Hermes to apply changes to existing sessions. Built-in memory and normal plugin-hook spilling are unaffected. See [Plugins — oversized-context spill](plugins.md#oversized-context-spill).
 
-## Pre-Compress Checkpoints (fail-closed)
+## [Pre-Compress Checkpoints (fail-closed)](#pre-compress-checkpoints-fail-closed)
 
 `on_pre_compress()` is best-effort by default: if your provider raises, the host logs the failure and compression proceeds. That is the right default for insight extraction — and the wrong one for a provider whose job is to archive transcript evidence to a durable store *before* the lossy rewrite. For that case the host offers an opt-in checkpoint contract (API v2):
 
-``` python
+``` min-w-full
 from agent.memory_provider import MemoryProvider
 
 class MyArchivingProvider(MemoryProvider):
@@ -193,7 +193,7 @@ class MyArchivingProvider(MemoryProvider):
 
 Operators enable enforcement per deployment:
 
-``` yaml
+``` min-w-full
 compression:
   checkpoint_required: true   # default: false
 ```
@@ -204,7 +204,7 @@ None of the providers bundled with Hermes advertise checkpoint API v2 — the co
 
 The gate binds to every compaction authority the host runs, not just the Hermes summarizer: server-side native compaction (`compression.codex_responses_native`) is suppressed while the gate is armed, post-turn micro-compaction (`compression.micro_compact`) is forced off at agent init (it absorbs old exchanges into a rolling summary with no checkpoint hook in its path), the proactive tool-result prune (`compression.proactive_prune_tokens`) is suppressed at its call site (off by default, so a default install has nothing to suppress there), and the `codex_app_server` API mode is refused at agent init — the codex agent compacts its own thread with no truthful pre-compaction boundary, so a required checkpoint cannot be guaranteed there. A plugin context engine's `compress()` is covered too: the host calls `on_pre_compress()` before it. Not covered: a plugin context engine that removes or rewrites host-transcript messages outside `compress()` (from `on_turn_complete()`, say). The host cannot checkpoint that path and does not refuse such an engine yet.
 
-### Forks under an armed gate
+### [Forks under an armed gate](#forks-under-an-armed-gate)
 
 Hermes runs a second agent without a provider in four places (delegated subagents, the curator pass, the batch runner, the Feishu comment responder). With the gate off they stay provider-less. With `checkpoint_required` armed such a fork arms the same gate and would fail its first compaction with `BLOCKED_MISSING_PREREQUISITE`, so it loads the configured provider, initialized with `agent_context="subagent"` (`platform`, plus `parent_session_id` where the fork has a parent session, tells the shapes apart). The detached review and `/btw` forks are different: they persist nothing, so the gate does not apply to them. Two consequences:
 
@@ -221,7 +221,7 @@ What your provider receives depends on its declared API version. Version 1 provi
 
 Contract tests: `tests/agent/test_pre_compress_checkpoint_contract.py`.
 
-## Setup UX — what a standalone provider keeps
+## [Setup UX — what a standalone provider keeps](#setup-ux--what-a-standalone-provider-keeps)
 
 Every setup surface Hermes gives a bundled provider is driven by files in the provider's own directory, so a provider installed from the plugin catalog keeps all of them:
 
@@ -234,11 +234,11 @@ Every setup surface Hermes gives a bundled provider is driven by files in the pr
 
 Your provider's name, `memory.<name>` config section, data directory and tool names are the contract with existing users. A provider that moves out of core keeps all four; Hermes then installs the catalog plugin automatically for anyone whose `memory.provider` still names it (on `hermes update`, and once at agent start when `security.allow_lazy_installs` is on).
 
-## Config Schema
+## [Config Schema](#config-schema)
 
 `get_config_schema()` returns a list of field descriptors used by `hermes memory setup`:
 
-``` python
+``` min-w-full
 def get_config_schema(self):
     return [
         {
@@ -269,11 +269,11 @@ Minimal vs Full Schema
 
 Every field in `get_config_schema()` is prompted during `hermes memory setup`. Providers with many options should keep the schema minimal — only include fields the user **must** configure (API key, required credentials). Document optional settings in a config file reference (e.g. `$HERMES_HOME/myprovider.json`) rather than prompting for them all during setup. This keeps the setup wizard fast while still supporting advanced configuration. See the [Supermemory provider](https://github.com/supermemoryai/hermes-supermemory) (a plugin catalog entry) for an example — it only prompts for the API key; all other options live in `supermemory.json`.
 
-### Provider-owned storage
+### [Provider-owned storage](#provider-owned-storage)
 
-`config_schema.py` imports its types (`ProviderConfigSchema`, `ProviderField`, the `KIND_*` and `STORAGE_*` constants) from `plugins.memory.config_schema`, the one Hermes module it may import. It defaults to `storage=STORAGE_FLAT_JSON`: core reads and writes `$HERMES_HOME/<name>/config.json` for the panel. A provider whose config has its own layout (several profiles in one file, OAuth tokens beside settings) declares `storage=STORAGE_PROVIDER` and implements two methods; core never opens the file:
+`config_schema.py` imports its types (`ProviderConfigSchema`, `ProviderField`, the `KIND_*` and `STORAGE_*` constants) from `plugins.memory.config_schema`, the one Hermes module it may import. It defaults to `storage=STORAGE_FLAT_JSON`: core reads and writes `$HERMES_HOME/<name>/config.json` for the panel. A provider whose config has its own layout (several agents in one file, OAuth tokens beside settings) declares `storage=STORAGE_PROVIDER` and implements two methods; core never opens the file:
 
-``` python
+``` min-w-full
 def read_config_fields(self, hermes_home: str) -> dict:
     # Stored natives by field key (absent = unset), plus what a blank field resolves to.
     return {"values": {"workspace": "ws1"}, "placeholders": {"aiPeer": "hermes_coder"}}
@@ -287,9 +287,9 @@ def write_config_fields(self, values: dict, hermes_home: str) -> None:
 
 Declaring `storage=STORAGE_PROVIDER` without `write_config_fields` makes a save return 501; a provider that fails to load returns 503; an unknown `storage` value shows no panel and refuses saves.
 
-## Save Config
+## [Save Config](#save-config)
 
-``` python
+``` min-w-full
 def save_config(self, values: dict, hermes_home: str) -> None:
     """Write non-secret config to your native location."""
     import json
@@ -300,9 +300,9 @@ def save_config(self, values: dict, hermes_home: str) -> None:
 
 For env-var-only providers, leave the default no-op.
 
-## Plugin Entry Point
+## [Plugin Entry Point](#plugin-entry-point)
 
-``` python
+``` min-w-full
 def register(ctx) -> None:
     """Called by the memory plugin discovery system."""
     ctx.register_memory_provider(MyMemoryProvider())
@@ -310,7 +310,7 @@ def register(ctx) -> None:
 
 A provider may also expose read-only skills from the same callback. Skills are qualified by the entry-point name and are loaded only when that memory provider is active:
 
-``` python
+``` min-w-full
 from pathlib import Path
 
 SKILLS_DIR = Path(__file__).parent / "skills"
@@ -326,9 +326,9 @@ def register(ctx) -> None:
 
 With the `my-provider` entry point active, the skill is available as `my-provider:maintenance` through `skill_view()`.
 
-## plugin.yaml
+## [plugin.yaml](#pluginyaml)
 
-``` yaml
+``` min-w-full
 name: my-provider
 version: 1.0.0
 description: "Short description of what this provider does."
@@ -336,11 +336,11 @@ hooks:
   - on_session_end    # list hooks you implement
 ```
 
-## Threading Contract
+## [Threading Contract](#threading-contract)
 
-**`sync_turn()` MUST be non-blocking.** If your backend has latency (API calls, LLM processing), run the work in a daemon thread — spawned with `agent.memory_provider.spawn_context_thread`, never a bare `threading.Thread`. Profile isolation (the active `HERMES_HOME`, the per-turn secret scope) lives in `contextvars`, and a plain thread starts with an empty context: under multiplexed profiles it would silently write into the *default* profile's store, and `get_secret()` fails closed there.
+**`sync_turn()` MUST be non-blocking.** If your backend has latency (API calls, LLM processing), run the work in a daemon thread — spawned with `agent.memory_provider.spawn_context_thread`, never a bare `threading.Thread`. Agent isolation (the active `HERMES_HOME`, the per-turn secret scope) lives in `contextvars`, and a plain thread starts with an empty context: under multiplexed agents it would silently write into the *default* agent's store, and `get_secret()` fails closed there.
 
-``` python
+``` min-w-full
 from agent.memory_provider import spawn_context_thread
 
 def sync_turn(self, user_content, assistant_content, *, session_id="", messages=None):
@@ -362,11 +362,11 @@ The same applies to prefetch and writer threads. Small JSON config sidecars (`$H
 
 Cloud providers should document what parts of `messages` are sent off-device. Tool calls and tool results may contain file paths, command output, or other workspace data.
 
-## Profile Isolation
+## [Agent Isolation](#profile-isolation)
 
 All storage paths **must** use the `hermes_home` kwarg from `initialize()`, not hardcoded `~/.hermes`:
 
-``` python
+``` min-w-full
 # CORRECT — profile-scoped, bound on the instance
 def initialize(self, session_id, **kwargs):
     self._data_dir = Path(kwargs["hermes_home"]) / "my-provider"
@@ -375,23 +375,23 @@ def initialize(self, session_id, **kwargs):
 data_dir = Path("~/.hermes/my-provider").expanduser()
 ```
 
-### Multiplexed gateways
+### [Multiplexed gateways](#multiplexed-gateways)
 
-One gateway process can serve several profiles at once, and their turns run concurrently on different threads. Each agent gets its own `MemoryManager` and its own provider instance, initialized for one profile. Your provider must:
+One gateway process can serve several agents at once, and their turns run concurrently on different threads. Each agent gets its own `MemoryManager` and its own provider instance, initialized for one agent. Your provider must:
 
-- **Return a new instance per load.** `register(ctx)` should construct the provider (`ctx.register_memory_provider(MyProvider())`), not hand back a module-level singleton. The manager refuses to initialize an instance that another profile's live manager already bound, on any host that serves several profiles, multiplexed or not, and logs `memory_provider_instance_shared`.
+- **Return a new instance per load.** `register(ctx)` should construct the provider (`ctx.register_memory_provider(MyProvider())`), not hand back a module-level singleton. The manager refuses to initialize an instance that another agent's live manager already bound, on any host that serves several agents, multiplexed or not, and logs `memory_provider_instance_shared`.
 - **Bind from `initialize()`.** Derive every store, path, client, bank and tenant from the `hermes_home` keyword (and secrets read through `get_secret()` during `initialize`), and keep that binding on `self`.
-- **Keep nothing profile-specific at module or class level.** No global "current store", and no rebinding a shared binding on each call. Two profiles' calls interleave, so a per-call rebind races.
+- **Keep nothing agent-specific at module or class level.** No global "current store", and no rebinding a shared binding on each call. Two agents' calls interleave, so a per-call rebind races.
 
-The manager enforces the other half. It runs tool calls and every lifecycle hook (`prefetch`, `queue_prefetch`, `sync_turn`, `on_memory_write`, `on_session_end`, …) only from the profile the instance was initialized for. On a multiplexed gateway a caller that names no profile is refused, and the refusal is logged as `memory_caller_profile_unresolved` in the profile's `errors.log` (`hermes logs errors`) and in `gateway.log`. Background hooks run under the owning profile's `HERMES_HOME`. `handle_tool_call(..., **kwargs)` also receives `hermes_home`, `agent_identity` and `caller_gsk`. They name the profile your instance is already bound to, so you can assert on them, but don't rebind from them.
+The manager enforces the other half. It runs tool calls and every lifecycle hook (`prefetch`, `queue_prefetch`, `sync_turn`, `on_memory_write`, `on_session_end`, …) only from the agent the instance was initialized for. On a multiplexed gateway a caller that names no agent is refused, and the refusal is logged as `memory_caller_profile_unresolved` in the agent's `errors.log` (`hermes logs errors`) and in `gateway.log`. Background hooks run under the owning agent's `HERMES_HOME`. `handle_tool_call(..., **kwargs)` also receives `hermes_home`, `agent_identity` and `caller_gsk`. They name the agent your instance is already bound to, so you can assert on them, but don't rebind from them.
 
-Hermes can't verify a provider's internals. A provider that keeps a process-wide binding still mixes profiles' memories, even with these checks in place.
+Hermes can't verify a provider's internals. A provider that keeps a process-wide binding still mixes agents' memories, even with these checks in place.
 
-## Testing
+## [Testing](#testing)
 
 See `tests/agent/test_memory_provider.py` and adjacent memory tests (`tests/agent/test_memory_session_switch.py`, `tests/agent/test_memory_user_id.py`, `tests/agent/test_memory_provider_init.py`) for end-to-end patterns.
 
-``` python
+``` min-w-full
 from agent.memory_manager import MemoryManager
 
 mgr = MemoryManager()
@@ -407,11 +407,11 @@ mgr.on_session_end([])
 mgr.shutdown_all()
 ```
 
-## Adding CLI Commands
+## [Adding CLI Commands](#adding-cli-commands)
 
 Memory provider plugins can register their own CLI subcommand tree (e.g. `hermes my-provider status`, `hermes my-provider config`). This uses a convention-based discovery system — no changes to core files needed.
 
-### How it works
+### [How it works](#how-it-works)
 
 1.  Add a `cli.py` file to your plugin directory
 2.  Define a `register_cli(subparser)` function that builds the argparse tree
@@ -420,9 +420,9 @@ Memory provider plugins can register their own CLI subcommand tree (e.g. `hermes
 
 **Active-provider gating:** Your CLI commands only appear when your provider is the active `memory.provider` in config. If a user hasn't configured your provider, your commands won't show in `hermes --help`.
 
-### Example
+### [Example](#example)
 
-``` python
+``` min-w-full
 # plugins/memory/my-provider/cli.py
 
 def my_command(args):
@@ -446,13 +446,13 @@ def register_cli(subparser) -> None:
     subparser.set_defaults(func=my_command)
 ```
 
-### Reference implementation
+### [Reference implementation](#reference-implementation)
 
-See the Honcho plugin's [`cli.py`](https://github.com/plastic-labs/honcho/blob/main/hermes-plugin-honcho/cli.py) for a full example with 13 subcommands, cross-profile management (`--target-profile`), and config read/write.
+See the Honcho plugin's [`cli.py`](https://github.com/plastic-labs/honcho/blob/main/hermes-plugin-honcho/cli.py) for a full example with 13 subcommands, cross-agent management (`--target-profile`), and config read/write.
 
-### Directory structure with CLI
+### [Directory structure with CLI](#directory-structure-with-cli)
 
-``` text
+``` min-w-full
 plugins/memory/my-provider/
 ├── __init__.py      # MemoryProvider implementation + register()
 ├── plugin.yaml      # Metadata
@@ -460,15 +460,15 @@ plugins/memory/my-provider/
 └── README.md        # Setup instructions
 ```
 
-## Single Provider Rule
+## [Single Provider Rule](#single-provider-rule)
 
 Only **one** external memory provider can be active at a time. If a user tries to register a second, the MemoryManager rejects it with a warning. This prevents tool schema bloat and conflicting backends.
 
-## `HERMES_HOME` survival contract (what wrappers can rely on)
+## [`HERMES_HOME` survival contract (what wrappers can rely on)](#hermes_home-survival-contract-what-wrappers-can-rely-on)
 
 For wrapper-style providers that keep their runtime in a sidecar venv outside Hermes-managed Python (no dependency surface — no `pyproject.toml`, `pip_dependencies`, or `python_dependencies` — at the scanned plugin root; a `pyproject.toml` belonging solely to an external or nested sidecar is not scanned):
 
-- **Location.** `$HERMES_HOME/plugins/<name>/` is the profile-scoped plugin location, and `HERMES_HOME` follows the active context override, then `$HERMES_HOME`, then the platform default. Propagate `HERMES_HOME` when launching the wrapper or sidecar so profile isolation holds; `MemoryManager.initialize_all` injects the active `hermes_home` into every provider.
-- **Survival.** Ordinary Hermes updates — including managed-venv rebuild/replacement by pm — do not delete or rewrite `$HERMES_HOME/plugins/**`. An installed wrapper directory and its marker file (e.g. `mnemosyne-wrapper.json`) survive. Explicit plugin updates and deletion flows (`hermes uninstall`, `hermes plugins remove`, profile deletion, user deletion) are excluded from this guarantee.
+- **Location.** `$HERMES_HOME/plugins/<name>/` is the agent-scoped plugin location, and `HERMES_HOME` follows the active context override, then `$HERMES_HOME`, then the platform default. Propagate `HERMES_HOME` when launching the wrapper or sidecar so agent isolation holds; `MemoryManager.initialize_all` injects the active `hermes_home` into every provider.
+- **Survival.** Ordinary Hermes updates — including managed-venv rebuild/replacement by pm — do not delete or rewrite `$HERMES_HOME/plugins/**`. An installed wrapper directory and its marker file (e.g. `mnemosyne-wrapper.json`) survive. Explicit plugin updates and deletion flows (`hermes uninstall`, `hermes plugins remove`, agent deletion, user deletion) are excluded from this guarantee.
 - **Sidecar isolation.** A plugin root with no dependency surface never joins the pm workspace dependency union; a resync or venv rebuild neither provisions deps for it nor touches its tree.
 - **Conflicts.** For native shared-venv plugins, an unsatisfiable dependency union fails loudly: the candidate plugin stays unenabled and unimported (the admission authority refuses before publishing config, reporting the plugin identity plus the resolver's reason, with a re-enable/retry path and a machine-readable pm receipt). Dependency resolution does not automatically disable other plugins or run a bisect. Explicit plugin updates, removal, and independent security gates are separate operations.

@@ -1,10 +1,10 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/personality"
-title: "Personality & SOUL.md"
-last_crawled: 2026-12-06
+title: "[Personality & SOUL.md](#personality--soulmd)"
+last_crawled: 2026-12-14
 ---
 
-# Personality & SOUL.md
+# [Personality & SOUL.md](#personality--soulmd)
 
 Hermes Agent's personality is fully customizable. `SOUL.md` is the **primary identity** — it's the first thing in the system prompt and defines who the agent is.
 
@@ -13,21 +13,21 @@ Hermes Agent's personality is fully customizable. `SOUL.md` is the **primary ide
 
 If you want to change who Hermes is — or replace it with an entirely different agent persona — edit `SOUL.md`.
 
-## How SOUL.md works now
+## [How SOUL.md works now](#how-soulmd-works-now)
 
 Hermes now seeds a default `SOUL.md` automatically in:
 
-``` text
+``` min-w-full
 ~/.hermes/SOUL.md
 ```
 
 More precisely, it uses the current instance's `HERMES_HOME`, so if you run Hermes with a custom home directory, it will use:
 
-``` text
+``` min-w-full
 $HERMES_HOME/SOUL.md
 ```
 
-### Important behavior
+### [Important behavior](#important-behavior)
 
 - **SOUL.md is the agent's primary identity.** It occupies slot \#1 in the system prompt, replacing the hardcoded default identity.
 - Hermes creates a starter `SOUL.md` automatically if one does not exist yet
@@ -40,7 +40,7 @@ $HERMES_HOME/SOUL.md
 
 That makes `SOUL.md` a true per-user or per-instance identity, not just an additive layer.
 
-## Why this design
+## [Why this design](#why-this-design)
 
 This keeps personality predictable.
 
@@ -50,21 +50,21 @@ That also makes it easier to teach users:
 
 - "Edit `~/.hermes/SOUL.md` to change Hermes' default personality."
 
-## Where to edit it
+## [Where to edit it](#where-to-edit-it)
 
 For most users:
 
-``` bash
+``` min-w-full
 ~/.hermes/SOUL.md
 ```
 
 If you use a custom home:
 
-``` bash
+``` min-w-full
 $HERMES_HOME/SOUL.md
 ```
 
-## What should go in SOUL.md?
+## [What should go in SOUL.md?](#what-should-go-in-soulmd)
 
 Use it for durable voice and personality guidance, such as:
 
@@ -84,7 +84,7 @@ Use it less for:
 
 Those belong in `AGENTS.md`, not `SOUL.md`.
 
-## Good SOUL.md content
+## [Good SOUL.md content](#good-soulmd-content)
 
 A good SOUL file is:
 
@@ -93,9 +93,9 @@ A good SOUL file is:
 - specific enough to materially shape the voice
 - focused on communication and identity, not task-specific instructions
 
-### Example
+### [Example](#example)
 
-``` markdown
+``` min-w-full
 # Personality
 
 You are a pragmatic senior engineer with strong taste.
@@ -120,7 +120,7 @@ You optimize for truth, clarity, and usefulness over politeness theater.
 - Treat edge cases as part of the design, not cleanup
 ```
 
-## What Hermes injects into the prompt
+## [What Hermes injects into the prompt](#what-hermes-injects-into-the-prompt)
 
 `SOUL.md` content goes directly into slot \#1 of the system prompt — the agent identity position. No wrapper language is added around it.
 
@@ -131,17 +131,17 @@ The content goes through:
 
 If the file is empty, whitespace-only, or cannot be read, Hermes falls back to a built-in default identity ("You are Hermes Agent, built by Nous Research. Be direct: match the length of your reply to the weight of the ask..."). This fallback also applies when `skip_context_files` is set (e.g., in subagent/delegation contexts).
 
-## Security scanning
+## [Security scanning](#security-scanning)
 
 `SOUL.md` is scanned like other context-bearing files for prompt injection patterns before inclusion.
 
 That means you should still keep it focused on persona/voice rather than trying to sneak in strange meta-instructions.
 
-## SOUL.md vs AGENTS.md
+## [SOUL.md vs AGENTS.md](#soulmd-vs-agentsmd)
 
 This is the most important distinction.
 
-### SOUL.md
+### [SOUL.md](#soulmd)
 
 Use for:
 
@@ -151,7 +151,7 @@ Use for:
 - communication defaults
 - personality-level behavior
 
-### AGENTS.md
+### [AGENTS.md](#agentsmd)
 
 Use for:
 
@@ -166,7 +166,7 @@ A useful rule:
 - if it should follow you everywhere, it belongs in `SOUL.md`
 - if it belongs to a project, it belongs in `AGENTS.md`
 
-## SOUL.md vs `/personality`
+## [SOUL.md vs `/personality`](#soulmd-vs-personality)
 
 `SOUL.md` is your durable default personality.
 
@@ -182,7 +182,7 @@ Examples:
 - keep a pragmatic default SOUL, then use `/personality teacher` for a tutoring conversation
 - keep a concise SOUL, then use `/personality creative` for brainstorming
 
-## Built-in personalities
+## [Built-in personalities](#built-in-personalities)
 
 Hermes ships with built-in personalities you can switch to with `/personality`.
 
@@ -203,29 +203,29 @@ Hermes ships with built-in personalities you can switch to with `/personality`.
 | **philosopher** | Deep contemplation on every query            |
 | **hype**        | MAXIMUM ENERGY AND ENTHUSIASM!!!             |
 
-## Switching personalities with commands
+## [Switching personalities with commands](#switching-personalities-with-commands)
 
-### CLI
+### [CLI](#cli)
 
-``` text
+``` min-w-full
 /personality
 /personality concise
 /personality technical
 ```
 
-### Messaging platforms
+### [Messaging platforms](#messaging-platforms)
 
-``` text
+``` min-w-full
 /personality teacher
 ```
 
 These are convenient overlays, but your global `SOUL.md` still gives Hermes its persistent default personality unless the overlay meaningfully changes it.
 
-## Custom personalities in config
+## [Custom personalities in config](#custom-personalities-in-config)
 
 Built-in personalities are always available on every surface (CLI, messaging platforms, TUI, and the desktop app). You can add your own — or override a built-in by reusing its name — in `~/.hermes/config.yaml` under `agent.personalities` (a top-level `personalities:` block works too; `agent.personalities` wins if the same name appears in both).
 
-``` yaml
+``` min-w-full
 agent:
   personalities:
     codereviewer: >
@@ -235,7 +235,7 @@ agent:
 
 Then switch to it with:
 
-``` text
+``` min-w-full
 /personality codereviewer
 ```
 
@@ -243,11 +243,11 @@ In the desktop app you can do the same without editing the file: open an agent's
 
 Your selection is stored as a name in `display.personality`. Personalities never touch `agent.system_prompt` — that field is reserved for a manual system prompt you write yourself, and it applies only when no personality is selected.
 
-## Resetting to the default
+## [Resetting to the default](#resetting-to-the-default)
 
 To cancel the active personality overlay and return to base behavior (your `SOUL.md` persona, plus `agent.system_prompt` if you set one), use any of:
 
-``` text
+``` min-w-full
 /personality none
 /personality default
 /personality neutral
@@ -259,7 +259,7 @@ One-time reset on upgrade
 
 Older Hermes versions saved personality state inconsistently across surfaces, which could re-enable a personality you had previously turned off. On your first run after upgrading, any saved personality selection is reset to `none` once (the migration prints which personality was cleared). Re-enable it with `/personality <name>` if you still want it. Manual `agent.system_prompt` text is never touched.
 
-## Recommended workflow
+## [Recommended workflow](#recommended-workflow)
 
 A strong default setup is:
 
@@ -273,7 +273,7 @@ That gives you:
 - project-specific behavior where it belongs
 - temporary control when needed
 
-## How personality interacts with the full prompt
+## [How personality interacts with the full prompt](#how-personality-interacts-with-the-full-prompt)
 
 At a high level, the prompt stack includes:
 
@@ -288,14 +288,14 @@ At a high level, the prompt stack includes:
 
 `SOUL.md` is the foundation — everything else builds on top of it.
 
-## Related docs
+## [Related docs](#related-docs)
 
 - [Context Files](context-files.md)
 - [Configuration](../configuration.md)
 - [Tips & Best Practices](../../guides/tips.md)
 - [SOUL.md Guide](../../guides/use-soul-with-hermes.md)
 
-## CLI appearance vs conversational personality
+## [CLI appearance vs conversational personality](#cli-appearance-vs-conversational-personality)
 
 Conversational personality and CLI appearance are separate:
 

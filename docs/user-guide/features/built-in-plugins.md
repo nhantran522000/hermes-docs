@@ -1,16 +1,16 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/built-in-plugins"
-title: "Built-in Plugins"
-last_crawled: 2026-12-06
+title: "[Built-in Plugins](#built-in-plugins)"
+last_crawled: 2026-12-14
 ---
 
-# Built-in Plugins
+# [Built-in Plugins](#built-in-plugins)
 
 Hermes ships a small set of plugins bundled with the repository. They live under `<repo>/plugins/<name>/` and load automatically alongside user-installed plugins in `~/.hermes/plugins/`. They use the same plugin surface as third-party plugins — hooks, tools, slash commands — just maintained in-tree.
 
 See the [Plugins](plugins.md) page for the general plugin system, and [Build a Hermes Plugin](../../developer-guide/plugins.md) to write your own.
 
-## How discovery works
+## [How discovery works](#how-discovery-works)
 
 The `PluginManager` scans four sources, in order:
 
@@ -23,17 +23,17 @@ On name collision, later sources win — a user plugin named `disk-cleanup` woul
 
 `plugins/memory/` and `plugins/context_engine/` are deliberately excluded from bundled scanning. Those directories use their own discovery paths because memory providers and context engines are single-select providers configured through `hermes memory setup` / `context.engine` in config.
 
-## Bundled plugins are opt-in
+## [Bundled plugins are opt-in](#bundled-plugins-are-opt-in)
 
 Bundled plugins ship disabled. Discovery finds them (they appear in `hermes plugins list` and the interactive `hermes plugins` UI), but none load until you explicitly enable them:
 
-``` bash
+``` min-w-full
 hermes plugins enable disk-cleanup
 ```
 
 Or via `~/.hermes/config.yaml`:
 
-``` yaml
+``` min-w-full
 plugins:
   enabled:
     - disk-cleanup
@@ -43,12 +43,12 @@ This is the same mechanism user-installed plugins use. Bundled plugins are never
 
 To turn a bundled plugin off again:
 
-``` bash
+``` min-w-full
 hermes plugins disable disk-cleanup
 # or: remove it from plugins.enabled in config.yaml
 ```
 
-## Currently shipped
+## [Currently shipped](#currently-shipped)
 
 The repo ships these bundled plugins under `plugins/`. All are opt-in — enable them via `hermes plugins enable <name>`.
 
@@ -64,7 +64,7 @@ The repo ships these bundled plugins under `plugins/`. All are opt-in — enable
 
 Memory providers (`plugins/memory/*`) and context engines (`plugins/context_engine/*`) are listed separately on [Memory Providers](memory-providers.md) — they're managed through `hermes memory` and `hermes plugins` respectively. The full per-plugin detail for the two long-running hooks-based plugins follows.
 
-### disk-cleanup
+### [disk-cleanup](#disk-cleanup)
 
 Auto-tracks and removes ephemeral files created during sessions — test scripts, temp outputs, cron logs, stale chrome profiles — without requiring the agent to remember to call a tool.
 
@@ -89,7 +89,7 @@ Auto-tracks and removes ephemeral files created during sessions — test scripts
 
 **Slash command** — `/disk-cleanup` available in both CLI and gateway sessions:
 
-``` text
+``` min-w-full
 /disk-cleanup status                     # breakdown + top-10 largest
 /disk-cleanup dry-run                    # preview without deleting
 /disk-cleanup quick                      # run safe cleanup now
@@ -112,7 +112,7 @@ Auto-tracks and removes ephemeral files created during sessions — test scripts
 
 **Disabling again:** `hermes plugins disable disk-cleanup`.
 
-### security-guidance
+### [security-guidance](#security-guidance)
 
 Fast pattern-matched security warnings on file writes. When the agent's `write_file` / `patch` / `skill_manage` calls carry content matching a known-dangerous code pattern — `pickle.load`, `yaml.load` without `SafeLoader`, `eval(`, `os.system`, `subprocess(..., shell=True)`, JS `child_process.exec`, React `dangerouslySetInnerHTML`, raw `.innerHTML =` / `.outerHTML =` / `document.write`, Node `crypto.createCipher`, AES ECB mode, TLS verification disabled, XXE-prone `xml.etree` / `minidom` parsers, `<script src="//..." >` without SRI, `torch.load` without `weights_only=True`, GitHub Actions `${{ github.event.* }}` injection — the plugin appends a `⚠️ Security guidance` block to the tool's result.
 
@@ -134,26 +134,26 @@ The file is still written. The model reads the warning in the next turn's tool m
 
 **What it does not do (yet):** the upstream Anthropic plugin has two more layers — an LLM diff review on each agent turn that touched files, and an agentic commit-time review that traces data flow across files. Neither is ported. The agent can already run those reviews on demand via `delegate_task`.
 
-### Langfuse (moved to the plugin catalog)
+### [Langfuse (moved to the plugin catalog)](#langfuse-moved-to-the-plugin-catalog)
 
 Langfuse tracing is no longer bundled with Hermes. It ships as the official [`langfuse`](https://github.com/NousResearch/hermes-official-plugins/tree/main/langfuse) catalog plugin, with the same hooks, `HERMES_LANGFUSE_*` environment variables and capture modes:
 
-``` bash
+``` min-w-full
 hermes plugins install langfuse
 ```
 
-Profiles that had `observability/langfuse` enabled get the plugin installed and enabled automatically by `hermes update` (or on the first start after updating), and keep tracing to the same Langfuse project. Setup, tuning and capture modes are documented in the [plugin's README](https://github.com/NousResearch/hermes-official-plugins/tree/main/langfuse).
+Agents that had `observability/langfuse` enabled get the plugin installed and enabled automatically by `hermes update` (or on the first start after updating), and keep tracing to the same Langfuse project. Setup, tuning and capture modes are documented in the [plugin's README](https://github.com/NousResearch/hermes-official-plugins/tree/main/langfuse).
 
-### Google Meet and Teams meeting pipeline (moved to the plugin catalog)
+### [Google Meet and Teams meeting pipeline (moved to the plugin catalog)](#google-meet-and-teams-meeting-pipeline-moved-to-the-plugin-catalog)
 
 The Google Meet participant and the Microsoft Teams meeting pipeline are no longer bundled with Hermes. They ship as the official [`google-meet`](https://github.com/NousResearch/hermes-official-plugins/tree/main/google-meet) and [`teams-pipeline`](https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline) catalog plugins. Both stay opt-in — install only the one you want:
 
-``` bash
+``` min-w-full
 hermes plugins install google-meet --enable      # meet_join / meet_status / meet_transcript / meet_leave / meet_say
 hermes plugins install teams-pipeline --enable   # Graph-backed Teams meeting summaries
 ```
 
-Profiles that had `google_meet` or `teams_pipeline` enabled get the matching plugin installed and enabled automatically by `hermes update` (or on the next agent or gateway start). The old names keep working as aliases in `plugins.enabled` / `plugins.disabled`. Tool names, the `google_meet` toolset, the `hermes meet` and `hermes teams-pipeline` commands, the `HERMES_MEET_*` and `MSGRAPH_*` environment variables, `platforms.teams.extra.meeting_pipeline` and the stored data (`workspace/meetings/`, `teams_pipeline_store.json`) are unchanged.
+Agents that had `google_meet` or `teams_pipeline` enabled get the matching plugin installed and enabled automatically by `hermes update` (or on the next agent or gateway start). The old names keep working as aliases in `plugins.enabled` / `plugins.disabled`. Tool names, the `google_meet` toolset, the `hermes meet` and `hermes teams-pipeline` commands, the `HERMES_MEET_*` and `MSGRAPH_*` environment variables, `platforms.teams.extra.meeting_pipeline` and the stored data (`workspace/meetings/`, `teams_pipeline_store.json`) are unchanged.
 
 What the `google-meet` plugin sends off the machine: the bot opens the Meet URL in Playwright's Chromium (Google Meet sees the guest name and the bot's camera and microphone, which are Chromium's fake devices in transcribe mode); captions are scraped from the page into a local `transcript.txt` and reach your model provider only as `meet_transcript` tool output. Realtime mode sends the `meet_say` text (plus the session instructions and voice) to the OpenAI Realtime API and plays the returned speech into the call; meeting audio is never sent to OpenAI. A remote node is reached over a plain WebSocket with a shared token. The plugin's README has the full list with code references.
 
@@ -161,7 +161,7 @@ Known limitation: Hermes runs `on_session_end` after every agent turn, and the p
 
 The `hermes-agent[google-meet]` extra is gone: `hermes plugins install google-meet` installs Playwright and `websockets` itself, and `hermes meet install` still installs Chromium and the audio tools. The [Microsoft Graph webhook adapter](../messaging/msgraph-webhook.md) and the [Teams](../messaging/teams.md) chat platform stay in core; see [Teams meetings](../messaging/teams-meetings.md) for pipeline setup.
 
-### NeMo Relay native integration (migration note)
+### [NeMo Relay native integration (migration note)](#nemo-relay-native-integration-migration-note)
 
 NeMo Relay no longer uses a bundled Hermes plugin. Hermes supports it directly, so do not run `hermes plugins enable observability/nemo_relay`.
 
@@ -171,9 +171,9 @@ Configure Relay middleware or exporters through a standard Relay `plugins.toml`.
 
 The old `HERMES_NEMO_RELAY_ATOF_*` and `HERMES_NEMO_RELAY_ATIF_*` settings no longer configure exporters. When `HERMES_NEMO_RELAY_PLUGINS_TOML` is unset, the gateway warns about remaining legacy variables and `hermes doctor` reports them. Independently discovered Relay user or system exporters still apply.
 
-**Automatic migration.** `hermes update` (and `hermes migrate relay`, or `hermes migrate relay --all-profiles` for every profile home) converts the legacy variables into `<hermes home>/relay-plugins.toml`, sets `HERMES_NEMO_RELAY_PLUGINS_TOML` in that profile's `.env`, and comments the legacy lines out (nothing is deleted). Under a multiplexed gateway every profile home gets its own file. The generated file is validated through Relay before it is written; this is the shape it produces (note the `type = "file"` sink discriminator — a sink without it is rejected):
+**Automatic migration.** `hermes update` (and `hermes migrate relay`, or `hermes migrate relay --all-profiles` for every agent home) converts the legacy variables into `<hermes home>/relay-plugins.toml`, sets `HERMES_NEMO_RELAY_PLUGINS_TOML` in that agent's `.env`, and comments the legacy lines out (nothing is deleted). Under a multiplexed gateway every agent home gets its own file. The generated file is validated through Relay before it is written; this is the shape it produces (note the `type = "file"` sink discriminator — a sink without it is rejected):
 
-``` toml
+``` min-w-full
 version = 1
 
 [[components]]
@@ -212,11 +212,11 @@ unsupported_value = "error"
 
 Then add `HERMES_NEMO_RELAY_PLUGINS_TOML=/home/you/.hermes/relay-plugins.toml` to `.env` and restart the gateway.
 
-#### Session-span segmentation (continuous sessions)
+#### [Session-span segmentation (continuous sessions)](#session-span-segmentation-continuous-sessions)
 
 Relay exports a span when its scope closes. A continuous gateway session can keep its session span open for days even though each turn span exports normally. Optional segmentation rotates only the session scope at a turn boundary:
 
-``` yaml
+``` min-w-full
 gateway:
   telemetry:
     session_segments:
@@ -231,7 +231,7 @@ gateway:
 
 Both defaults preserve one session scope for the full session. Rotated spans retain the same `session_id` and add `hermes.session.segment` plus `hermes.session.segment_reason` (`compaction` or `max_turns`).
 
-### hermes-achievements
+### [hermes-achievements](#hermes-achievements)
 
 Adds a **Steam-style achievements tab to the dashboard** — 60+ collectible, tiered badges generated from your real Hermes session history. Tool-chain feats, debugging patterns, vibe-coding streaks, skill/memory usage, model/provider variety, lifestyle quirks (weekend and night sessions). Originally authored by [@PCinkusz](https://github.com/PCinkusz) as an external plugin; brought in-tree so it stays in lockstep with Hermes feature changes.
 
@@ -282,7 +282,7 @@ Adds a **Steam-style achievements tab to the dashboard** — 60+ collectible, ti
 
 **Opting out:** Delete or rename `plugins/hermes-achievements/dashboard/manifest.json`, or override it with a user plugin of the same name in `~/.hermes/plugins/hermes-achievements/` that ships no dashboard. The plugin's state files under `$HERMES_HOME/plugins/hermes-achievements/` survive — reinstalling preserves your unlock history.
 
-## Adding a bundled plugin
+## [Adding a bundled plugin](#adding-a-bundled-plugin)
 
 Bundled plugins are written exactly like any other Hermes plugin — see [Build a Hermes Plugin](../../developer-guide/plugins.md). The only differences are:
 

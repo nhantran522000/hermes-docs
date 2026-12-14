@@ -1,14 +1,14 @@
 ---
-source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-python-debugpy"
-title: "Python Debugpy"
-last_crawled: 2026-12-06
+source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/software-development/software-development-python-debugpy"
+title: "[Python Debugpy](#python-debugpy)"
+last_crawled: 2026-12-14
 ---
 
-# Python Debugpy
+# [Python Debugpy](#python-debugpy)
 
 Debug Python: pdb REPL + debugpy remote (DAP).
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -21,15 +21,15 @@ Debug Python: pdb REPL + debugpy remote (DAP).
 | Tags | `debugging`, `python`, `pdb`, `debugpy`, `breakpoints`, `dap`, `post-mortem` |
 | Related skills | [`systematic-debugging`](software-development-systematic-debugging.md), [`node-inspect-debugger`](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-node-inspect-debugger) |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# Python Debugger (pdb + debugpy)
+# [Python Debugger (pdb + debugpy)](#python-debugger-pdb--debugpy)
 
-## Overview
+## [Overview](#overview)
 
 Three tools, picked by situation:
 
@@ -41,7 +41,7 @@ Three tools, picked by situation:
 
 **Start with `breakpoint()`.** It's the cheapest thing that works.
 
-## When to Use
+## [When to Use](#when-to-use)
 
 - A test fails and the traceback doesn't reveal why a value is wrong
 - You need to step through a function and watch a collection mutate
@@ -51,7 +51,7 @@ Three tools, picked by situation:
 
 **Don't use for:** things `print()` / `logging.debug` solve in under a minute, or things `pytest -vv --tb=long --showlocals` already reveals.
 
-## pdb Quick Reference
+## [pdb Quick Reference](#pdb-quick-reference)
 
 Inside any pdb prompt (`(Pdb)`):
 
@@ -81,11 +81,11 @@ Inside any pdb prompt (`(Pdb)`):
 
 The `interact` command is the most powerful — you can import anything, inspect complex objects, even call methods that mutate state. Locals are read-only by default; use `!x = 42` from the `(Pdb)` prompt to mutate.
 
-## Recipe 1: Local breakpoint
+## [Recipe 1: Local breakpoint](#recipe-1-local-breakpoint)
 
 Easiest. Edit the file:
 
-``` python
+``` min-w-full
 def compute(x, y):
     result = some_helper(x)
     breakpoint()           # <-- drops into pdb here
@@ -96,35 +96,35 @@ Run the code normally. You land at the `breakpoint()` line with full access to l
 
 **Don't forget to remove `breakpoint()` before committing.** Use `git diff` or `search_files` with `pattern="breakpoint\(\)"`, `file_glob="*.py"`.
 
-## Recipe 2: Launch a script under pdb (no source edits)
+## [Recipe 2: Launch a script under pdb (no source edits)](#recipe-2-launch-a-script-under-pdb-no-source-edits)
 
-``` bash
+``` min-w-full
 python -m pdb path/to/script.py arg1 arg2
 # Lands at first line of script
 (Pdb) b path/to/script.py:42
 (Pdb) c
 ```
 
-## Recipe 3: Debug a pytest test
+## [Recipe 3: Debug a pytest test](#recipe-3-debug-a-pytest-test)
 
 Use `terminal` and the canonical runner for noninteractive diagnostics:
 
-``` bash
+``` min-w-full
 # Show locals in tracebacks without pdb:
 scripts/run_tests.sh tests/path/to/test_file.py --showlocals --tb=long
 ```
 
 `scripts/run_tests.sh` captures each file in a separate subprocess, so `--pdb` or `--trace` cannot provide an interactive prompt there. For an interactive debugger only, use the independent development/test interpreter prepared in Recipe 5 (never a production generation):
 
-``` bash
+``` min-w-full
 .venv/bin/python -m pytest tests/foo_test.py::test_bar --pdb
 ```
 
 This bypasses the hermetic-env guarantees — fine for debugging, but re-run under the wrapper to confirm before pushing.
 
-## Recipe 4: Post-mortem on any exception
+## [Recipe 4: Post-mortem on any exception](#recipe-4-post-mortem-on-any-exception)
 
-``` python
+``` min-w-full
 import pdb, sys
 try:
     run_the_thing()
@@ -134,29 +134,29 @@ except Exception:
 
 Or wrap a whole script:
 
-``` bash
+``` min-w-full
 python -m pdb -c continue script.py
 # When it crashes, pdb catches it and you're in the frame of the exception
 ```
 
 Or set a global hook in a repl/jupyter:
 
-``` python
+``` min-w-full
 import sys
 def excepthook(etype, value, tb):
     import pdb; pdb.post_mortem(tb)
 sys.excepthook = excepthook
 ```
 
-## Recipe 5: Remote debug with debugpy (attach to running process)
+## [Recipe 5: Remote debug with debugpy (attach to running process)](#recipe-5-remote-debug-with-debugpy-attach-to-running-process)
 
 For long-lived processes: Hermes gateway, tui_gateway, a daemon, a process that's already misbehaving and can't be restarted clean.
 
-### Setup
+### [Setup](#setup)
 
-For Hermes, use a separate development checkout and data home, not a live production generation. Follow the [PM developer workflow](https://hermes-agent.nousresearch.com/docs/reference/package-management#developer-workflow) and activate that checkout — PowerShell: `. .\activate.ps1`. The declared `dev` extra includes debugpy, which PM activation does not sync (`all` excludes it). Through `terminal`, build a fresh, caller-owned debug/test environment with the prepared checkout's Python:
+For Hermes, use a separate development checkout and data home, not a live production generation. Follow the [PM developer workflow](https://hermesagent.com/docs/reference/package-management#developer-workflow) and activate that checkout — PowerShell: `. .\activate.ps1`. The declared `dev` extra includes debugpy, which PM activation does not sync (`all` excludes it). Through `terminal`, build a fresh, caller-owned debug/test environment with the prepared checkout's Python:
 
-``` bash
+``` min-w-full
 source ./activate
 python -m pm.build_env --source . --out .venv --group dev --group test
 .venv/bin/python -c "import debugpy; print(debugpy.__file__)"
@@ -164,11 +164,11 @@ python -m pm.build_env --source . --out .venv --group dev --group test
 
 The output must not already exist. Stop its processes and intentionally remove only that disposable environment before rebuilding. Keep the same isolated `HERMES_HOME` for the debug target. `.venv/bin/python` is this explicitly built debug environment, not a guessed application venv, and the patterns below run through it. Do not add debugpy to a running production environment; reproduce there only with an already-prepared debug target or arrange a restart in the development environment.
 
-### Pattern A: Source-edit — process waits for debugger at launch
+### [Pattern A: Source-edit — process waits for debugger at launch](#pattern-a-source-edit--process-waits-for-debugger-at-launch)
 
 Add near the top of the entry point (or inside the function you want to debug):
 
-``` python
+``` min-w-full
 import debugpy
 debugpy.listen(("127.0.0.1", 5678))
 print("debugpy listening on 5678, waiting for client...", flush=True)
@@ -178,40 +178,40 @@ debugpy.breakpoint()       # optional: pause immediately once attached
 
 Start the process; it blocks on `wait_for_client()`.
 
-### Pattern B: No source edit — launch with `-m debugpy`
+### [Pattern B: No source edit — launch with `-m debugpy`](#pattern-b-no-source-edit--launch-with--m-debugpy)
 
-``` bash
+``` min-w-full
 .venv/bin/python -m debugpy --listen 127.0.0.1:5678 --wait-for-client your_script.py arg1
 ```
 
 Equivalent for module entry:
 
-``` bash
+``` min-w-full
 .venv/bin/python -m debugpy --listen 127.0.0.1:5678 --wait-for-client -m your.module
 ```
 
-### Pattern C: Attach to an already-running process
+### [Pattern C: Attach to an already-running process](#pattern-c-attach-to-an-already-running-process)
 
 Needs the PID and debugpy preinstalled in the target's environment:
 
-``` bash
+``` min-w-full
 .venv/bin/python -m debugpy --listen 127.0.0.1:5678 --pid <pid>
 # debugpy injects itself into the process. Then attach a client as below.
 ```
 
 Some kernels/security configs block the ptrace-based injection (`/proc/sys/kernel/yama/ptrace_scope`). Fix with:
 
-``` bash
+``` min-w-full
 echo 0 | sudo tee /proc/sys/kernel/yama/ptrace_scope
 ```
 
-### Connecting a client from the terminal
+### [Connecting a client from the terminal](#connecting-a-client-from-the-terminal)
 
 The easiest terminal-side DAP client is VS Code CLI or a small script. From inside Hermes you have two practical options:
 
 **Option 1: `debugpy`'s own CLI REPL** — not an official feature, but a tiny DAP client script:
 
-``` python
+``` min-w-full
 # ~/.hermes/cache/scratch/dap_client.py
 import socket, json, itertools, time, sys
 
@@ -250,7 +250,7 @@ This is fine for one-off automation but painful as an interactive UX.
 
 **Option 2: Attach from VS Code / Cursor / Zed** — if the user has one open, they can add a `launch.json`:
 
-``` json
+``` min-w-full
 {
   "name": "Attach to Hermes",
   "type": "debugpy",
@@ -269,37 +269,37 @@ For an independently owned Python project, declare `remote-pdb` in that project'
 
 In your code:
 
-``` python
+``` min-w-full
 from remote_pdb import set_trace
 set_trace(host="127.0.0.1", port=4444)   # blocks until connection
 ```
 
 Then from the terminal:
 
-``` bash
+``` min-w-full
 nc 127.0.0.1 4444
 # You get a (Pdb) prompt exactly as if debugging locally.
 ```
 
 `remote-pdb` is the cleanest agent-friendly choice when `debugpy`'s DAP protocol is overkill. Use `debugpy` only when you actually need IDE integration.
 
-## Debugging Hermes-specific Processes
+## [Debugging Hermes-specific Processes](#debugging-hermes-specific-processes)
 
-### Tests
+### [Tests](#tests)
 
 See Recipe 3. The wrapper captures subprocess output, so run pytest directly for interactive pdb.
 
-### `run_agent.py` / CLI — one-shot
+### [`run_agent.py` / CLI — one-shot](#run_agentpy--cli--one-shot)
 
 In the prepared debug checkout, add `breakpoint()` near the suspect line, then run `python hermes`. Control returns to your terminal at the pause point.
 
-### `tui_gateway` subprocess (spawned by `hermes --tui`)
+### [`tui_gateway` subprocess (spawned by `hermes --tui`)](#tui_gateway-subprocess-spawned-by-hermes---tui)
 
 The gateway runs as a child of the Node TUI. Options:
 
 **A. Source-edit the gateway:**
 
-``` python
+``` min-w-full
 # tui_gateway/server.py near the top of serve()
 import debugpy
 debugpy.listen(("127.0.0.1", 5678))
@@ -310,22 +310,22 @@ Start `python hermes --tui` from the prepared debug checkout. The TUI will appea
 
 **B. Use `remote-pdb` at a specific handler:**
 
-``` python
+``` min-w-full
 from remote_pdb import set_trace
 set_trace(host="127.0.0.1", port=4444)   # in the RPC handler you want to trap
 ```
 
 Trigger the matching slash command from the TUI, then `nc 127.0.0.1 4444` in another terminal.
 
-### `_SlashWorker` subprocess
+### [`_SlashWorker` subprocess](#_slashworker-subprocess)
 
 Same pattern — `remote-pdb` with `set_trace()` inside the worker's `exec` path. The worker is persistent across slash commands, so the first trigger blocks until you connect; subsequent slash commands pass through normally unless you re-arm.
 
-### Gateway (`gateway/run.py`)
+### [Gateway (`gateway/run.py`)](#gateway-gatewayrunpy)
 
 Long-lived. Use `remote-pdb` at a handler, or `debugpy` with `--wait-for-client` if you're restarting the gateway anyway.
 
-## Common Pitfalls
+## [Common Pitfalls](#common-pitfalls)
 
 1.  **pdb under a parallel/output-capturing runner silently does nothing.** You won't see the prompt, the test just hangs (true of pytest-xdist and of `scripts/run_tests.sh`'s captured per-file subprocesses). Run pytest directly on a single file for interactive debugging.
 
@@ -333,7 +333,7 @@ Long-lived. Use `remote-pdb` at a handler, or `debugpy` with `--wait-for-client`
 
 3.  **`PYTHONBREAKPOINT=0`** disables all `breakpoint()` calls. Check the env if your breakpoint isn't hitting:
 
-    ``` bash
+    ``` min-w-full
     echo $PYTHONBREAKPOINT
     ```
 
@@ -349,7 +349,7 @@ Long-lived. Use `remote-pdb` at a handler, or `debugpy` with `--wait-for-client`
 
 9.  **Forking / multiprocessing.** pdb does not follow forks. Each child needs its own `breakpoint()` or `set_trace()`. For Hermes subagents, debug one process at a time.
 
-## Verification Checklist
+## [Verification Checklist](#verification-checklist)
 
 - [ ] In the independently built debug environment, confirm: `.venv/bin/python -c "import debugpy; print(debugpy.__version__); print(debugpy.__file__)"`
 - [ ] For remote debug, confirm the port is actually listening: `ss -tlnp | grep 5678`
@@ -357,11 +357,11 @@ Long-lived. Use `remote-pdb` at a handler, or `debugpy` with `--wait-for-client`
 - [ ] `where` / `w` shows the expected call stack
 - [ ] Post-debug cleanup: no stray `breakpoint()` / `set_trace()` in committed code (`search_files` with `pattern="breakpoint\(\)|set_trace\(|debugpy\.listen"`, `file_glob="*.py"`)
 
-## One-Shot Recipes
+## [One-Shot Recipes](#one-shot-recipes)
 
 **"Why is this dict missing a key?"**
 
-``` python
+``` min-w-full
 # add above the KeyError site
 breakpoint()
 # then in pdb:
@@ -372,7 +372,7 @@ breakpoint()
 
 **"This test passes in isolation but fails in the suite."**
 
-``` bash
+``` min-w-full
 scripts/run_tests.sh tests/the_test.py   # confirm it fails under the isolated runner first
 # For interactive debugging, or if it only fails WITH other tests, use the
 # independent development/test interpreter prepared in Recipe 5:
@@ -382,7 +382,7 @@ scripts/run_tests.sh tests/the_test.py   # confirm it fails under the isolated r
 
 **"My async handler deadlocks."**
 
-``` python
+``` min-w-full
 # Add at handler entry
 import remote_pdb; remote_pdb.set_trace(host="127.0.0.1", port=4444)
 ```
@@ -391,7 +391,7 @@ Trigger the handler. `nc 127.0.0.1 4444`, then `w` to see the suspended frame, `
 
 **"Post-mortem on a crash in an Ink child process / subprocess."**
 
-``` bash
+``` min-w-full
 PYTHONFAULTHANDLER=1 python -m pdb -c continue path/to/entrypoint.py
 # On crash, pdb lands at the frame of the exception with full locals
 ```

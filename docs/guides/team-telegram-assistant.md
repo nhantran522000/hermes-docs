@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/team-telegram-assistant"
-title: "Set Up a Team Telegram Assistant"
-last_crawled: 2026-12-06
+title: "[Set Up a Team Telegram Assistant](#set-up-a-team-telegram-assistant)"
+last_crawled: 2026-12-14
 ---
 
-# Set Up a Team Telegram Assistant
+# [Set Up a Team Telegram Assistant](#set-up-a-team-telegram-assistant)
 
 This tutorial walks you through setting up a Telegram bot powered by Hermes Agent that multiple team members can use. By the end, your team will have a shared AI assistant they can message for help with code, research, system administration, and anything else — secured with per-user authorization.
 
-## What We're Building
+## [What We're Building](#what-were-building)
 
 A Telegram bot that:
 
@@ -20,7 +20,7 @@ A Telegram bot that:
 
 ------------------------------------------------------------------------
 
-## Prerequisites
+## [Prerequisites](#prerequisites)
 
 Before starting, make sure you have:
 
@@ -34,7 +34,7 @@ A \$5/month VPS is plenty for running the gateway. Hermes itself is lightweight 
 
 ------------------------------------------------------------------------
 
-## Step 1: Create a Telegram Bot
+## [Step 1: Create a Telegram Bot](#step-1-create-a-telegram-bot)
 
 Every Telegram bot starts with **@BotFather** — Telegram's official bot for creating bots.
 
@@ -47,7 +47,7 @@ Every Telegram bot starts with **@BotFather** — Telegram's official bot for cr
 
 3.  **Copy the bot token** — BotFather replies with something like:
 
-    ``` text
+    ``` min-w-full
     Use this token to access the HTTP API:
     7123456789:AAH1bGciOiJSUzI1NiIsInR5cCI6Ikp...
     ```
@@ -56,25 +56,25 @@ Every Telegram bot starts with **@BotFather** — Telegram's official bot for cr
 
 4.  **Set a description** (optional but recommended):
 
-    ``` text
+    ``` min-w-full
     /setdescription
     ```
 
     Choose your bot, then enter something like:
 
-    ``` text
+    ``` min-w-full
     Team AI assistant powered by Hermes Agent. DM me for help with code, research, debugging, and more.
     ```
 
 5.  **Set bot commands** (optional — gives users a command menu):
 
-    ``` text
+    ``` min-w-full
     /setcommands
     ```
 
     Choose your bot, then paste:
 
-    ``` text
+    ``` min-w-full
     new - Start a fresh conversation
     model - Show or change the AI model
     status - Show session info
@@ -88,23 +88,23 @@ Keep your bot token secret. Anyone with the token can control the bot. If it lea
 
 ------------------------------------------------------------------------
 
-## Step 2: Configure the Gateway
+## [Step 2: Configure the Gateway](#step-2-configure-the-gateway)
 
 You have two options: the interactive setup wizard (recommended) or manual configuration.
 
-### Option A: Interactive Setup (Recommended)
+### [Option A: Interactive Setup (Recommended)](#option-a-interactive-setup-recommended)
 
-``` bash
+``` min-w-full
 hermes gateway setup
 ```
 
 This walks you through everything with arrow-key selection. Pick **Telegram**, paste your bot token, and enter your user ID when prompted.
 
-### Option B: Manual Configuration
+### [Option B: Manual Configuration](#option-b-manual-configuration)
 
 Add these lines to `~/.hermes/.env`:
 
-``` bash
+``` min-w-full
 # Telegram bot token from BotFather
 TELEGRAM_BOT_TOKEN=7123456789:AAH1bGciOiJSUzI1NiIsInR5cCI6Ikp...
 
@@ -112,7 +112,7 @@ TELEGRAM_BOT_TOKEN=7123456789:AAH1bGciOiJSUzI1NiIsInR5cCI6Ikp...
 TELEGRAM_ALLOWED_USERS=123456789
 ```
 
-### Finding Your User ID
+### [Finding Your User ID](#finding-your-user-id)
 
 Your Telegram user ID is a numeric value (not your username). To find it:
 
@@ -126,19 +126,19 @@ Telegram user IDs are permanent numbers like `123456789`. They're different from
 
 ------------------------------------------------------------------------
 
-## Step 3: Start the Gateway
+## [Step 3: Start the Gateway](#step-3-start-the-gateway)
 
-### Quick Test
+### [Quick Test](#quick-test)
 
 Run the gateway in the foreground first to make sure everything works:
 
-``` bash
+``` min-w-full
 hermes gateway
 ```
 
 You should see output like:
 
-``` text
+``` min-w-full
 [Gateway] Starting Hermes Gateway...
 [Gateway] Telegram adapter connected
 [Gateway] Cron scheduler started (tick every 60s)
@@ -146,18 +146,18 @@ You should see output like:
 
 Open Telegram, find your bot, and send it a message. If it replies, you're in business. Press `Ctrl+C` to stop.
 
-### Production: Install as a Service
+### [Production: Install as a Service](#production-install-as-a-service)
 
 For a persistent deployment that survives reboots:
 
-``` bash
+``` min-w-full
 hermes gateway install
 sudo hermes gateway install --system   # Linux only: boot-time system service
 ```
 
 This creates a background service: a user-level **systemd** service on Linux by default, a **launchd** service on macOS, or a boot-time Linux system service if you pass `--system`.
 
-``` bash
+``` min-w-full
 # Linux — manage the default user service
 hermes gateway start
 hermes gateway stop
@@ -175,7 +175,7 @@ sudo hermes gateway status --system
 journalctl -u hermes-gateway -f
 ```
 
-``` bash
+``` min-w-full
 # macOS — manage the service
 hermes gateway start
 hermes gateway stop
@@ -186,9 +186,9 @@ macOS PATH
 
 The launchd plist captures your shell PATH at install time so gateway subprocesses can find tools like Node.js and ffmpeg. If you install new tools later, re-run `hermes gateway install` to update the plist.
 
-### Verify It's Running
+### [Verify It's Running](#verify-its-running)
 
-``` bash
+``` min-w-full
 hermes gateway status
 ```
 
@@ -196,32 +196,32 @@ Then send a test message to your bot on Telegram. You should get a response with
 
 ------------------------------------------------------------------------
 
-## Step 4: Set Up Team Access
+## [Step 4: Set Up Team Access](#step-4-set-up-team-access)
 
 Now let's give your teammates access. There are two approaches.
 
-### Approach A: Static Allowlist
+### [Approach A: Static Allowlist](#approach-a-static-allowlist)
 
 Collect each team member's Telegram user ID (have them message [@userinfobot](https://t.me/userinfobot)) and add them as a comma-separated list:
 
-``` bash
+``` min-w-full
 # In ~/.hermes/.env
 TELEGRAM_ALLOWED_USERS=123456789,987654321,555555555
 ```
 
 Restart the gateway after changes:
 
-``` bash
+``` min-w-full
 hermes gateway stop && hermes gateway start
 ```
 
-### Approach B: DM Pairing (Recommended for Teams)
+### [Approach B: DM Pairing (Recommended for Teams)](#approach-b-dm-pairing-recommended-for-teams)
 
 DM pairing is more flexible — you don't need to collect user IDs upfront. Here's how it works:
 
 1.  **Teammate DMs the bot** — since they're not on the allowlist, the bot replies with a one-time pairing code:
 
-    ``` text
+    ``` min-w-full
     🔐 Pairing code: XKGH5N7P
     Send this code to the bot owner for approval.
     ```
@@ -230,7 +230,7 @@ DM pairing is more flexible — you don't need to collect user IDs upfront. Here
 
 3.  **You approve it** on the server:
 
-    ``` bash
+    ``` min-w-full
     hermes pairing approve telegram XKGH5N7P
     ```
 
@@ -238,7 +238,7 @@ DM pairing is more flexible — you don't need to collect user IDs upfront. Here
 
 **Managing paired users:**
 
-``` bash
+``` min-w-full
 # See all pending and approved users
 hermes pairing list
 
@@ -253,7 +253,7 @@ tip
 
 DM pairing is ideal for teams because you don't need to restart the gateway when adding new users. Approvals take effect immediately.
 
-### Security Considerations
+### [Security Considerations](#security-considerations)
 
 - **Never set `GATEWAY_ALLOW_ALL_USERS=true`** on a bot with terminal access — anyone who finds your bot could run commands on your server
 - Pairing codes expire after **1 hour** and use cryptographic randomness
@@ -263,9 +263,9 @@ DM pairing is ideal for teams because you don't need to restart the gateway when
 
 ------------------------------------------------------------------------
 
-## Step 5: Configure the Bot
+## [Step 5: Configure the Bot](#step-5-configure-the-bot)
 
-### Set a Home Channel
+### [Set a Home Channel](#set-a-home-channel)
 
 A **home channel** is where the bot delivers cron job results and proactive messages. Without one, scheduled tasks have nowhere to send output.
 
@@ -273,18 +273,18 @@ A **home channel** is where the bot delivers cron job results and proactive mess
 
 **Option 2:** Set it manually in `~/.hermes/.env`:
 
-``` bash
+``` min-w-full
 TELEGRAM_HOME_CHANNEL=-1001234567890
 TELEGRAM_HOME_CHANNEL_NAME="Team Updates"
 ```
 
 To find a channel ID, add [@userinfobot](https://t.me/userinfobot) to the group — it will report the group's chat ID.
 
-### Configure Tool Progress Display
+### [Configure Tool Progress Display](#configure-tool-progress-display)
 
 Control how much detail the bot shows when using tools. In `~/.hermes/config.yaml`:
 
-``` yaml
+``` min-w-full
 display:
   tool_progress: new    # off | new | all | verbose
 ```
@@ -298,13 +298,13 @@ display:
 
 Users can also change this per-session with the `/verbose` command in chat.
 
-### Set Up a Personality with SOUL.md
+### [Set Up a Personality with SOUL.md](#set-up-a-personality-with-soulmd)
 
 Customize how the bot communicates by editing `~/.hermes/SOUL.md`:
 
 For a full guide, see [Use SOUL.md with Hermes](use-soul-with-hermes.md).
 
-``` markdown
+``` min-w-full
 # Soul
 You are a helpful team assistant. Be concise and technical.
 Use code blocks for any code. Skip pleasantries — the team
@@ -312,11 +312,11 @@ values directness. When debugging, always ask for error logs
 before guessing at solutions.
 ```
 
-### Add Project Context
+### [Add Project Context](#add-project-context)
 
 If your team works on specific projects, create context files so the bot knows your stack:
 
-``` markdown
+``` min-w-full
 <!-- ~/.hermes/AGENTS.md -->
 # Team Context
 - We use Python 3.12 with FastAPI and SQLAlchemy
@@ -332,15 +332,15 @@ Context files are injected into every session's system prompt. Keep them concise
 
 ------------------------------------------------------------------------
 
-## Step 6: Set Up Scheduled Tasks
+## [Step 6: Set Up Scheduled Tasks](#step-6-set-up-scheduled-tasks)
 
 With the gateway running, you can schedule recurring tasks that deliver results to your team channel.
 
-### Daily Standup Summary
+### [Daily Standup Summary](#daily-standup-summary)
 
 Message the bot on Telegram:
 
-``` text
+``` min-w-full
 Every weekday at 9am, check the GitHub repository at
 github.com/myorg/myproject for:
 1. Pull requests opened/merged in the last 24 hours
@@ -351,17 +351,17 @@ Format as a brief standup-style summary.
 
 The agent creates a cron job automatically and delivers results to the chat where you asked (or the home channel).
 
-### Server Health Check
+### [Server Health Check](#server-health-check)
 
-``` text
+``` min-w-full
 Every 6 hours, check disk usage with 'df -h', memory with 'free -h',
 and Docker container status with 'docker ps'. Report anything unusual —
 partitions above 80%, containers that have restarted, or high memory usage.
 ```
 
-### Managing Scheduled Tasks
+### [Managing Scheduled Tasks](#managing-scheduled-tasks)
 
-``` bash
+``` min-w-full
 # From the CLI
 hermes cron list          # View all scheduled jobs
 hermes cron status        # Check if scheduler is running
@@ -377,13 +377,13 @@ Cron job prompts run in completely fresh sessions with no memory of prior conver
 
 ------------------------------------------------------------------------
 
-## Production Tips
+## [Production Tips](#production-tips)
 
-### Use Docker for Safety
+### [Use Docker for Safety](#use-docker-for-safety)
 
 On a shared team bot, use Docker as the terminal backend so agent commands run in a container instead of on your host:
 
-``` bash
+``` min-w-full
 # In ~/.hermes/.env
 TERMINAL_ENV=docker
 TERMINAL_DOCKER_IMAGE=nousresearch/hermes-sandbox:desktop
@@ -391,7 +391,7 @@ TERMINAL_DOCKER_IMAGE=nousresearch/hermes-sandbox:desktop
 
 Or in `~/.hermes/config.yaml`:
 
-``` yaml
+``` min-w-full
 terminal:
   backend: docker
   container_cpu: 1
@@ -401,9 +401,9 @@ terminal:
 
 This way, even if someone asks the bot to run something destructive, your host system is protected.
 
-### Monitor the Gateway
+### [Monitor the Gateway](#monitor-the-gateway)
 
-``` bash
+``` min-w-full
 # Check if the gateway is running
 hermes gateway status
 
@@ -414,16 +414,16 @@ journalctl --user -u hermes-gateway -f
 tail -f ~/.hermes/logs/gateway.log
 ```
 
-### Keep Hermes Updated
+### [Keep Hermes Updated](#keep-hermes-updated)
 
 From Telegram, send `/update` to the bot — it will pull the latest version and restart. Or from the server:
 
-``` bash
+``` min-w-full
 hermes update
 hermes gateway stop && hermes gateway start
 ```
 
-### Log Locations
+### [Log Locations](#log-locations)
 
 | What | Location |
 |----|----|
@@ -435,7 +435,7 @@ hermes gateway stop && hermes gateway start
 
 ------------------------------------------------------------------------
 
-## Going Further
+## [Going Further](#going-further)
 
 You've got a working team Telegram assistant. Here are some next steps:
 

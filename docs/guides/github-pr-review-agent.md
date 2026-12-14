@@ -1,10 +1,10 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/github-pr-review-agent"
-title: "Tutorial: Build a GitHub PR Review Agent"
-last_crawled: 2026-12-06
+title: "[Tutorial: Build a GitHub PR Review Agent](#tutorial-build-a-github-pr-review-agent)"
+last_crawled: 2026-12-14
 ---
 
-# Tutorial: Build a GitHub PR Review Agent
+# [Tutorial: Build a GitHub PR Review Agent](#tutorial-build-a-github-pr-review-agent)
 
 **The problem:** Your team opens PRs faster than you can review them. PRs sit for days waiting for eyeballs. Junior devs merge bugs because nobody had time to check. You spend your mornings catching up on diffs instead of building.
 
@@ -12,7 +12,7 @@ last_crawled: 2026-12-06
 
 **What you'll build:**
 
-``` text
+``` min-w-full
 ┌───────────────────────────────────────────────────────────────────┐
 │                                                                   │
 │   Cron Timer  ──▶  Hermes Agent  ──▶  GitHub API  ──▶  Review     │
@@ -32,17 +32,19 @@ If you have a public endpoint available, check out [Automated GitHub PR Comments
 
 ------------------------------------------------------------------------
 
-## Prerequisites
+## [Prerequisites](#prerequisites)
 
 - **Hermes Agent installed** — see the [Installation guide](../getting-started/installation.md)
 - **Gateway running** for cron jobs:
-  ``` bash
+
+  ``` min-w-full
   hermes gateway install   # Install as a service
   # or
   hermes gateway           # Run in foreground
   ```
 - **GitHub CLI (`gh`) installed and authenticated**:
-  ``` bash
+
+  ``` min-w-full
   # Install
   brew install gh        # macOS
   sudo apt install gh    # Ubuntu/Debian
@@ -58,17 +60,17 @@ Use `deliver: "local"` to save reviews to `~/.hermes/cron/output/`. Great for te
 
 ------------------------------------------------------------------------
 
-## Step 1: Verify the Setup
+## [Step 1: Verify the Setup](#step-1-verify-the-setup)
 
 Make sure Hermes can access GitHub. Start a chat:
 
-``` bash
+``` min-w-full
 hermes
 ```
 
 Test with a simple command:
 
-``` text
+``` min-w-full
 Run: gh pr list --repo NousResearch/hermes-agent --state open --limit 3
 ```
 
@@ -76,11 +78,11 @@ You should see a list of open PRs. If this works, you're ready.
 
 ------------------------------------------------------------------------
 
-## Step 2: Try a Manual Review
+## [Step 2: Try a Manual Review](#step-2-try-a-manual-review)
 
 Still in the chat, ask Hermes to review a real PR:
 
-``` text
+``` min-w-full
 Review this pull request. Read the diff, check for bugs, security issues,
 and code quality. Be specific about line numbers and quote problematic code.
 
@@ -97,17 +99,17 @@ If you're happy with the quality, time to automate it.
 
 ------------------------------------------------------------------------
 
-## Step 3: Create a Review Skill
+## [Step 3: Create a Review Skill](#step-3-create-a-review-skill)
 
 A skill gives Hermes consistent review guidelines that persist across sessions and cron runs. Without one, review quality varies.
 
-``` bash
+``` min-w-full
 mkdir -p ~/.hermes/skills/code-review
 ```
 
 Create `~/.hermes/skills/code-review/SKILL.md`:
 
-``` markdown
+``` min-w-full
 ---
 name: code-review
 description: Review pull requests for bugs, security issues, and code quality
@@ -142,18 +144,18 @@ Verify it loaded — start `hermes` and you should see `code-review` in the skil
 
 ------------------------------------------------------------------------
 
-## Step 4: Teach It Your Conventions
+## [Step 4: Teach It Your Conventions](#step-4-teach-it-your-conventions)
 
 This is what makes the reviewer actually useful. Start a session and teach Hermes your team's standards:
 
-``` text
+``` min-w-full
 Remember: In our backend repo, we use Python with FastAPI.
 All endpoints must have type annotations and Pydantic models.
 We don't allow raw SQL — only SQLAlchemy ORM.
 Test files go in tests/ and must use pytest fixtures.
 ```
 
-``` text
+``` min-w-full
 Remember: In our frontend repo, we use TypeScript with React.
 No `any` types allowed. All components must have props interfaces.
 We use React Query for data fetching, never useEffect for API calls.
@@ -163,11 +165,11 @@ These memories persist forever — the reviewer will enforce your conventions wi
 
 ------------------------------------------------------------------------
 
-## Step 5: Create the Automated Cron Job
+## [Step 5: Create the Automated Cron Job](#step-5-create-the-automated-cron-job)
 
 Now wire it all together. Create a cron job that runs every 2 hours:
 
-``` bash
+``` min-w-full
 hermes cron create "0 */2 * * *" \
   "Check for new open PRs and review them.
 
@@ -196,11 +198,11 @@ If no new PRs found, say: No new PRs to review." \
 
 Verify it's scheduled:
 
-``` bash
+``` min-w-full
 hermes cron list
 ```
 
-### Other useful schedules
+### [Other useful schedules](#other-useful-schedules)
 
 | Schedule            | When                                  |
 |---------------------|---------------------------------------|
@@ -211,31 +213,31 @@ hermes cron list
 
 ------------------------------------------------------------------------
 
-## Step 6: Run It On Demand
+## [Step 6: Run It On Demand](#step-6-run-it-on-demand)
 
 Don't want to wait for the schedule? Trigger it manually:
 
-``` bash
+``` min-w-full
 hermes cron run pr-review
 ```
 
 Or from within a chat session:
 
-``` text
+``` min-w-full
 /cron run pr-review
 ```
 
 ------------------------------------------------------------------------
 
-## Going Further
+## [Going Further](#going-further)
 
-### Post Reviews Directly to GitHub
+### [Post Reviews Directly to GitHub](#post-reviews-directly-to-github)
 
 Instead of delivering to Telegram, have the agent comment on the PR itself:
 
 Add this to your cron prompt:
 
-``` text
+``` min-w-full
 After reviewing, post your review:
 - For issues: gh pr review NUMBER --repo REPO --comment --body "YOUR_REVIEW"
 - For critical issues: gh pr review NUMBER --repo REPO --request-changes --body "YOUR_REVIEW"
@@ -246,11 +248,11 @@ caution
 
 Make sure `gh` has a token with `repo` scope. Reviews are posted as whoever `gh` is authenticated as.
 
-### Weekly PR Dashboard
+### [Weekly PR Dashboard](#weekly-pr-dashboard)
 
 Create a Monday morning overview of all your repos:
 
-``` bash
+``` min-w-full
 hermes cron create "0 9 * * 1" \
   "Generate a weekly PR dashboard:
 - myorg/backend-api
@@ -268,41 +270,41 @@ Format as a clean summary." \
   --deliver telegram
 ```
 
-### Multi-Repo Monitoring
+### [Multi-Repo Monitoring](#multi-repo-monitoring)
 
 Scale up by adding more repos to the prompt. The agent processes them sequentially — no extra setup needed.
 
 ------------------------------------------------------------------------
 
-## Troubleshooting
+## [Troubleshooting](#troubleshooting)
 
-### "gh: command not found"
+### ["gh: command not found"](#gh-command-not-found)
 
 The gateway runs in a minimal environment. Ensure `gh` is in the system PATH and restart the gateway.
 
-### Reviews are too generic
+### [Reviews are too generic](#reviews-are-too-generic)
 
 1.  Add the `code-review` skill (Step 3)
 2.  Teach Hermes your conventions via memory (Step 4)
 3.  The more context it has about your stack, the better the reviews
 
-### Cron job doesn't run
+### [Cron job doesn't run](#cron-job-doesnt-run)
 
-``` bash
+``` min-w-full
 hermes gateway status    # Is the gateway running?
 hermes cron list         # Is the job enabled?
 ```
 
-### Rate limits
+### [Rate limits](#rate-limits)
 
 GitHub allows 5,000 API requests/hour for authenticated users. Each PR review uses ~3-5 requests (list + diff + optional comments). Even reviewing 100 PRs/day stays well within limits.
 
 ------------------------------------------------------------------------
 
-## What's Next?
+## [What's Next?](#whats-next)
 
 - **[Webhook-Based PR Reviews](webhook-github-pr-review.md)** — get instant reviews when PRs are opened (requires a public endpoint)
 - **[Daily Briefing Bot](daily-briefing-bot.md)** — combine PR reviews with your morning news digest
 - **[Build a Plugin](../developer-guide/plugins.md)** — wrap the review logic into a shareable plugin
-- **[Profiles](../user-guide/profiles.md)** — run a dedicated reviewer profile with its own memory and config
+- **[Agents](../user-guide/profiles.md)** — run a dedicated reviewer agent with its own memory and config
 - **[Fallback Providers](../user-guide/features/fallback-providers.md)** — ensure reviews run even when one provider is down

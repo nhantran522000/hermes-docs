@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/creative/creative-comfyui"
-title: "Comfyui"
-last_crawled: 2026-12-06
+title: "[Comfyui](#comfyui)"
+last_crawled: 2026-12-14
 ---
 
-# Comfyui
+# [Comfyui](#comfyui)
 
 Generate images, video, and audio via diffusion workflows.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -20,17 +20,17 @@ Generate images, video, and audio via diffusion workflows.
 | Platforms | macos, linux, windows |
 | Tags | `comfyui`, `image-generation`, `stable-diffusion`, `flux`, `sd3`, `wan-video`, `hunyuan-video`, `creative`, `generative-ai`, `video-generation` |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# ComfyUI
+# [ComfyUI](#comfyui-1)
 
 Generate images, video, audio, and 3D content through ComfyUI using the official `comfy-cli` for setup/lifecycle and direct REST/WebSocket API for workflow execution.
 
-## What's in this skill
+## [What's in this skill](#whats-in-this-skill)
 
 **Reference docs (`references/`):**
 
@@ -57,7 +57,7 @@ Generate images, video, audio, and 3D content through ComfyUI using the official
 
 **Example workflows (`workflows/`):** SD 1.5, SDXL, Flux Dev, SDXL img2img, SDXL inpaint, ESRGAN upscale, AnimateDiff video, Wan T2V. See `workflows/README.md`.
 
-## When to Use
+## [When to Use](#when-to-use)
 
 - User asks to generate images with Stable Diffusion, SDXL, Flux, SD3, etc.
 - User wants to run a specific ComfyUI workflow file
@@ -66,9 +66,9 @@ Generate images, video, audio, and 3D content through ComfyUI using the official
 - User asks to manage ComfyUI queue, check models, or install custom nodes
 - User wants video/audio/3D generation via AnimateDiff, Hunyuan, Wan, AudioCraft, etc.
 
-## Architecture: Two Layers
+## [Architecture: Two Layers](#architecture-two-layers)
 
-``` text
+``` min-w-full
 ┌─────────────────────────────────────────────────────┐
 │ Layer 1: comfy-cli (official lifecycle tool)        │
 │   Setup, server lifecycle, custom nodes, models     │
@@ -85,11 +85,11 @@ Generate images, video, audio, and 3D content through ComfyUI using the official
 
 **Why two layers?** The official CLI is excellent for installation and server management but has minimal workflow execution support. The REST/WS API fills that gap — the scripts handle param injection, execution monitoring, and output download that the CLI doesn't do.
 
-## Quick Start
+## [Quick Start](#quick-start)
 
-### Detect environment
+### [Detect environment](#detect-environment)
 
-``` bash
+``` min-w-full
 # What's available?
 command -v comfy >/dev/null 2>&1 && echo "comfy-cli: installed"
 curl -s http://127.0.0.1:8188/system_stats 2>/dev/null && echo "server: running"
@@ -100,16 +100,16 @@ python scripts/hardware_check.py
 
 If nothing is installed, see **Setup & Onboarding** below — but always run the hardware check first.
 
-### One-line health check
+### [One-line health check](#one-line-health-check)
 
-``` bash
+``` min-w-full
 python scripts/health_check.py
 # → JSON: comfy_cli on PATH? server reachable? at least one checkpoint? smoke-test passes?
 ```
 
-## Core Workflow
+## [Core Workflow](#core-workflow)
 
-### Step 1: Get a workflow JSON in API format
+### [Step 1: Get a workflow JSON in API format](#step-1-get-a-workflow-json-in-api-format)
 
 Workflows must be in API format (each node has `class_type`). They come from:
 
@@ -119,9 +119,9 @@ Workflows must be in API format (each node has `class_type`). They come from:
 
 Editor format (top-level `nodes` and `links` arrays) is **not directly executable**. The scripts detect this and tell you to re-export.
 
-### Step 2: See what's controllable
+### [Step 2: See what's controllable](#step-2-see-whats-controllable)
 
-``` bash
+``` min-w-full
 python scripts/extract_schema.py workflow_api.json --summary-only
 # → {"parameter_count": 12, "has_negative_prompt": true, "has_seed": true, ...}
 
@@ -129,9 +129,9 @@ python scripts/extract_schema.py workflow_api.json
 # → full schema with parameters, model deps, embedding refs
 ```
 
-### Step 3: Run with parameters
+### [Step 3: Run with parameters](#step-3-run-with-parameters)
 
-``` bash
+``` min-w-full
 # Local (defaults to http://127.0.0.1:8188)
 python scripts/run_workflow.py \
   --workflow workflow_api.json \
@@ -168,11 +168,11 @@ python scripts/run_batch.py \
 
 `-1` for `seed` (or omitting it with `--randomize-seed`) generates a fresh random seed per run.
 
-### Step 4: Present results
+### [Step 4: Present results](#step-4-present-results)
 
 The scripts emit JSON to stdout describing every output file:
 
-``` json
+``` min-w-full
 {
   "status": "success",
   "prompt_id": "abc-123",
@@ -183,7 +183,7 @@ The scripts emit JSON to stdout describing every output file:
 }
 ```
 
-## Decision Tree
+## [Decision Tree](#decision-tree)
 
 | User says | Tool | Command |
 |----|----|----|
@@ -210,13 +210,13 @@ The scripts emit JSON to stdout describing every output file:
 | "cancel that" | REST | `curl -X POST http://HOST:8188/interrupt` |
 | "free GPU memory" | REST | `curl -X POST http://HOST:8188/free` |
 
-## Setup & Onboarding
+## [Setup & Onboarding](#setup--onboarding)
 
 When a user asks to set up ComfyUI, **the FIRST thing to do is ask whether they want Comfy Cloud (hosted, zero install, API key) or Local (install ComfyUI on their machine)**. Don't start running install commands or hardware checks until they've answered.
 
 **Official docs:** [https://docs.comfy.org/installation](https://docs.comfy.org/installation) **CLI docs:** [https://docs.comfy.org/comfy-cli/getting-started](https://docs.comfy.org/comfy-cli/getting-started) **Cloud docs:** [https://docs.comfy.org/get_started/cloud](https://docs.comfy.org/get_started/cloud) **Cloud API:** [https://docs.comfy.org/development/cloud/overview](https://docs.comfy.org/development/cloud/overview)
 
-### Step 0: Ask Local vs Cloud (ALWAYS FIRST)
+### [Step 0: Ask Local vs Cloud (ALWAYS FIRST)](#step-0-ask-local-vs-cloud-always-first)
 
 Suggested script:
 
@@ -237,9 +237,9 @@ Routing:
 - **Local** → run hardware check first, then pick a path from Paths B–E based on the verdict.
 - **Unsure** → run the hardware check and let the verdict decide.
 
-### Step 1: Verify Hardware (ONLY if user chose local)
+### [Step 1: Verify Hardware (ONLY if user chose local)](#step-1-verify-hardware-only-if-user-chose-local)
 
-``` bash
+``` min-w-full
 python scripts/hardware_check.py --json
 # Optional: also probe `torch` for actual CUDA/MPS:
 python scripts/hardware_check.py --json --check-pytorch
@@ -255,7 +255,7 @@ The script also surfaces `wsl: true` (WSL2 with NVIDIA passthrough) and `rosetta
 
 If verdict is `cloud` but the user wants local, do not proceed silently. Show the `notes` array verbatim and ask whether they want to (a) switch to Cloud or (b) force a local install (will OOM or be unusably slow on modern models).
 
-### Choosing an Installation Path
+### [Choosing an Installation Path](#choosing-an-installation-path)
 
 Use the hardware check first. The table below is the fallback for when the user has already told you their hardware:
 
@@ -271,7 +271,7 @@ Use the hardware check first. The table below is the fallback for when the user 
 
 For the fully automated path (hardware check → install → launch → verify):
 
-``` bash
+``` min-w-full
 bash scripts/comfyui_setup.sh
 # Or with overrides:
 bash scripts/comfyui_setup.sh --m-series --port=8190 --workspace=/data/comfy
@@ -281,7 +281,7 @@ It runs `hardware_check.py` internally, refuses to install locally when the verd
 
 ------------------------------------------------------------------------
 
-### Path A: Comfy Cloud (No Local Install)
+### [Path A: Comfy Cloud (No Local Install)](#path-a-comfy-cloud-no-local-install)
 
 For users without a capable GPU or who want zero setup. Hosted on RTX 6000 Pro.
 
@@ -290,11 +290,13 @@ For users without a capable GPU or who want zero setup. Hosted on RTX 6000 Pro.
 1.  Sign up at [https://comfy.org/cloud](https://comfy.org/cloud)
 2.  Generate an API key at [https://platform.comfy.org/login](https://platform.comfy.org/login)
 3.  Set the key:
-    ``` bash
+
+    ``` min-w-full
     export COMFY_CLOUD_API_KEY="your-comfyui-key"
     ```
 4.  Run workflows:
-    ``` bash
+
+    ``` min-w-full
     python scripts/run_workflow.py \
       --workflow workflows/flux_dev_txt2img.json \
       --args '{"prompt": "..."}' \
@@ -306,7 +308,7 @@ For users without a capable GPU or who want zero setup. Hosted on RTX 6000 Pro.
 
 ------------------------------------------------------------------------
 
-### Path B: ComfyUI Desktop (Windows / macOS)
+### [Path B: ComfyUI Desktop (Windows / macOS)](#path-b-comfyui-desktop-windows--macos)
 
 One-click installer for non-technical users. Currently Beta.
 
@@ -319,7 +321,7 @@ Linux is **not supported** for Desktop — use Path D.
 
 ------------------------------------------------------------------------
 
-### Path C: ComfyUI Portable (Windows Only)
+### [Path C: ComfyUI Portable (Windows Only)](#path-c-comfyui-portable-windows-only)
 
 **Docs:** [https://docs.comfy.org/installation/comfyui_portable_windows](https://docs.comfy.org/installation/comfyui_portable_windows)
 
@@ -327,15 +329,15 @@ Download from [https://github.com/comfyanonymous/ComfyUI/releases](https://githu
 
 ------------------------------------------------------------------------
 
-### Path D: comfy-cli (All Platforms — Recommended for Agents)
+### [Path D: comfy-cli (All Platforms — Recommended for Agents)](#path-d-comfy-cli-all-platforms--recommended-for-agents)
 
 The official CLI is the best path for headless/automated setups.
 
 **Docs:** [https://docs.comfy.org/comfy-cli/getting-started](https://docs.comfy.org/comfy-cli/getting-started)
 
-#### Install comfy-cli
+#### [Install comfy-cli](#install-comfy-cli)
 
-``` bash
+``` min-w-full
 # Recommended:
 pipx install comfy-cli
 # Or use uvx without installing:
@@ -346,13 +348,13 @@ pip install --user comfy-cli
 
 Disable analytics non-interactively:
 
-``` bash
+``` min-w-full
 comfy --skip-prompt tracking disable
 ```
 
-#### Install ComfyUI
+#### [Install ComfyUI](#install-comfyui)
 
-``` bash
+``` min-w-full
 comfy --skip-prompt install --nvidia              # NVIDIA (CUDA)
 comfy --skip-prompt install --amd                 # AMD (ROCm, Linux)
 comfy --skip-prompt install --m-series            # Apple Silicon (MPS)
@@ -362,9 +364,9 @@ comfy --skip-prompt install --nvidia --fast-deps  # uv-based dep resolution
 
 Default location: `~/comfy/ComfyUI` (Linux), `~/Documents/comfy/ComfyUI` (macOS/Win). Override with `comfy --workspace /custom/path install`.
 
-#### Launch / verify
+#### [Launch / verify](#launch--verify)
 
-``` bash
+``` min-w-full
 comfy launch --background                       # background daemon on :8188
 comfy launch -- --listen 0.0.0.0 --port 8190    # LAN-accessible custom port
 curl -s http://127.0.0.1:8188/system_stats      # health check
@@ -372,13 +374,13 @@ curl -s http://127.0.0.1:8188/system_stats      # health check
 
 ------------------------------------------------------------------------
 
-### Path E: Manual Install (Advanced / Unsupported Hardware)
+### [Path E: Manual Install (Advanced / Unsupported Hardware)](#path-e-manual-install-advanced--unsupported-hardware)
 
 For Ascend NPU, Cambricon MLU, Intel Arc, or other unsupported hardware.
 
 **Docs:** [https://docs.comfy.org/installation/manual_install](https://docs.comfy.org/installation/manual_install)
 
-``` bash
+``` min-w-full
 git clone https://github.com/comfyanonymous/ComfyUI.git
 cd ComfyUI
 pip install torch torchvision torchaudio --extra-index-url https://download.pytorch.org/whl/cu130
@@ -388,9 +390,9 @@ python main.py
 
 ------------------------------------------------------------------------
 
-### Post-Install: Download Models
+### [Post-Install: Download Models](#post-install-download-models)
 
-``` bash
+``` min-w-full
 # SDXL (general purpose, ~6.5 GB)
 comfy model download \
   --url "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/resolve/main/sd_xl_base_1.0.safetensors" \
@@ -415,9 +417,9 @@ CIVITAI_API_TOKEN="$CIVITAI_API_TOKEN" comfy model download \
 
 List installed: `comfy model list`.
 
-### Post-Install: Install Custom Nodes
+### [Post-Install: Install Custom Nodes](#post-install-install-custom-nodes)
 
-``` bash
+``` min-w-full
 comfy node install comfyui-impact-pack             # popular utility pack
 comfy node install comfyui-animatediff-evolved     # video generation
 comfy node install comfyui-controlnet-aux          # ControlNet preprocessors
@@ -426,9 +428,9 @@ comfy node update all
 comfy node install-deps --workflow=workflow.json   # install everything a workflow needs
 ```
 
-### Post-Install: Verify
+### [Post-Install: Verify](#post-install-verify)
 
-``` bash
+``` min-w-full
 python scripts/health_check.py
 # → comfy_cli on PATH? server reachable? checkpoints? smoke test?
 
@@ -441,11 +443,11 @@ python scripts/run_workflow.py \
   --output-dir ./test-outputs
 ```
 
-## Image Upload (img2img / Inpainting)
+## [Image Upload (img2img / Inpainting)](#image-upload-img2img--inpainting)
 
 The simplest way is to use `--input-image` with `run_workflow.py`:
 
-``` bash
+``` min-w-full
 python scripts/run_workflow.py \
   --workflow workflows/sdxl_img2img.json \
   --input-image image=./photo.png \
@@ -454,7 +456,7 @@ python scripts/run_workflow.py \
 
 The flag uploads `photo.png`, then injects its server-side filename into whatever schema parameter is named `image`. For inpainting, pass both:
 
-``` bash
+``` min-w-full
 python scripts/run_workflow.py \
   --workflow workflows/sdxl_inpaint.json \
   --input-image image=./photo.png \
@@ -464,7 +466,7 @@ python scripts/run_workflow.py \
 
 Manual upload via REST:
 
-``` bash
+``` min-w-full
 curl -X POST "http://127.0.0.1:8188/upload/image" \
   -F "image=@photo.png" -F "type=input" -F "overwrite=true"
 # Returns: {"name": "photo.png", "subfolder": "", "type": "input"}
@@ -475,7 +477,7 @@ curl -X POST "https://cloud.comfy.org/api/upload/image" \
   -F "image=@photo.png" -F "type=input" -F "overwrite=true"
 ```
 
-## Cloud Specifics
+## [Cloud Specifics](#cloud-specifics)
 
 - **Base URL:** `https://cloud.comfy.org`
 - **Auth:** `X-API-Key` header (or `?token=KEY` for WebSocket)
@@ -489,9 +491,9 @@ curl -X POST "https://cloud.comfy.org/api/upload/image" \
   - `subfolder` is accepted on uploads but ignored — cloud has a flat namespace.
 - **Concurrent jobs:** Free/Standard: 1, Creator: 3, Pro: 5. Extras queue automatically. Use `run_batch.py --parallel N` to saturate your tier.
 
-## Queue & System Management
+## [Queue & System Management](#queue--system-management)
 
-``` bash
+``` min-w-full
 # Local
 curl -s http://127.0.0.1:8188/queue | python -m json.tool
 curl -X POST http://127.0.0.1:8188/queue -d '{"clear": true}'    # cancel pending
@@ -504,7 +506,7 @@ curl -X POST http://127.0.0.1:8188/free \
 python scripts/fetch_logs.py --tail-queue --host https://cloud.comfy.org
 ```
 
-## Pitfalls
+## [Pitfalls](#pitfalls)
 
 1.  **API format required** — every script and the `/api/prompt` endpoint expect API-format workflow JSON. The scripts detect editor format (top-level `nodes` and `links` arrays) and tell you to re-export via "Workflow → Export (API)" (newer UI) or "Save (API Format)" (older UI).
 
@@ -528,7 +530,7 @@ python scripts/fetch_logs.py --tail-queue --host https://cloud.comfy.org
 
 11. **`tracking` prompt** — first run of `comfy` may prompt for analytics. Use `comfy --skip-prompt tracking disable` to skip non-interactively. `comfyui_setup.sh` does this for you.
 
-## Verification Checklist
+## [Verification Checklist](#verification-checklist)
 
 Use `python scripts/health_check.py` to run the whole list at once. Manual:
 

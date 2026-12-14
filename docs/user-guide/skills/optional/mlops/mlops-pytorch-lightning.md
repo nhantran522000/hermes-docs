@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mlops/mlops-pytorch-lightning"
-title: "Pytorch Lightning"
-last_crawled: 2026-12-06
+title: "[Pytorch Lightning](#pytorch-lightning)"
+last_crawled: 2026-12-14
 ---
 
-# Pytorch Lightning
+# [Pytorch Lightning](#pytorch-lightning)
 
 Clean training loops with built-in distributed support.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -21,27 +21,27 @@ Clean training loops with built-in distributed support.
 | Platforms | linux, macos, windows |
 | Tags | `PyTorch Lightning`, `Training Framework`, `Distributed Training`, `DDP`, `FSDP`, `DeepSpeed`, `High-Level API`, `Callbacks`, `Best Practices`, `Scalable` |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# PyTorch Lightning - High-Level Training Framework
+# [PyTorch Lightning - High-Level Training Framework](#pytorch-lightning---high-level-training-framework)
 
-## Quick start
+## [Quick start](#quick-start)
 
 PyTorch Lightning organizes PyTorch code to eliminate boilerplate while maintaining flexibility.
 
 **Installation**:
 
-``` bash
+``` min-w-full
 pip install lightning
 ```
 
 **Convert PyTorch to Lightning** (3 steps):
 
-``` python
+``` min-w-full
 import lightning as L
 import torch
 from torch import nn
@@ -86,13 +86,13 @@ trainer.fit(model, train_loader)
 - Logging
 - Progress bars
 
-## Common workflows
+## [Common workflows](#common-workflows)
 
-### Workflow 1: From PyTorch to Lightning
+### [Workflow 1: From PyTorch to Lightning](#workflow-1-from-pytorch-to-lightning)
 
 **Original PyTorch code**:
 
-``` python
+``` min-w-full
 model = MyModel()
 optimizer = torch.optim.Adam(model.parameters())
 model.to('cuda')
@@ -108,7 +108,7 @@ for epoch in range(max_epochs):
 
 **Lightning version**:
 
-``` python
+``` min-w-full
 class LitModel(L.LightningModule):
     def __init__(self):
         super().__init__()
@@ -128,9 +128,9 @@ trainer.fit(LitModel(), train_loader)
 
 **Benefits**: 40+ lines → 15 lines, no device management, automatic distributed
 
-### Workflow 2: Validation and testing
+### [Workflow 2: Validation and testing](#workflow-2-validation-and-testing)
 
-``` python
+``` min-w-full
 class LitModel(L.LightningModule):
     def __init__(self):
         super().__init__()
@@ -174,9 +174,9 @@ trainer.test(model, test_loader)
 - Metrics logged to TensorBoard
 - Best model checkpointing based on val_loss
 
-### Workflow 3: Distributed training (DDP)
+### [Workflow 3: Distributed training (DDP)](#workflow-3-distributed-training-ddp)
 
-``` python
+``` min-w-full
 # Same code as single GPU!
 model = LitModel()
 
@@ -192,7 +192,7 @@ trainer.fit(model, train_loader)
 
 **Launch**:
 
-``` bash
+``` min-w-full
 # Single command, Lightning handles the rest
 python train.py
 ```
@@ -203,9 +203,9 @@ python train.py
 - Gradient synchronization
 - Multi-node support (just set `num_nodes=2`)
 
-### Workflow 4: Callbacks for monitoring
+### [Workflow 4: Callbacks for monitoring](#workflow-4-callbacks-for-monitoring)
 
-``` python
+``` min-w-full
 from lightning.pytorch.callbacks import ModelCheckpoint, EarlyStopping, LearningRateMonitor
 
 # Create callbacks
@@ -239,9 +239,9 @@ trainer.fit(model, train_loader, val_loader)
 - Stops early if no improvement for 5 epochs
 - Logs learning rate to TensorBoard
 
-### Workflow 5: Learning rate scheduling
+### [Workflow 5: Learning rate scheduling](#workflow-5-learning-rate-scheduling)
 
-``` python
+``` min-w-full
 class LitModel(L.LightningModule):
     # ... (training_step, etc.)
 
@@ -269,7 +269,7 @@ trainer = L.Trainer(max_epochs=100)
 trainer.fit(model, train_loader)
 ```
 
-## When to use vs alternatives
+## [When to use vs alternatives](#when-to-use-vs-alternatives)
 
 **Use PyTorch Lightning when**:
 
@@ -294,13 +294,13 @@ trainer.fit(model, train_loader)
 - **Raw PyTorch**: Maximum control, learning purposes
 - **Keras**: TensorFlow ecosystem
 
-## Common issues
+## [Common issues](#common-issues)
 
 **Issue: Loss not decreasing**
 
 Check data and model setup:
 
-``` python
+``` min-w-full
 # Add to training_step
 def training_step(self, batch, batch_idx):
     if batch_idx == 0:
@@ -314,7 +314,7 @@ def training_step(self, batch, batch_idx):
 
 Reduce batch size or use gradient accumulation:
 
-``` python
+``` min-w-full
 trainer = L.Trainer(
     accumulate_grad_batches=4,  # Effective batch = batch_size × 4
     precision='bf16'  # Or 'fp16', reduces memory 50%
@@ -325,7 +325,7 @@ trainer = L.Trainer(
 
 Ensure you pass val_loader:
 
-``` python
+``` min-w-full
 # WRONG
 trainer.fit(model, train_loader)
 
@@ -337,7 +337,7 @@ trainer.fit(model, train_loader, val_loader)
 
 Lightning auto-detects GPUs. Explicitly set devices:
 
-``` python
+``` min-w-full
 # Test on CPU first
 trainer = L.Trainer(accelerator='cpu', devices=1)
 
@@ -345,7 +345,7 @@ trainer = L.Trainer(accelerator='cpu', devices=1)
 trainer = L.Trainer(accelerator='gpu', devices=1)
 ```
 
-## Advanced topics
+## [Advanced topics](#advanced-topics)
 
 **Callbacks**: See [references/callbacks.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/pytorch-lightning/references/callbacks.md) for EarlyStopping, ModelCheckpoint, custom callbacks, and callback hooks.
 
@@ -353,7 +353,7 @@ trainer = L.Trainer(accelerator='gpu', devices=1)
 
 **Hyperparameter tuning**: See [references/hyperparameter-tuning.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/pytorch-lightning/references/hyperparameter-tuning.md) for integration with Optuna, Ray Tune, and WandB sweeps.
 
-## Hardware requirements
+## [Hardware requirements](#hardware-requirements)
 
 - **CPU**: Works (good for debugging)
 - **Single GPU**: Works
@@ -369,7 +369,7 @@ trainer = L.Trainer(accelerator='gpu', devices=1)
 - BF16 (A100/H100, recommended)
 - FP8 (H100)
 
-## Resources
+## [Resources](#resources)
 
 - Docs: [https://lightning.ai/docs/pytorch/stable/](https://lightning.ai/docs/pytorch/stable/)
 - GitHub: [https://github.com/Lightning-AI/pytorch-lightning](https://github.com/Lightning-AI/pytorch-lightning) ⭐ 29,000+

@@ -1,10 +1,10 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/slack"
-title: "Slack Setup"
-last_crawled: 2026-12-06
+title: "[Slack Setup](#slack-setup)"
+last_crawled: 2026-12-14
 ---
 
-# Slack Setup
+# [Slack Setup](#slack-setup)
 
 Connect Hermes Agent to Slack as a bot using Socket Mode. Socket Mode uses WebSockets instead of public HTTP endpoints, so your Hermes instance doesn't need to be publicly accessible — it works behind firewalls, on your laptop, or on a private server.
 
@@ -12,7 +12,7 @@ Classic Slack Apps Deprecated
 
 Classic Slack apps (using RTM API) were **fully deprecated in March 2025**. Hermes uses the modern Bolt SDK with Socket Mode. If you have an old classic app, you must create a new one following the steps below.
 
-## Overview
+## [Overview](#overview)
 
 | Component | Value |
 |----|----|
@@ -23,15 +23,15 @@ Classic Slack apps (using RTM API) were **fully deprecated in March 2025**. Herm
 
 ------------------------------------------------------------------------
 
-## Step 1: Create a Slack App
+## [Step 1: Create a Slack App](#step-1-create-a-slack-app)
 
 The fastest path is to paste a manifest Hermes generates for you. It declares every built-in slash command (`/btw`, `/stop`, `/model`, …), every required OAuth scope, every event subscription, and enables Socket Mode — all at once.
 
-### Option A: From a Hermes-generated manifest (recommended)
+### [Option A: From a Hermes-generated manifest (recommended)](#option-a-from-a-hermes-generated-manifest-recommended)
 
 1.  Generate the manifest. New Slack apps must use Agent view:
 
-    ``` bash
+    ``` min-w-full
     hermes slack manifest --agent-view --write
     ```
 
@@ -39,7 +39,7 @@ The fastest path is to paste a manifest Hermes generates for you. It declares ev
 
     To populate Slack's long app description from an existing UTF-8 text or Markdown file, add `--long-description-file`:
 
-    ``` bash
+    ``` min-w-full
     hermes slack manifest --agent-view \
       --long-description-file AGENTS.md --write
     ```
@@ -52,7 +52,7 @@ The fastest path is to paste a manifest Hermes generates for you. It declares ev
 
 4.  Skip ahead to **Step 6: Install App to Workspace**. The manifest handled scopes, events, and slash commands for you.
 
-### Option B: From scratch (manual)
+### [Option B: From scratch (manual)](#option-b-from-scratch-manual)
 
 1.  Go to [https://api.slack.com/apps](https://api.slack.com/apps)
 2.  Click **Create New App**
@@ -64,7 +64,7 @@ You'll land on the app's **Basic Information** page. Continue with Steps 2–6 b
 
 ------------------------------------------------------------------------
 
-## Step 2: Configure Bot Token Scopes
+## [Step 2: Configure Bot Token Scopes](#step-2-configure-bot-token-scopes)
 
 Navigate to **Features → OAuth & Permissions** in the sidebar. Scroll to **Scopes → Bot Token Scopes** and add the following:
 
@@ -97,7 +97,7 @@ Without `channels:history` and `groups:history`, the bot **will not receive mess
 
 ------------------------------------------------------------------------
 
-## Step 3: Enable Socket Mode
+## [Step 3: Enable Socket Mode](#step-3-enable-socket-mode)
 
 Socket Mode lets the bot connect via WebSocket instead of requiring a public URL.
 
@@ -115,7 +115,7 @@ You can always find or regenerate app-level tokens under **Settings → Basic In
 
 ------------------------------------------------------------------------
 
-## Step 4: Subscribe to Events
+## [Step 4: Subscribe to Events](#step-4-subscribe-to-events)
 
 This step is critical — it controls what messages the bot can see.
 
@@ -139,7 +139,7 @@ If the bot works in DMs but **not in channels**, you almost certainly forgot to 
 
 ------------------------------------------------------------------------
 
-## Step 5: Enable the Messages Tab
+## [Step 5: Enable the Messages Tab](#step-5-enable-the-messages-tab)
 
 This step enables direct messages to the bot. Without it, users see **"Sending messages to this app has been turned off"** when trying to DM the bot.
 
@@ -154,7 +154,7 @@ Even with all the correct scopes and event subscriptions, Slack will not allow u
 
 ------------------------------------------------------------------------
 
-## Step 6: Install App to Workspace
+## [Step 6: Install App to Workspace](#step-6-install-app-to-workspace)
 
 1.  In the sidebar, go to **Settings → Install App**
 2.  Click **Install to Workspace**
@@ -168,7 +168,7 @@ If you change scopes or event subscriptions later, you **must reinstall the app*
 
 ------------------------------------------------------------------------
 
-## Step 7: Find User IDs for the Allowlist
+## [Step 7: Find User IDs for the Allowlist](#step-7-find-user-ids-for-the-allowlist)
 
 Hermes uses Slack **Member IDs** (not usernames or display names) for the allowlist.
 
@@ -183,11 +183,11 @@ Member IDs look like `U01ABC2DEF3`. You need your own Member ID at minimum.
 
 ------------------------------------------------------------------------
 
-## Step 8: Configure Hermes
+## [Step 8: Configure Hermes](#step-8-configure-hermes)
 
 Add the following to your `~/.hermes/.env` file:
 
-``` bash
+``` min-w-full
 # Required
 SLACK_BOT_TOKEN=xoxb-your-bot-token-here
 SLACK_APP_TOKEN=xapp-your-app-token-here
@@ -200,13 +200,13 @@ SLACK_HOME_CHANNEL_NAME=general              # Human-readable name for the home 
 
 Or run the interactive setup:
 
-``` bash
+``` min-w-full
 hermes gateway setup    # Select Slack when prompted
 ```
 
 Then start the gateway:
 
-``` bash
+``` min-w-full
 hermes gateway              # Foreground
 hermes gateway install      # Install as a user service
 sudo hermes gateway install --system   # Linux only: boot-time system service
@@ -218,11 +218,11 @@ For Codex-backed Slack peer-agent channels, prefer `agent.reasoning_effort: high
 
 ------------------------------------------------------------------------
 
-## Step 9: Invite the Bot to Channels
+## [Step 9: Invite the Bot to Channels](#step-9-invite-the-bot-to-channels)
 
 After starting the gateway, you need to **invite the bot** to any channel where you want it to respond:
 
-``` text
+``` min-w-full
 /invite @Hermes Agent
 ```
 
@@ -230,27 +230,27 @@ The bot will **not** automatically join channels. You must invite it to each cha
 
 ------------------------------------------------------------------------
 
-## Slash Commands
+## [Slash Commands](#slash-commands)
 
 Every Hermes command (`/btw`, `/stop`, `/new`, `/model`, `/help`, ...) is a native Slack slash command — exactly the way they work on Telegram and Discord. Type `/` in Slack and the autocomplete picker lists every Hermes command with its description.
 
 Under the hood: Hermes ships with a generated Slack app manifest (see Step 1, Option A) that declares every command in [`COMMAND_REGISTRY`](https://github.com/NousResearch/hermes-agent/blob/main/hermes_cli/commands.py) as a slash command. In Socket Mode, Slack routes the command event through the WebSocket regardless of the manifest's `url` field.
 
-### Agent messaging experience
+### [Agent messaging experience](#agent-messaging-experience)
 
 New Slack apps use Slack's **Agent** messaging experience. Existing Hermes Assistant apps can migrate by regenerating the manifest with `--agent-view`:
 
-``` bash
+``` min-w-full
 hermes slack manifest --agent-view --write
 ```
 
 Update the manifest in **Features → App Manifest**, then reinstall the app if Slack asks. Agent view cannot be reverted to Assistant view, and users may need to hard-refresh Slack after the switch. The generated Agent manifest subscribes to `message.im`, `app_home_opened`, and `app_context_changed`, so Hermes can identify a Messages-tab DM and receive the user's active Slack context with a turn. Hermes only supplies that context as a label; it does not read the viewed channel's history.
 
-### Refreshing slash commands after updates
+### [Refreshing slash commands after updates](#refreshing-slash-commands-after-updates)
 
 When Hermes adds new commands (e.g. after `hermes update`), regenerate the manifest and update your Slack app:
 
-``` bash
+``` min-w-full
 hermes slack manifest --write
 ```
 
@@ -261,11 +261,11 @@ Then in Slack:
 3.  Paste the new contents of `~/.hermes/slack-manifest.json`
 4.  **Save**. Slack will prompt to reinstall the app if scopes or slash commands changed.
 
-### Legacy `/hermes <subcommand>` still works
+### [Legacy `/hermes <subcommand>` still works](#legacy-hermes-subcommand-still-works)
 
 For backward compatibility with older manifests, you can still type `/hermes bg run the tests` — Hermes routes it the same way as `/bg run the tests`. Free-form questions also work: `/hermes what's the weather?` is treated as a regular message.
 
-### Using commands inside threads (the `!cmd` prefix)
+### [Using commands inside threads (the `!cmd` prefix)](#using-commands-inside-threads-the-cmd-prefix)
 
 Slack itself blocks native slash commands inside thread replies — try `/queue` in a thread and Slack responds with *"/queue is not supported in threads. Sorry!"* There is no app-side setting that re-enables them; Slack never delivers them to Hermes.
 
@@ -275,19 +275,19 @@ Only the first token is checked against the known command list, so casual messag
 
 Approval prompts (dangerous command / `execute_code` approval) normally render as interactive buttons. When buttons can't be delivered and Hermes falls back to a text prompt, the prompt instructs you to reply with `!approve` / `!deny` — the form that works inside threads.
 
-### Slash replies are ephemeral
+### [Slash replies are ephemeral](#slash-replies-are-ephemeral)
 
-Replies to a native slash command (e.g. `/status`, `/help`) are delivered **ephemerally** — "Only visible to you" — so command output never spams the channel. The "Running /cmd…" placeholder is replaced with the real reply; long replies are chunked into follow-up ephemeral messages. Slack caps the reply flow at 5 posts, so extremely long output is closed with an explicit truncation notice rather than silently dropped. If the primary ephemeral path fails, Hermes retries via a second ephemeral API path — a slash reply is never posted publicly to the channel as a fallback. (Commands typed as regular messages — `!cmd` in threads, `@Hermes /cmd` — reply as normal visible messages instead.)
+Live text replies to a native slash command (e.g. `/status`, `/help`) are delivered **ephemerally** — "Only visible to you" — so command output never spams the channel. The "Running /cmd…" placeholder is replaced with the real reply; long replies are chunked into follow-up ephemeral messages. Slack allows 5 posts per command's response URL: a reply that does not fit in the posts left is closed with an explicit truncation notice rather than silently dropped, and replies after those posts go through `chat.postEphemeral`. If the response URL fails, Hermes sends the reply through `chat.postEphemeral` — a slash reply is never posted publicly to the channel as a fallback. In a channel this covers the replies Hermes delivers while the command runs, such as `/plan`'s acknowledgement and its answer, also when the answer is slow or other commands overlap, and a command that arrives while the gateway starts up and waits in memory until it is ready. Each command that waits in the session queue behind other turns uses its own private lane while the gateway runs, for the text its turn sends and for its answer, also when the queue runs it before the command's own handler resumes. A queued command the queue picks up before its lane data is recorded, in the brief moment right after it is queued, answers in the channel instead. A `/steer` that runs as its own queued turn answers privately to its sender; text steered into a turn that is already running is answered in that turn's lane, or in the channel when it runs after that turn as a turn of its own. When a gateway restart interrupts a channel slash command, also one the session queue is running in its private lane, the gateway's restart recovery does not resume it or redeliver its reply; run it again. A message that runs right after such a command in the same turn is not recovered after an unclean restart either; resend it. If the gateway cannot clear an earlier turn's restart record, a channel slash command that starts its own turn is not started and you are asked to resend it. Not covered, and they may post in the channel: a command still waiting in the session queue when the gateway restarted, a reply the session queue replays after a restart, a command Hermes runs again after the conversation ran out of room and could not be compressed, and files, streamed replies and interactive prompts the command sends. In a DM, which is already private, only a first reply within two minutes replaces the placeholder. (Commands typed as regular messages — `!cmd` in threads, `@Hermes /cmd` — reply as normal visible messages instead.)
 
-### Clarify prompts (one-tap buttons)
+### [Clarify prompts (one-tap buttons)](#clarify-prompts-one-tap-buttons)
 
 When the agent needs to ask you a multiple-choice question (the `clarify` tool), Slack renders it as **Block Kit buttons** — one tap per option, plus an "✏️ Other…" button that switches to free-text mode (your next typed message becomes the answer). After a tap, the message updates in place to show who answered and what was chosen; further clicks on the same prompt are ignored. Button clicks honor the same user authorization as messages. When the prompt times out (`agent.clarify_timeout`), the session is reset, or you reply with free text instead of tapping a button, the card is rewritten in place without its buttons ("⏳ This prompt expired…" or "↩️ Clarification cancelled…"); a click on a card orphaned by a gateway restart still tells you to re-ask instead of silently eating the click. Open-ended clarify questions render as a plain question and accept your next typed reply. No configuration needed — this works regardless of the `rich_blocks` setting.
 
-### Advanced: emit only the slash-commands array
+### [Advanced: emit only the slash-commands array](#advanced-emit-only-the-slash-commands-array)
 
 If you maintain your Slack manifest by hand and just want the slash command list:
 
-``` bash
+``` min-w-full
 hermes slack manifest --slashes-only > ~/.hermes/cache/scratch/slashes.json
 ```
 
@@ -295,7 +295,7 @@ Paste that array into the `features.slash_commands` key of your existing manifes
 
 ------------------------------------------------------------------------
 
-## How the Bot Responds
+## [How the Bot Responds](#how-the-bot-responds)
 
 Understanding how Hermes behaves in different contexts:
 
@@ -311,13 +311,13 @@ In channels, always @mention the bot to start a conversation. Once the bot is ac
 
 ------------------------------------------------------------------------
 
-## Configuration Options
+## [Configuration Options](#configuration-options)
 
 Beyond the required environment variables from Step 8, you can customize Slack bot behavior through `~/.hermes/config.yaml`.
 
-### Thread & Reply Behavior
+### [Thread & Reply Behavior](#thread--reply-behavior)
 
-``` yaml
+``` min-w-full
 platforms:
   slack:
     # Controls how multi-part responses are threaded
@@ -406,11 +406,11 @@ platforms:
 
 The equivalent environment variable is `SLACK_ALLOW_BOTS=none|mentions|all`. When both are set, the explicit environment variable takes precedence (the same env-over-YAML rule as every other setting). Avoid `all` when peer bots can answer each other without an explicit mention, because their own reply policies can still create loops.
 
-### Working-State Status Line
+### [Working-State Status Line](#working-state-status-line)
 
 While the agent processes a message, Slack shows a status line next to the bot name in the thread. By default Hermes sets it to `is thinking...`; customize it with `typing_status_text` — e.g. a kitten assistant named Ada:
 
-``` yaml
+``` min-w-full
 platforms:
   slack:
     # Custom working-state status line (default: "is thinking...").
@@ -427,13 +427,13 @@ The custom status appears in the **footer beneath the reply composer** ("*BotNam
 
 The same key customizes Google Chat's visible working-state marker message (`platforms.google_chat.typing_status_text`, default `"Hermes is thinking…"`) — note that on Google Chat it is a real posted message that gets patched into the reply, not an ephemeral status.
 
-### Live Status (per-tool)
+### [Live Status (per-tool)](#live-status-per-tool)
 
 By default the status line updates **live as the agent works**: instead of a static `is thinking...`, it shows what the agent is doing right now — `is running pytest tests/…`, `is reading docs/api.md…`, `is searching the web for slack api limits…`. Between tool calls it reverts to the static text. This rides the existing status-refresh cadence, so it makes no additional Slack API calls, and it works even with `tool_progress: off` (Slack's default) — unlike progress bubbles, the status line is ephemeral and leaves nothing behind in the channel.
 
 Control it with `display.live_status` (global or per-platform):
 
-``` yaml
+``` min-w-full
 display:
   platforms:
     slack:
@@ -448,7 +448,7 @@ display:
 |----|----|----|
 | `display.live_status` | `"full"` | Live per-tool status line. `full` shows verb + argument preview; `verb` shows the verb only (keeps file paths and commands out of shared channels); `off` restores the static text. Requires the `assistant:write` scope, same as the static status line. |
 
-### Native Streaming (live-typing replies)
+### [Native Streaming (live-typing replies)](#native-streaming-live-typing-replies)
 
 Slack's [Agents & AI Apps](https://docs.slack.dev/ai/) feature ships a native streaming surface (`chat.startStream` / `chat.appendStream` / `chat.stopStream`) that renders the reply as a live-typing message — much smoother than the edit-based progressive updates used otherwise. When `streaming.enabled` is on (transport `auto` or `draft`), Hermes uses native streaming automatically wherever it's available:
 
@@ -458,16 +458,16 @@ Slack's [Agents & AI Apps](https://docs.slack.dev/ai/) feature ships a native st
 
 No extra configuration is needed beyond enabling streaming:
 
-``` yaml
+``` min-w-full
 streaming:
   enabled: true       # transport auto/draft lights up Slack native streaming
 ```
 
-### Native Task Cards (live tool progress)
+### [Native Task Cards (live tool progress)](#native-task-cards-live-tool-progress)
 
 With `platforms.slack.extra.native_task_cards: true`, live tool calls render as Slack-native **plan/task cards** (the same UI Slack's own AI features use) instead of text progress bubbles: one card per turn, one row per tool call, with per-task running/complete/error states updating in place.
 
-``` yaml
+``` min-w-full
 platforms:
   slack:
     extra:
@@ -482,9 +482,9 @@ platforms:
 - If Slack closes a stream during a long turn, Hermes opens a fresh card in the same thread with the current task list and keeps updating there. The previous card remains visible.
 - The card stream is stopped exactly once when the turn finalizes, including on interrupt/disconnect, so no dangling live indicator is left behind.
 
-### Session Isolation
+### [Session Isolation](#session-isolation)
 
-``` yaml
+``` min-w-full
 # Global setting — applies to Slack and all other platforms
 group_sessions_per_user: true
 ```
@@ -493,9 +493,9 @@ When `true` (the default), each user in a shared channel gets their own isolated
 
 Set to `false` if you want a collaborative mode where the entire channel shares one conversation session. Be aware this means users share context growth and token costs, and one user's `/reset` clears the session for everyone.
 
-### Mention & Trigger Behavior
+### [Mention & Trigger Behavior](#mention--trigger-behavior)
 
-``` yaml
+``` min-w-full
 slack:
   # Require @mention in channels (this is the default behavior;
   # the Slack adapter enforces @mention gating in channels regardless,
@@ -570,7 +570,7 @@ Group DMs (MPIMs) are shared surfaces, not 1:1 DMs
 
 A **1:1 direct message** is a private conversation with one person, so it is mention-exempt. A **group DM (MPIM / multi-person DM)** is a *shared surface* — multiple people can see and trigger the bot — so it obeys the same operator controls as a channel: `require_mention`, `strict_mention`, `free_response_channels`, and `allowed_channels` all apply, and the bot only adds `:eyes:`/`:white_check_mark:` reactions when it is actually `@mentioned`. To let the bot respond freely in a specific group DM, add its channel ID (starts with `G`) to `free_response_channels`.
 
-#### Which mention option do I want?
+#### [Which mention option do I want?](#which-mention-option-do-i-want)
 
 The gating options compose — each answers a different question:
 
@@ -585,11 +585,11 @@ The gating options compose — each answers a different question:
 
 Rules of thumb: `strict_mention` is the broadest hammer; `thread_require_mention` quiets busy threads without touching top-level gating; `require_mention_channels` re-tightens individual channels on an otherwise free-response bot; `ignore_other_user_mentions` only skips messages explicitly addressed to another person. 1:1 DMs always respond and are unaffected by all of these.
 
-### Accepting messages from other bots (`allow_bots`)
+### [Accepting messages from other bots (`allow_bots`)](#accepting-messages-from-other-bots-allow_bots)
 
 By default Hermes ignores every message authored by another Slack bot or app (including Workflow Builder posts). For multi-agent workspaces — several Hermes instances or peer bots collaborating in one channel — opt in with `allow_bots`:
 
-``` yaml
+``` min-w-full
 platforms:
   slack:
     extra:
@@ -612,13 +612,13 @@ How `mentions` mode gates:
 
 For strict multi-bot deployments, pair with `require_mention: true` and `strict_mention: true` — see the smoke-check profile below.
 
-### Treating your own app's user-token posts as human (`api_human_users`)
+### [Treating your own app's user-token posts as human (`api_human_users`)](#treating-your-own-apps-user-token-posts-as-human-api_human_users)
 
 A message posted through the Web API with a **user token** (`xoxp-`) is authored by a real person, but it arrives with the posting `app_id` and no `client_msg_id` — the same signature Hermes uses to recognise app posts — so it is dropped as bot traffic. This blocks a common pattern: a custom front-end (an internal dashboard, a mobile shell, a kiosk) that sends messages to Hermes *as* the logged-in user.
 
 `allow_bots: all` would let those posts through, but it opens the door to every bot in the channel and weakens the loop protections. Instead, allowlist just the people who use your front-end:
 
-``` yaml
+``` min-w-full
 platforms:
   slack:
     extra:
@@ -633,11 +633,11 @@ Scope and safety:
 - Events carrying `bot_id` or `subtype: bot_message`, or no `user` at all, are always treated as bot posts regardless of the allowlist.
 - The rest of the pipeline is unchanged: mention gating, `allowed_channels`, and `SLACK_ALLOWED_USERS` still apply to the (now human) sender.
 
-### Reaction Triggers (`reaction_triggers`)
+### [Reaction Triggers (`reaction_triggers`)](#reaction-triggers-reaction_triggers)
 
 By default, emoji reactions are acknowledged and dropped — a 👍 on a bot message does nothing. Set `slack.reaction_triggers` to route reactions into the agent loop (requires the `reactions:read` scope plus the `reaction_added`/`reaction_removed` bot event subscriptions in your Slack app manifest — regenerate with `hermes slack manifest`):
 
-``` yaml
+``` min-w-full
 slack:
   # Opt-in. false/absent (default) = reactions are acked and dropped.
   # true = any reaction ON THE BOT'S OWN MESSAGES routes to the agent.
@@ -660,11 +660,11 @@ Behavior:
 - The bot's own lifecycle reactions (`:eyes:` etc.) never feed back.
 - Independent of this opt-in, every human reaction fires the `reaction:added`/`reaction:removed` [gateway hooks](../features/hooks.md#available-events) for observers that don't need agent turns.
 
-### Peer-Agent Smoke Check
+### [Peer-Agent Smoke Check](#peer-agent-smoke-check)
 
 For multi-bot Slack deployments that rely on strict per-turn mentions, keep the following profile:
 
-``` yaml
+``` min-w-full
 slack:
   require_mention: true
   strict_mention: true
@@ -674,7 +674,7 @@ slack:
 
 After gateway config changes, deploys, or restarts, run this synthetic smoke target:
 
-``` bash
+``` min-w-full
 scripts/run_tests.sh tests/gateway/test_slack_peer_agent_smoke.py -q
 ```
 
@@ -689,13 +689,13 @@ Failure buckets:
 
 If this target passes but a live workspace still misroutes messages, investigate Slack token/workspace connectivity and runtime deployment state outside the routing logic itself.
 
-### Channel allowlist (`allowed_channels`)
+### [Channel allowlist (`allowed_channels`)](#channel-allowlist-allowed_channels)
 
 Restrict the bot to a fixed set of Slack channels — useful when the bot is invited to many channels but should only respond in a few. When set, messages from channels NOT in this list are **silently ignored**, even if the bot is `@mentioned`.
 
 **1:1 DMs are exempt** from this filter, so authorized users can always reach the bot in a direct message. **Group DMs (MPIMs) are not exempt** — like channels, an MPIM must be on the allowlist (its ID starts with `G`) or its messages are dropped.
 
-``` yaml
+``` min-w-full
 slack:
   allowed_channels:
     - "C0123456789"   # #ops
@@ -704,7 +704,7 @@ slack:
 
 Or via env var (comma-separated):
 
-``` bash
+``` min-w-full
 SLACK_ALLOWED_CHANNELS="C0123456789,C0987654321"
 ```
 
@@ -716,9 +716,9 @@ Behavior:
 
 See also: [admin/user slash command split](../../reference/slash-commands.md#permissions-and-adminuser-split).
 
-### Unauthorized User Handling
+### [Unauthorized User Handling](#unauthorized-user-handling)
 
-``` yaml
+``` min-w-full
 slack:
   # What happens when an unauthorized user (not in SLACK_ALLOWED_USERS) DMs the bot
   # "pair"   — prompt them for a pairing code (default)
@@ -728,24 +728,24 @@ slack:
 
 You can also set this globally for all platforms:
 
-``` yaml
+``` min-w-full
 unauthorized_dm_behavior: "pair"
 ```
 
 The platform-specific setting under `slack:` takes precedence over the global setting.
 
-### Voice Transcription
+### [Voice Transcription](#voice-transcription)
 
-``` yaml
+``` min-w-full
 # Global setting — enable/disable automatic transcription of incoming voice messages
 stt_enabled: true
 ```
 
 When `true` (the default), incoming audio messages are automatically transcribed using the configured STT provider before being processed by the agent.
 
-### Full Example
+### [Full Example](#full-example)
 
-``` yaml
+``` min-w-full
 # Global gateway settings
 group_sessions_per_user: true
 unauthorized_dm_behavior: "pair"
@@ -767,7 +767,7 @@ platforms:
 
 ------------------------------------------------------------------------
 
-## Home Channel
+## [Home Channel](#home-channel)
 
 Set `SLACK_HOME_CHANNEL` to a channel ID where Hermes will deliver scheduled messages, cron job results, and other proactive notifications. To find a channel ID:
 
@@ -775,13 +775,13 @@ Set `SLACK_HOME_CHANNEL` to a channel ID where Hermes will deliver scheduled mes
 2.  Click **View channel details**
 3.  Scroll to the bottom — the Channel ID is shown there
 
-``` bash
+``` min-w-full
 SLACK_HOME_CHANNEL=C01234567890
 ```
 
 Make sure the bot has been **invited to the channel** (`/invite @Hermes Agent`).
 
-### Cron delivery targeting
+### [Cron delivery targeting](#cron-delivery-targeting)
 
 Cron jobs (see the [cron guide](../features/cron.md#delivery-options)) can target Slack three ways:
 
@@ -793,21 +793,21 @@ Cron jobs (see the [cron guide](../features/cron.md#delivery-options)) can targe
 
 Delivery works even when the cron process isn't co-located with the gateway — Hermes falls back to a standalone Web API sender using `SLACK_BOT_TOKEN`. `MEDIA:` attachments in the cron output are uploaded as native Slack file shares to the same target.
 
-### Sending messages and media (`send_message`)
+### [Sending messages and media (`send_message`)](#sending-messages-and-media-send_message)
 
 The agent's `send_message` tool accepts the same target shapes: a channel ID (`C…`/`G…`), a DM conversation (`D…`), or a bare user ID (`U…`/`W…`), which is resolved to the user's DM on every send path — text, media, and interactive prompts alike. `MEDIA:<path>` attachments (images, PDFs, documents) upload as native file shares; when a short message accompanies a single attachment it rides as the file's caption instead of a separate message. Missing files are reported per-file as warnings rather than failing the whole send.
 
 ------------------------------------------------------------------------
 
-## Multi-Workspace Support
+## [Multi-Workspace Support](#multi-workspace-support)
 
 Hermes can connect to **multiple Slack workspaces** simultaneously using a single gateway instance. Each workspace is authenticated independently with its own bot user ID.
 
-### Configuration
+### [Configuration](#configuration)
 
 Provide multiple bot tokens as a **comma-separated list** in `SLACK_BOT_TOKEN`:
 
-``` bash
+``` min-w-full
 # Multiple bot tokens — one per workspace
 SLACK_BOT_TOKEN=xoxb-workspace1-token,xoxb-workspace2-token,xoxb-workspace3-token
 
@@ -817,23 +817,23 @@ SLACK_APP_TOKEN=xapp-your-app-token
 
 Or in `~/.hermes/config.yaml`:
 
-``` yaml
+``` min-w-full
 platforms:
   slack:
     token: "xoxb-workspace1-token,xoxb-workspace2-token"
 ```
 
-### OAuth Token File
+### [OAuth Token File](#oauth-token-file)
 
 In addition to tokens in the environment or config, Hermes also loads tokens from an **OAuth token file** at:
 
-``` text
+``` min-w-full
 ~/.hermes/slack_tokens.json
 ```
 
 This file is a JSON object mapping team IDs to token entries:
 
-``` json
+``` min-w-full
 {
   "T01ABC2DEF3": {
     "token": "xoxb-workspace-token-here",
@@ -844,7 +844,7 @@ This file is a JSON object mapping team IDs to token entries:
 
 Tokens from this file are merged with any tokens specified via `SLACK_BOT_TOKEN`. Duplicate tokens are automatically deduplicated.
 
-### How it works
+### [How it works](#how-it-works)
 
 - The **first token** in the list is the primary token, used for the Socket Mode connection (AsyncApp).
 - Each token is authenticated via `auth.test` on startup. The gateway maps each `team_id` to its own `WebClient` and `bot_user_id`.
@@ -853,7 +853,7 @@ Tokens from this file are merged with any tokens specified via `SLACK_BOT_TOKEN`
 
 ------------------------------------------------------------------------
 
-## Voice Messages
+## [Voice Messages](#voice-messages)
 
 Hermes supports voice on Slack:
 
@@ -862,11 +862,11 @@ Hermes supports voice on Slack:
 
 ------------------------------------------------------------------------
 
-## Per-Channel Prompts
+## [Per-Channel Prompts](#per-channel-prompts)
 
 Assign ephemeral system prompts to specific Slack channels. The prompt is injected at runtime on every turn — never persisted to transcript history — so changes take effect immediately.
 
-``` yaml
+``` min-w-full
 slack:
   channel_prompts:
     "C01RESEARCH": |
@@ -879,13 +879,13 @@ slack:
 
 Keys are Slack channel IDs (find them via channel details → "About" → scroll to bottom). All messages in the matching channel, including slash-command turns (`/hermes <question>` and native `/<command>`), get the prompt injected as an ephemeral system instruction.
 
-## Per-Channel Skill Bindings
+## [Per-Channel Skill Bindings](#per-channel-skill-bindings)
 
 Auto-load a skill whenever a new session starts in a specific channel or DM. Unlike per-channel prompts (which are injected on every turn), skill bindings inject the skill content as a user message at **session start** — it becomes part of the conversation history and does not need to be reloaded on subsequent turns.
 
 This is ideal for DMs or channels with a dedicated purpose (flashcards, a domain-specific Q&A bot, a support triage channel, etc.) where you don't want the model's own skill selector to decide whether to load on every short reply.
 
-``` yaml
+``` min-w-full
 slack:
   channel_skill_bindings:
     # DM channel — always runs in "german-flashcards" mode
@@ -908,7 +908,7 @@ Notes:
 - The skill is loaded only at session start (new session). If you change the binding, run `/new` for it to take effect.
 - Combine with `channel_prompts` for per-channel tone/constraints on top of the skill's instructions.
 
-## Troubleshooting
+## [Troubleshooting](#troubleshooting)
 
 | Problem | Solution |
 |----|----|
@@ -925,7 +925,7 @@ Notes:
 | Socket disconnects frequently | Check your network; Bolt auto-reconnects but unstable connections cause lag |
 | Changed scopes/events but nothing changed | You **must reinstall** the app to your workspace after any scope or event subscription change |
 
-### Quick Checklist
+### [Quick Checklist](#quick-checklist)
 
 If the bot isn't working in channels, verify **all** of the following:
 
@@ -940,7 +940,7 @@ If the bot isn't working in channels, verify **all** of the following:
 
 ------------------------------------------------------------------------
 
-## Security
+## [Security](#security)
 
 warning
 

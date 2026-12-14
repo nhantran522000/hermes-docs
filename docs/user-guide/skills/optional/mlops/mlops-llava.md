@@ -1,325 +1,291 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mlops/mlops-llava"
-title: "Llava"
-last_crawled: 2026-10-25
+title: "[Optional Skills Catalog](#optional-skills-catalog)"
+last_crawled: 2026-12-14
 ---
 
-# Llava
+# [Optional Skills Catalog](#optional-skills-catalog)
 
-Vision-language chat: VQA, captioning, image dialogue.
+Optional skills ship with hermes-agent under `optional-skills/` but are **not active by default**. Install them explicitly:
 
-## Skill metadata
+``` min-w-full
+hermes skills install official/<category>/<skill>
+```
 
-|  |  |
+For example:
+
+``` min-w-full
+hermes skills install official/blockchain/solana
+hermes skills install official/mlops/flash-attention
+```
+
+Each skill below links to a dedicated page with its full definition, setup, and usage.
+
+To uninstall:
+
+``` min-w-full
+hermes skills uninstall <skill-name>
+```
+
+## [autonomous-ai-agents](#autonomous-ai-agents)
+
+| Skill | Description |
 |----|----|
-| Source | Optional — install with `hermes skills install official/mlops/llava` |
-| Path | `optional-skills/mlops/llava` |
-| Version | `1.0.0` |
-| Author | Orchestra Research |
-| License | MIT |
-| Dependencies | `transformers`, `torch`, `pillow` |
-| Platforms | linux, macos, windows |
-| Tags | `LLaVA`, `Vision-Language`, `Multimodal`, `Visual Question Answering`, `Image Chat`, `CLIP`, `Vicuna`, `Conversational AI`, `Instruction Tuning`, `VQA` |
-
-## Reference: full SKILL.md
-
-info
-
-The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
-
-# LLaVA - Large Language and Vision Assistant
-
-Open-source vision-language model for conversational image understanding.
-
-## When to use LLaVA
-
-**Use when:**
-
-- Building vision-language chatbots
-- Visual question answering (VQA)
-- Image description and captioning
-- Multi-turn image conversations
-- Visual instruction following
-- Document understanding with images
-
-**Metrics**:
-
-- **23,000+ GitHub stars**
-- GPT-4V level capabilities (targeted)
-- Apache 2.0 License
-- Multiple model sizes (7B-34B params)
-
-**Use alternatives instead**:
-
-- **GPT-4V**: Highest quality, API-based
-- **CLIP**: Simple zero-shot classification
-- **BLIP-2**: Better for captioning only
-- **Flamingo**: Research, not open-source
-
-## Quick start
-
-### Installation
-
-``` bash
-# Clone repository
-git clone https://github.com/haotian-liu/LLaVA
-cd LLaVA
-
-# Install
-pip install -e .
-```
-
-### Basic usage
-
-``` python
-from llava.model.builder import load_pretrained_model
-from llava.mm_utils import get_model_name_from_path, process_images, tokenizer_image_token
-from llava.constants import IMAGE_TOKEN_INDEX, DEFAULT_IMAGE_TOKEN
-from llava.conversation import conv_templates
-from PIL import Image
-import torch
-
-# Load model
-model_path = "liuhaotian/llava-v1.5-7b"
-tokenizer, model, image_processor, context_len = load_pretrained_model(
-    model_path=model_path,
-    model_base=None,
-    model_name=get_model_name_from_path(model_path)
-)
-
-# Load image
-image = Image.open("image.jpg")
-image_tensor = process_images([image], image_processor, model.config)
-image_tensor = image_tensor.to(model.device, dtype=torch.float16)
-
-# Create conversation
-conv = conv_templates["llava_v1"].copy()
-conv.append_message(conv.roles[0], DEFAULT_IMAGE_TOKEN + "\nWhat is in this image?")
-conv.append_message(conv.roles[1], None)
-prompt = conv.get_prompt()
-
-# Generate response
-input_ids = tokenizer_image_token(prompt, tokenizer, IMAGE_TOKEN_INDEX, return_tensors='pt').unsqueeze(0).to(model.device)
-
-with torch.inference_mode():
-    output_ids = model.generate(
-        input_ids,
-        images=image_tensor,
-        do_sample=True,
-        temperature=0.2,
-        max_new_tokens=512
-    )
-
-response = tokenizer.decode(output_ids[0], skip_special_tokens=True).strip()
-print(response)
-```
-
-## Available models
-
-| Model          | Parameters | VRAM   | Quality |
-|----------------|------------|--------|---------|
-| LLaVA-v1.5-7B  | 7B         | ~14 GB | Good    |
-| LLaVA-v1.5-13B | 13B        | ~28 GB | Better  |
-| LLaVA-v1.6-34B | 34B        | ~70 GB | Best    |
-
-``` python
-# Load different models
-model_7b = "liuhaotian/llava-v1.5-7b"
-model_13b = "liuhaotian/llava-v1.5-13b"
-model_34b = "liuhaotian/llava-v1.6-34b"
-
-# 4-bit quantization for lower VRAM
-load_4bit = True  # Reduces VRAM by ~4×
-```
-
-## CLI usage
-
-``` bash
-# Single image query
-python -m llava.serve.cli \
-    --model-path liuhaotian/llava-v1.5-7b \
-    --image-file image.jpg \
-    --query "What is in this image?"
-
-# Multi-turn conversation
-python -m llava.serve.cli \
-    --model-path liuhaotian/llava-v1.5-7b \
-    --image-file image.jpg
-# Then type questions interactively
-```
-
-## Web UI (Gradio)
-
-``` bash
-# Launch Gradio interface
-python -m llava.serve.gradio_web_server \
-    --model-path liuhaotian/llava-v1.5-7b \
-    --load-4bit  # Optional: reduce VRAM
-
-# Access at http://localhost:7860
-```
-
-## Multi-turn conversations
-
-``` python
-# Initialize conversation
-conv = conv_templates["llava_v1"].copy()
-
-# Turn 1
-conv.append_message(conv.roles[0], DEFAULT_IMAGE_TOKEN + "\nWhat is in this image?")
-conv.append_message(conv.roles[1], None)
-response1 = generate(conv, model, image)  # "A dog playing in a park"
-
-# Turn 2
-conv.messages[-1][1] = response1  # Add previous response
-conv.append_message(conv.roles[0], "What breed is the dog?")
-conv.append_message(conv.roles[1], None)
-response2 = generate(conv, model, image)  # "Golden Retriever"
-
-# Turn 3
-conv.messages[-1][1] = response2
-conv.append_message(conv.roles[0], "What time of day is it?")
-conv.append_message(conv.roles[1], None)
-response3 = generate(conv, model, image)
-```
-
-## Common tasks
-
-### Image captioning
-
-``` python
-question = "Describe this image in detail."
-response = ask(model, image, question)
-```
-
-### Visual question answering
-
-``` python
-question = "How many people are in the image?"
-response = ask(model, image, question)
-```
-
-### Object detection (textual)
-
-``` python
-question = "List all the objects you can see in this image."
-response = ask(model, image, question)
-```
-
-### Scene understanding
-
-``` python
-question = "What is happening in this scene?"
-response = ask(model, image, question)
-```
-
-### Document understanding
-
-``` python
-question = "What is the main topic of this document?"
-response = ask(model, document_image, question)
-```
-
-## Training custom model
-
-``` bash
-# Stage 1: Feature alignment (558K image-caption pairs)
-bash scripts/v1_5/pretrain.sh
-
-# Stage 2: Visual instruction tuning (150K instruction data)
-bash scripts/v1_5/finetune.sh
-```
-
-## Quantization (reduce VRAM)
-
-``` python
-# 4-bit quantization
-tokenizer, model, image_processor, context_len = load_pretrained_model(
-    model_path="liuhaotian/llava-v1.5-13b",
-    model_base=None,
-    model_name=get_model_name_from_path("liuhaotian/llava-v1.5-13b"),
-    load_4bit=True  # Reduces VRAM ~4×
-)
-
-# 8-bit quantization
-load_8bit=True  # Reduces VRAM ~2×
-```
-
-## Best practices
-
-1.  **Start with 7B model** - Good quality, manageable VRAM
-2.  **Use 4-bit quantization** - Reduces VRAM significantly
-3.  **GPU required** - CPU inference extremely slow
-4.  **Clear prompts** - Specific questions get better answers
-5.  **Multi-turn conversations** - Maintain conversation context
-6.  **Temperature 0.2-0.7** - Balance creativity/consistency
-7.  **max_new_tokens 512-1024** - For detailed responses
-8.  **Batch processing** - Process multiple images sequentially
-
-## Performance
-
-| Model | VRAM (FP16) | VRAM (4-bit) | Speed (tokens/s) |
-|-------|-------------|--------------|------------------|
-| 7B    | ~14 GB      | ~4 GB        | ~20              |
-| 13B   | ~28 GB      | ~8 GB        | ~12              |
-| 34B   | ~70 GB      | ~18 GB       | ~5               |
-
-*On A100 GPU*
-
-## Benchmarks
-
-LLaVA achieves competitive scores on:
-
-- **VQAv2**: 78.5%
-- **GQA**: 62.0%
-- **MM-Vet**: 35.4%
-- **MMBench**: 64.3%
-
-## Limitations
-
-1.  **Hallucinations** - May describe things not in image
-2.  **Spatial reasoning** - Struggles with precise locations
-3.  **Small text** - Difficulty reading fine print
-4.  **Object counting** - Imprecise for many objects
-5.  **VRAM requirements** - Need powerful GPU
-6.  **Inference speed** - Slower than CLIP
-
-## Integration with frameworks
-
-### LangChain
-
-``` python
-from langchain.llms.base import LLM
-
-class LLaVALLM(LLM):
-    def _call(self, prompt, stop=None):
-        # Custom LLaVA inference
-        return response
-
-llm = LLaVALLM()
-```
-
-### Gradio App
-
-``` python
-import gradio as gr
-
-def chat(image, text, history):
-    response = ask_llava(model, image, text)
-    return response
-
-demo = gr.ChatInterface(
-    chat,
-    additional_inputs=[gr.Image(type="pil")],
-    title="LLaVA Chat"
-)
-demo.launch()
-```
-
-## Resources
-
-- **GitHub**: [https://github.com/haotian-liu/LLaVA](https://github.com/haotian-liu/LLaVA) ⭐ 23,000+
-- **Paper**: [https://arxiv.org/abs/2304.08485](https://arxiv.org/abs/2304.08485)
-- **Demo**: [https://llava.hliu.cc](https://llava.hliu.cc)
-- **Models**: [https://huggingface.co/liuhaotian](https://huggingface.co/liuhaotian)
-- **License**: Apache 2.0
+| [**agent-merge-conflict-arbiter**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-agent-merge-conflict-arbiter) | Neutral arbiter for merge conflicts between two agents. |
+| [**antigravity-cli**](../autonomous-ai-agents/autonomous-ai-agents-antigravity-cli.md) | Operate the Antigravity CLI (agy): plugins, auth, sandbox. |
+| [**blackbox**](../autonomous-ai-agents/autonomous-ai-agents-blackbox.md) | Delegate coding tasks to the Blackbox AI multi-model CLI. |
+| [**dynamic-workflow**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-dynamic-workflow) | Plan-in-code fan-outs, adversarial verification, waves. |
+| [**grok**](../autonomous-ai-agents/autonomous-ai-agents-grok.md) | Delegate coding to xAI Grok Build CLI (features, PRs). |
+| [**opencode**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-opencode) | Delegate coding to OpenCode CLI (features, PR review). |
+| [**openhands**](../autonomous-ai-agents/autonomous-ai-agents-openhands.md) | Delegate coding to OpenHands CLI (model-agnostic, LiteLLM). |
+
+## [blockchain](#blockchain)
+
+| Skill | Description |
+|----|----|
+| [**evm**](../blockchain/blockchain-evm.md) | Read-only EVM client: wallets, tokens, gas across 8 chains. |
+| [**hyperliquid**](../blockchain/blockchain-hyperliquid.md) | Hyperliquid market data, account history, trade review. |
+| [**solana**](../blockchain/blockchain-solana.md) | Query Solana wallets, tokens, txs, and NFTs in USD. |
+
+## [communication](#communication)
+
+| Skill | Description |
+|----|----|
+| [**one-three-one-rule**](../communication/communication-one-three-one-rule.md) | 1-3-1 decision briefs: problem, three options, one pick. |
+
+## [creative](#creative)
+
+| Skill | Description |
+|----|----|
+| [**ai-presenter-video**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-ai-presenter-video) | Make a verified AI presenter video from script + image. |
+| [**anatomy**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-anatomy) | Explain an idea as an interactive isometric machine figure. |
+| [**archify**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-archify) | Validated interactive HTML diagrams, upstream-maintained. |
+| [**ascii-art**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-ascii-art) | ASCII art: pyfiglet, cowsay, boxes, image-to-ascii. |
+| [**auteur**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-auteur) | Design and build cinematic, award-level web pages. |
+| [**baoyu-article-illustrator**](../creative/creative-baoyu-article-illustrator.md) | Article illustrations: type × style × palette consistency. |
+| [**baoyu-comic**](../creative/creative-baoyu-comic.md) | Knowledge comics (知识漫画): educational, biography, tutorial. |
+| [**brag**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-brag) | Project launch video via Hyperframes, upstream-maintained. |
+| [**brag-slim**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-brag-slim) | Launch video from a project or URL, upstream-maintained. |
+| [**comfyui**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-comfyui) | Generate images, video, and audio via diffusion workflows. |
+| [**concept-diagrams**](../creative/creative-concept-diagrams.md) | Generate flat, minimal educational SVG visuals as HTML. |
+| [**creative-ideation**](../creative/creative-creative-ideation.md) | Generate ideas via named methods from creative practice. |
+| [**design-md**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-design-md) | Author/validate/export Google's DESIGN.md token spec files. |
+| [**draw-your-font**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-draw-your-font) | Turn a handwriting photo into an installable TTF font. |
+| [**dream-loop**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-dream-loop) | Build stunning 3D scenes via a concept-art fidelity loop. |
+| [**excalidraw**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-excalidraw) | Hand-drawn Excalidraw JSON diagrams (arch, flow, seq). |
+| [**heartmula**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-heartmula) | HeartMuLa: Suno-like song generation from lyrics + tags. |
+| [**hyperframes**](../creative/creative-hyperframes.md) | Render MP4/WebM videos from HTML compositions. |
+| [**impeccable**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-impeccable) | Frontend design guidance, upstream-maintained (impeccable). |
+| [**ip-as-logo**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-ip-as-logo) | Design minimal cute IP mascot marks readable at 32px. |
+| [**kanban-video-orchestrator**](../creative/creative-kanban-video-orchestrator.md) | Plan and run multi-agent video production pipelines. |
+| [**meme-generation**](../creative/creative-meme-generation.md) | Create meme PNGs from templates with Pillow text overlay. |
+| [**mono-color**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-mono-color) | Generate one- or two-ink editorial print poster images. |
+| [**pixel-art**](../creative/creative-pixel-art.md) | Pixel art w/ era palettes (NES, Game Boy, PICO-8). |
+| [**pretext**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-pretext) | Build creative browser demos with DOM-free text layout. |
+| [**simple-english**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-simple-english) | Rewrite text to ASD-STE100 Simplified Technical English. |
+| [**sketch**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-sketch) | Throwaway HTML mockups: 2-3 design variants to compare. |
+| [**social-media-content-calendar**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-social-media-content-calendar) | Plan multi-platform social campaigns: briefs to posting. |
+| [**system-atlas**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-system-atlas) | Build explorable isometric architecture atlases as HTML. |
+| [**tldraw-offline**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-tldraw-offline) | Drive and script tldraw offline canvases with an agent. |
+| [**unreal-mcp**](../creative/creative-unreal-mcp.md) | Automate Unreal Engine editor scenes, actors, and renders. |
+
+## [data-science](#data-science)
+
+| Skill | Description |
+|----|----|
+| [**jupyter-notebook**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/data-science/data-science-jupyter-notebook) | Iterative Python via live Jupyter kernel (hamelnb). |
+
+## [devops](#devops)
+
+| Skill | Description |
+|----|----|
+| [**actual-setup**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/devops/devops-actual-setup) | Set up Actual Computer (actual.inc) inference in Hermes. |
+| [**docker-management**](../devops/devops-docker-management.md) | Manage Docker containers, images, volumes, and Compose. |
+| [**hermes-s6-container-supervision**](../devops/devops-hermes-s6-container-supervision.md) | Modify or debug s6 services in the Hermes Docker image. |
+| [**inference-sh-cli**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/devops/devops-inference-sh-cli) | Run 150+ AI apps (image, video, LLM) via inference.sh CLI. |
+| [**pinggy-tunnel**](../devops/devops-pinggy-tunnel.md) | Zero-install localhost tunnels over SSH via Pinggy. |
+| [**setup-wizard-generator**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/devops/devops-setup-wizard-generator) | Generate a bash wizard guiding a human through manual setup. |
+| [**watchers**](../devops/devops-watchers.md) | Poll RSS, JSON APIs, and GitHub with watermark dedup. |
+
+## [dogfood](#dogfood)
+
+| Skill | Description |
+|----|----|
+| [**adversarial-ux-test**](../dogfood/dogfood-adversarial-ux-test.md) | Roleplay a hostile user to find and triage UX pain points. |
+
+## [email](#email)
+
+| Skill | Description |
+|----|----|
+| [**agentmail**](../email/email-agentmail.md) | Use when an agent needs AgentMail CLI email inboxes. |
+
+## [finance](#finance)
+
+| Skill | Description |
+|----|----|
+| [**3-statement-model**](../finance/finance-3-statement-model.md) | Build integrated IS/BS/CF financial workbooks in Excel. |
+| [**comps-analysis**](../finance/finance-comps-analysis.md) | Build comparable-company valuation workbooks in Excel. |
+| [**dcf-model**](../finance/finance-dcf-model.md) | Build discounted cash flow valuation workbooks in Excel. |
+| [**excel-author**](../finance/finance-excel-author.md) | Build auditable financial workbooks headless via openpyxl. |
+| [**lbo-model**](../finance/finance-lbo-model.md) | Build leveraged buyout workbooks with IRR/MOIC in Excel. |
+| [**merger-model**](../finance/finance-merger-model.md) | Build M&A accretion/dilution workbooks in Excel. |
+| [**polymarket**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/finance/finance-polymarket) | Query Polymarket: markets, prices, orderbooks, history. |
+| [**pptx-author**](../finance/finance-pptx-author.md) | Build PowerPoint decks headless with python-pptx. |
+| [**stocks**](../finance/finance-stocks.md) | Stock quotes, history, search, compare, crypto via Yahoo. |
+
+## [gaming](#gaming)
+
+| Skill | Description |
+|----|----|
+| [**minecraft-modpack-server**](../gaming/gaming-minecraft-modpack-server.md) | Host modded Minecraft servers (CurseForge, Modrinth). |
+| [**pokemon-player**](../gaming/gaming-pokemon-player.md) | Play Pokemon via headless emulator + RAM reads. |
+
+## [health](#health)
+
+| Skill | Description |
+|----|----|
+| [**fitness-nutrition**](../health/health-fitness-nutrition.md) | Workout planning, macros, and body metrics via wger/USDA. |
+| [**neuroskill-bci**](../health/health-neuroskill-bci.md) | Use live BCI cognitive and mood state from NeuroSkill. |
+
+## [mcp](#mcp)
+
+| Skill | Description |
+|----|----|
+| [**fastmcp**](../mcp/mcp-fastmcp.md) | Build, test, and deploy Python MCP servers. |
+| [**mcp-oauth-remote-gateway**](../mcp/mcp-mcp-oauth-remote-gateway.md) | Manual OAuth for remote MCP servers on headless gateways. |
+| [**mcporter**](../mcp/mcp-mcporter.md) | List, auth, and call MCP servers/tools from the terminal. |
+
+## [media](#media)
+
+| Skill | Description |
+|----|----|
+| [**gif-search**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/media/media-gif-search) | Search/download GIFs from Tenor via curl + jq. |
+| [**songsee**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/media/media-songsee) | Audio spectrograms/features (mel, chroma, MFCC) via CLI. |
+
+## [mlops](#mlops)
+
+| Skill | Description |
+|----|----|
+| [**accelerate**](mlops-accelerate.md) | Run PyTorch training across GPUs with minimal changes. |
+| [**axolotl**](mlops-training-axolotl.md) | Axolotl: YAML LLM fine-tuning (LoRA, DPO, GRPO). |
+| [**chroma**](mlops-chroma.md) | Embedding database for RAG and semantic search. |
+| [**dspy**](mlops-research-dspy.md) | DSPy: declarative LM programs, auto-optimize prompts, RAG. |
+| [**evaluating-llms-harness**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mlops/mlops-evaluation-evaluating-llms-harness) | lm-eval-harness: benchmark LLMs (MMLU, GSM8K, etc.). |
+| [**faiss**](mlops-faiss.md) | Fast vector similarity search at billion scale. |
+| [**flash-attention**](mlops-flash-attention.md) | Speed up long-sequence transformer training and inference. |
+| [**lambda-labs**](mlops-lambda-labs.md) | On-demand GPU cloud instances for ML training. |
+| [**llama-cpp**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mlops/mlops-inference-llama-cpp) | llama.cpp local GGUF inference + HF Hub model discovery. |
+| [**modal**](mlops-modal.md) | Serverless GPU cloud for ML jobs and model APIs. |
+| [**nemo-curator**](mlops-nemo-curator.md) | Curate LLM training data: dedupe, filter, PII redaction. |
+| [**obliteratus**](mlops-obliteratus.md) | OBLITERATUS: abliterate LLM refusals (diff-in-means). |
+| [**peft**](mlops-peft.md) | Fine-tune large LLMs with LoRA on limited GPU memory. |
+| [**pytorch-fsdp**](mlops-pytorch-fsdp.md) | Fully sharded data-parallel training for large models. |
+| [**pytorch-lightning**](mlops-pytorch-lightning.md) | Clean training loops with built-in distributed support. |
+| [**saelens**](mlops-saelens.md) | Train sparse autoencoders to interpret model features. |
+| [**segment-anything-model**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mlops/mlops-models-segment-anything-model) | SAM: zero-shot image segmentation via points, boxes, masks. |
+| [**serving-llms-vllm**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mlops/mlops-inference-serving-llms-vllm) | vLLM: high-throughput LLM serving, OpenAI API, quantization. |
+| [**simpo**](mlops-simpo.md) | Reference-free preference alignment, simpler than DPO. |
+| [**slime**](mlops-slime.md) | RL post-training for LLMs with Megatron and SGLang. |
+| [**tensorrt-llm**](mlops-tensorrt-llm.md) | High-throughput LLM inference on NVIDIA GPUs. |
+| [**torchtitan**](mlops-torchtitan.md) | Pretrain LLMs at scale with PyTorch 4D parallelism. |
+| [**unsloth**](mlops-training-unsloth.md) | Unsloth: 2-5x faster LoRA/QLoRA fine-tuning, less VRAM. |
+
+## [payments](#payments)
+
+| Skill | Description |
+|----|----|
+| [**stripe-link-cli**](../payments/payments-stripe-link-cli.md) | Agent payments via Stripe Link — cards, SPT, approvals. |
+| [**stripe-projects**](../payments/payments-stripe-projects.md) | Provision SaaS services + sync creds via Stripe Projects. |
+
+## [productivity](#productivity)
+
+| Skill | Description |
+|----|----|
+| [**box**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-box) | Box manages cloud files, sharing, search, and metadata. |
+| [**canvas**](../productivity/productivity-canvas.md) | Fetch Canvas LMS courses and assignments via API token. |
+| [**decision-questionnaire**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-decision-questionnaire) | Turn an unanswerable decision into a questionnaire doc. |
+| [**google-workspace**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-google-workspace) | Gmail, Calendar, Drive, Docs, Sheets via gws CLI or Python. |
+| [**here-now**](../productivity/productivity-here-now.md) | Publish sites to {slug}.here.now and store files in Drives. |
+| [**live-dashboard**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-live-dashboard) | Build self-updating dashboards from live sources. |
+| [**memento-flashcards**](../productivity/productivity-memento-flashcards.md) | Spaced-repetition flashcards: create, review, quiz, export. |
+| [**property-listings**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-property-listings) | Present property and rental listings as desktop cards. |
+| [**shop**](../productivity/productivity-shop.md) | Shop catalog search, checkout, order tracking, returns. |
+| [**siyuan**](../productivity/productivity-siyuan.md) | Query and edit a SiYuan knowledge base via its API. |
+| [**telephony**](../productivity/productivity-telephony.md) | Provision Twilio numbers, SMS/MMS, and AI outbound calls. |
+
+## [research](#research)
+
+| Skill | Description |
+|----|----|
+| [**bioinformatics**](../research/research-bioinformatics.md) | Gateway to 400+ genomics and computational biology skills. |
+| [**blogwatcher**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-blogwatcher) | Monitor blogs and RSS/Atom feeds via blogwatcher-cli tool. |
+| [**darwinian-evolver**](../research/research-darwinian-evolver.md) | Evolve prompts/regex/SQL/code with Imbue's evolution loop. |
+| [**domain-intel**](../research/research-domain-intel.md) | Passive recon of subdomains, SSL certs, WHOIS, and DNS. |
+| [**drug-discovery**](../research/research-drug-discovery.md) | Drug discovery: ChEMBL search, drug-likeness, interactions. |
+| [**gitnexus-explorer**](../research/research-gitnexus-explorer.md) | Serve an interactive codebase knowledge graph web UI. |
+| [**llm-wiki**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-llm-wiki) | Karpathy's LLM Wiki: build/query interlinked markdown KB. |
+| [**osint-investigation**](../research/research-osint-investigation.md) | Follow the money via public records and sanctions data. |
+| [**parallel-cli**](../research/research-parallel-cli.md) | Agent-native web search, deep research, and enrichment. |
+| [**qmd**](../research/research-qmd.md) | Hybrid local search over notes, docs, and transcripts. |
+| [**research-paper-writing**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-research-paper-writing) | Write ML papers for NeurIPS/ICML/ICLR: design→submit. |
+| [**rss-feeds**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-rss-feeds) | Read RSS, Atom, JSON feeds; discover feeds behind a page. |
+| [**scrapling**](../research/research-scrapling.md) | Scrape sites with stealth browsing and Cloudflare bypass. |
+
+## [security](#security)
+
+| Skill | Description |
+|----|----|
+| [**1password**](../security/security-1password.md) | Set up op CLI, sign in, and read or inject secrets. |
+| [**godmode**](../security/security-godmode.md) | Jailbreak LLMs: Parseltongue, GODMODE, ULTRAPLINIAN. |
+| [**oss-forensics**](../security/security-oss-forensics.md) | GitHub supply-chain forensics: recovery, IOCs, reporting. |
+| [**sherlock**](../security/security-sherlock.md) | Find accounts for a username across 400+ platforms. |
+| [**unbroker**](../security/security-unbroker.md) | Remove your info from data-broker sites, by name or phone. |
+| [**web-pentest**](../security/security-web-pentest.md) | Authorized web pentest: recon, proof-based exploits, report. |
+
+## [smart-home](#smart-home)
+
+| Skill | Description |
+|----|----|
+| [**openhue**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/smart-home/smart-home-openhue) | Control Philips Hue lights, scenes, rooms via OpenHue CLI. |
+
+## [social-media](#social-media)
+
+| Skill | Description |
+|----|----|
+| [**reddit-reading**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/social-media/social-media-reddit-reading) | Read Reddit: subreddits, search, threads, users. No browser. |
+
+## [software-development](#software-development)
+
+| Skill | Description |
+|----|----|
+| [**ast-grep**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-ast-grep) | AST-aware structural code search and rewrite via ast-grep. |
+| [**code-wiki**](../software-development/software-development-code-wiki.md) | Generate wiki docs + Mermaid diagrams for any codebase. |
+| [**grill-me**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-grill-me) | Adversarial plan interview before implementation. |
+| [**hermes-agent-skill-authoring**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-hermes-agent-skill-authoring) | Author in-repo SKILL.md files: frontmatter and structure. |
+| [**inspecting-hermes-desktop-dom**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-inspecting-hermes-desktop-dom) | Read the live Hermes desktop DOM/CSS over CDP. |
+| [**node-inspect-debugger**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-node-inspect-debugger) | Debug Node.js via --inspect + Chrome DevTools Protocol CLI. |
+| [**pr-lens**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-pr-lens) | Draw code changes as animated architecture/data-flow SVGs. |
+| [**python-debugpy**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-python-debugpy) | Debug Python: pdb REPL + debugpy remote (DAP). |
+| [**rest-graphql-debug**](../software-development/software-development-rest-graphql-debug.md) | Debug REST/GraphQL APIs: status codes, auth, schemas, repro. |
+| [**subagent-driven-development**](../software-development/software-development-subagent-driven-development.md) | Execute plans via delegate_task subagents (2-stage review). |
+
+## [web-development](#web-development)
+
+| Skill | Description |
+|----|----|
+| [**cloudflare-temporary-deploy**](../web-development/web-development-cloudflare-temporary-deploy.md) | Deploy a Worker live, no account, via wrangler --temporary. |
+| [**har-derived-api-client**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/web-development/web-development-har-derived-api-client) | Record a site's XHR into a HAR, derive an HTTP client. |
+| [**page-agent**](../web-development/web-development-page-agent.md) | Embed an in-page natural-language GUI copilot in web apps. |
+| [**publish-site**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/web-development/web-development-publish-site) | Versioned site deploys to GitHub/Cloudflare/Netlify Pages. |
+| [**scrollcraft**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/web-development/web-development-scrollcraft) | Premium scroll-driven landing pages; scroll = timeline. |
+
+------------------------------------------------------------------------
+
+## [Contributing Optional Skills](#contributing-optional-skills)
+
+To add a new optional skill to the repository:
+
+1.  Create a directory under `optional-skills/<category>/<skill-name>/`
+2.  Add a `SKILL.md` with standard frontmatter (name, description, version, author)
+3.  Include any supporting files in `references/`, `templates/`, or `scripts/` subdirectories
+4.  Submit a pull request — the skill will appear in this catalog and get its own docs page once merged

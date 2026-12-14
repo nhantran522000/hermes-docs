@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-stories"
 title: "User Stories & Use Cases"
-last_crawled: 2026-12-06
+last_crawled: 2026-12-14
 ---
 
 # User Stories & Use Cases
@@ -3532,4 +3532,4 @@ YouTubeCreative
 
 WorldofAI (YouTube) · 2026-05-20↗
 
-Built something with Hermes? [Add your story to this page](https://github.com/NousResearch/hermes-agent/edit/main/website/src/data/userStories.json) by editing `userStories.json`, or post it in the [Nous Research Discord](https://discord.gg/NousResearch) and we'll pick it up.
+Built something with Hermes? [Add your story to this page](https://github.com/NousResearch/hermes-agent/edit/main/apps/docs/src/data/userStories.json) by editing `userStories.json`, or post it in the [Nous Research Discord](https://discord.gg/NousResearch) and we'll pick it up.

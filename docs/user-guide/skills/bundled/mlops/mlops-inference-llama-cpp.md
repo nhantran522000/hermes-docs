@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/mlops/mlops-inference-llama-cpp"
-title: "Llama Cpp"
-last_crawled: 2026-12-06
+title: "[Llama Cpp](#llama-cpp)"
+last_crawled: 2026-12-14
 ---
 
-# Llama Cpp
+# [Llama Cpp](#llama-cpp)
 
 llama.cpp local GGUF inference + HF Hub model discovery.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -21,17 +21,17 @@ llama.cpp local GGUF inference + HF Hub model discovery.
 | Platforms | linux, macos, windows |
 | Tags | `llama.cpp`, `GGUF`, `Quantization`, `Hugging Face Hub`, `CPU Inference`, `Apple Silicon`, `Edge Deployment`, `AMD GPUs`, `Intel GPUs`, `NVIDIA`, `URL-first` |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# llama.cpp + GGUF
+# [llama.cpp + GGUF](#llamacpp--gguf)
 
 Use this skill for local GGUF inference, quant selection, or Hugging Face repo discovery for llama.cpp.
 
-## When to use
+## [When to use](#when-to-use)
 
 - Run local models on CPU, Apple Silicon, CUDA, ROCm, or Intel GPUs
 - Find the right GGUF for a specific Hugging Face repo
@@ -40,7 +40,7 @@ Use this skill for local GGUF inference, quant selection, or Hugging Face repo d
 - Enumerate available `.gguf` files and sizes for a repo
 - Decide between Q4/Q5/Q6/IQ variants for the user's RAM or VRAM
 
-## Model Discovery workflow
+## [Model Discovery workflow](#model-discovery-workflow)
 
 Prefer URL workflows before asking for `hf`, Python, or custom scripts.
 
@@ -68,50 +68,50 @@ Prefer URL workflows before asking for `hf`, Python, or custom scripts.
     - exact-file fallback: `llama-server --hf-repo <repo> --hf-file <filename.gguf>`
 7.  Only suggest conversion from Transformers weights if the repo does not already expose GGUF files.
 
-## Quick start
+## [Quick start](#quick-start)
 
-### Install llama.cpp
+### [Install llama.cpp](#install-llamacpp)
 
-``` bash
+``` min-w-full
 # macOS / Linux (simplest)
 brew install llama.cpp
 ```
 
-``` bash
+``` min-w-full
 winget install llama.cpp
 ```
 
-``` bash
+``` min-w-full
 git clone https://github.com/ggml-org/llama.cpp
 cd llama.cpp
 cmake -B build
 cmake --build build --config Release
 ```
 
-### Run directly from the Hugging Face Hub
+### [Run directly from the Hugging Face Hub](#run-directly-from-the-hugging-face-hub)
 
-``` bash
+``` min-w-full
 llama-cli -hf bartowski/Llama-3.2-3B-Instruct-GGUF:Q8_0
 ```
 
-``` bash
+``` min-w-full
 llama-server -hf bartowski/Llama-3.2-3B-Instruct-GGUF:Q8_0
 ```
 
-### Run an exact GGUF file from the Hub
+### [Run an exact GGUF file from the Hub](#run-an-exact-gguf-file-from-the-hub)
 
 Use this when the tree API shows custom file naming or the exact HF snippet is missing.
 
-``` bash
+``` min-w-full
 llama-server \
     --hf-repo microsoft/Phi-3-mini-4k-instruct-gguf \
     --hf-file Phi-3-mini-4k-instruct-q4.gguf \
     -c 4096
 ```
 
-### OpenAI-compatible server check
+### [OpenAI-compatible server check](#openai-compatible-server-check)
 
-``` bash
+``` min-w-full
 curl http://localhost:8080/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
@@ -121,13 +121,13 @@ curl http://localhost:8080/v1/chat/completions \
   }'
 ```
 
-## Python bindings (llama-cpp-python)
+## [Python bindings (llama-cpp-python)](#python-bindings-llama-cpp-python)
 
 `pip install llama-cpp-python` (CUDA: `CMAKE_ARGS="-DGGML_CUDA=on" pip install llama-cpp-python --force-reinstall --no-cache-dir`; Metal: `CMAKE_ARGS="-DGGML_METAL=on" ...`).
 
-### Basic generation
+### [Basic generation](#basic-generation)
 
-``` python
+``` min-w-full
 from llama_cpp import Llama
 
 llm = Llama(
@@ -141,9 +141,9 @@ out = llm("What is machine learning?", max_tokens=256, temperature=0.7)
 print(out["choices"][0]["text"])
 ```
 
-### Chat + streaming
+### [Chat + streaming](#chat--streaming)
 
-``` python
+``` min-w-full
 llm = Llama(
     model_path="./model-q4_k_m.gguf",
     n_ctx=4096,
@@ -165,9 +165,9 @@ for chunk in llm("Explain quantum computing:", max_tokens=256, stream=True):
     print(chunk["choices"][0]["text"], end="", flush=True)
 ```
 
-### Embeddings
+### [Embeddings](#embeddings)
 
-``` python
+``` min-w-full
 llm = Llama(model_path="./model-q4_k_m.gguf", embedding=True, n_gpu_layers=35)
 vec = llm.embed("This is a test sentence.")
 print(f"Embedding dimension: {len(vec)}")
@@ -175,7 +175,7 @@ print(f"Embedding dimension: {len(vec)}")
 
 You can also load a GGUF straight from the Hub:
 
-``` python
+``` min-w-full
 llm = Llama.from_pretrained(
     repo_id="bartowski/Llama-3.2-3B-Instruct-GGUF",
     filename="*Q4_K_M.gguf",
@@ -183,7 +183,7 @@ llm = Llama.from_pretrained(
 )
 ```
 
-## Choosing a quant
+## [Choosing a quant](#choosing-a-quant)
 
 Use the Hub page first, generic heuristics second.
 
@@ -194,7 +194,7 @@ Use the Hub page first, generic heuristics second.
 - For multimodal repos, mention `mmproj-*.gguf` separately. The projector is not the main model file.
 - Do not normalize repo-native labels. If the page says `UD-Q4_K_M`, report `UD-Q4_K_M`.
 
-## Extracting available GGUFs from a repo
+## [Extracting available GGUFs from a repo](#extracting-available-ggufs-from-a-repo)
 
 When the user asks what GGUFs exist, return:
 
@@ -215,11 +215,11 @@ Use the tree API for this step:
 
 For a repo like `unsloth/Qwen3.6-35B-A3B-GGUF`, the local-app page can show quant chips such as `UD-Q4_K_M`, `UD-Q5_K_M`, `UD-Q6_K`, and `Q8_0`, while the tree API exposes exact file paths such as `Qwen3.6-35B-A3B-UD-Q4_K_M.gguf` and `Qwen3.6-35B-A3B-Q8_0.gguf` with byte sizes. Use the tree API to turn a quant label into an exact filename.
 
-## Search patterns
+## [Search patterns](#search-patterns)
 
 Use these URL shapes directly:
 
-``` text
+``` min-w-full
 https://huggingface.co/models?apps=llama.cpp&sort=trending
 https://huggingface.co/models?search=<term>&apps=llama.cpp&sort=trending
 https://huggingface.co/models?search=<term>&apps=llama.cpp&num_parameters=min:0,max:24B&sort=trending
@@ -228,11 +228,11 @@ https://huggingface.co/api/models/<repo>/tree/main?recursive=true
 https://huggingface.co/<repo>/tree/main
 ```
 
-## Output format
+## [Output format](#output-format)
 
 When answering discovery requests, prefer a compact structured result like:
 
-``` text
+``` min-w-full
 Repo: <repo>
 Recommended quant from HF: <label> (<size>)
 llama-server: <command>
@@ -244,7 +244,7 @@ Source URLs:
 - <tree API URL>
 ```
 
-## References
+## [References](#references)
 
 - **[hub-discovery.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/inference/llama-cpp/references/hub-discovery.md)** - URL-only Hugging Face workflows, search patterns, GGUF extraction, and command reconstruction
 - **[advanced-usage.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/inference/llama-cpp/references/advanced-usage.md)** — speculative decoding, batched inference, grammar-constrained generation, LoRA, multi-GPU, custom builds, benchmark scripts
@@ -253,7 +253,7 @@ Source URLs:
 - **[optimization.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/inference/llama-cpp/references/optimization.md)** — CPU threading, BLAS, GPU offload heuristics, batch tuning, benchmarks
 - **[troubleshooting.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/inference/llama-cpp/references/troubleshooting.md)** — install/convert/quantize/inference/server issues, Apple Silicon, debugging
 
-## Resources
+## [Resources](#resources)
 
 - **GitHub**: [https://github.com/ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp)
 - **Hugging Face GGUF + llama.cpp docs**: [https://huggingface.co/docs/hub/gguf-llamacpp](https://huggingface.co/docs/hub/gguf-llamacpp)

@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/devops/devops-docker-management"
-title: "Docker Management"
-last_crawled: 2026-12-06
+title: "[Docker Management](#docker-management)"
+last_crawled: 2026-12-14
 ---
 
-# Docker Management
+# [Docker Management](#docker-management)
 
 Manage Docker containers, images, volumes, and Compose.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -20,17 +20,17 @@ Manage Docker containers, images, volumes, and Compose.
 | Platforms | linux, macos, windows |
 | Tags | `docker`, `containers`, `devops`, `infrastructure`, `compose`, `images`, `volumes`, `networks`, `debugging` |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# Docker Management
+# [Docker Management](#docker-management-1)
 
 Manage Docker containers, images, volumes, networks, and Compose stacks using standard Docker CLI commands. No additional dependencies beyond Docker itself.
 
-## When to Use
+## [When to Use](#when-to-use)
 
 - Run, stop, restart, remove, or inspect containers
 - Build, pull, push, tag, or clean up Docker images
@@ -40,7 +40,7 @@ Manage Docker containers, images, volumes, networks, and Compose stacks using st
 - Check Docker disk usage or free up space
 - Review or optimize a Dockerfile
 
-## Prerequisites
+## [Prerequisites](#prerequisites)
 
 - Docker Engine installed and running
 - User added to the `docker` group (or use `sudo`)
@@ -48,11 +48,11 @@ Manage Docker containers, images, volumes, networks, and Compose stacks using st
 
 Quick check:
 
-``` bash
+``` min-w-full
 docker --version && docker compose version
 ```
 
-## Quick Reference
+## [Quick Reference](#quick-reference)
 
 | Task                       | Command                                        |
 |----------------------------|------------------------------------------------|
@@ -67,9 +67,9 @@ docker --version && docker compose version
 | Disk usage                 | `docker system df`                             |
 | Cleanup dangling           | `docker image prune && docker container prune` |
 
-## Procedure
+## [Procedure](#procedure)
 
-### 1. Identify the domain
+### [1. Identify the domain](#1-identify-the-domain)
 
 Figure out which area the request falls into:
 
@@ -80,11 +80,11 @@ Figure out which area the request falls into:
 - **Volumes & networks** → create, inspect, rm, prune, connect
 - **Troubleshooting** → log analysis, exit codes, resource issues
 
-### 2. Container operations
+### [2. Container operations](#2-container-operations)
 
 **Run a new container:**
 
-``` bash
+``` min-w-full
 # Detached service with port mapping
 docker run -d --name web -p 8080:80 nginx
 
@@ -108,7 +108,7 @@ Key flags: `-d` detached, `-it` interactive+tty, `--rm` auto-remove, `-p` port (
 
 **Manage running containers:**
 
-``` bash
+``` min-w-full
 docker ps                        # running containers
 docker ps -a                     # all (including stopped)
 docker stop NAME                 # graceful stop
@@ -121,7 +121,7 @@ docker container prune           # remove ALL stopped containers
 
 **Interact with containers:**
 
-``` bash
+``` min-w-full
 docker exec -it NAME /bin/sh          # shell access (use /bin/bash if available)
 docker exec NAME env                   # view environment variables
 docker exec -u root NAME apt update    # run as specific user
@@ -134,9 +134,9 @@ docker stats --no-stream               # resource usage snapshot
 docker top NAME                        # running processes
 ```
 
-### 3. Image management
+### [3. Image management](#3-image-management)
 
-``` bash
+``` min-w-full
 # Build
 docker build -t my-app:latest .
 docker build -t my-app:prod -f Dockerfile.prod .
@@ -160,9 +160,9 @@ docker image prune -a                  # remove ALL unused images (careful!)
 docker image prune -a --filter "until=168h"   # unused images older than 7 days
 ```
 
-### 4. Docker Compose
+### [4. Docker Compose](#4-docker-compose)
 
-``` bash
+``` min-w-full
 # Start/stop
 docker compose up -d                   # start all services detached
 docker compose up -d --build           # rebuild images before starting
@@ -185,7 +185,7 @@ docker compose config                  # validate and view resolved config
 
 **Minimal compose.yml example:**
 
-``` yaml
+``` min-w-full
 services:
   api:
     build: .
@@ -216,9 +216,9 @@ volumes:
   pgdata:
 ```
 
-### 5. Volumes and networks
+### [5. Volumes and networks](#5-volumes-and-networks)
 
-``` bash
+``` min-w-full
 # Volumes
 docker volume ls                       # list volumes
 docker volume create mydata            # create named volume
@@ -236,11 +236,11 @@ docker network rm mynet                # remove network
 docker network prune                   # remove unused networks
 ```
 
-### 6. Disk usage and cleanup
+### [6. Disk usage and cleanup](#6-disk-usage-and-cleanup)
 
 Always start with a diagnostic before cleaning:
 
-``` bash
+``` min-w-full
 # Check what's using space
 docker system df                       # summary
 docker system df -v                    # detailed breakdown
@@ -259,7 +259,7 @@ docker system prune -a --volumes       # EVERYTHING — named volumes too
 
 **Warning:** Never run `docker system prune -a --volumes` without confirming with the user. This removes named volumes with potentially important data.
 
-## Pitfalls
+## [Pitfalls](#pitfalls)
 
 | Problem | Cause | Fix |
 |----|----|----|
@@ -272,7 +272,7 @@ docker system prune -a --volumes       # EVERYTHING — named volumes too
 | Build cache not working | Layer order wrong in Dockerfile | Put rarely-changing layers first (deps before source code) |
 | Image too large | No multi-stage build, no .dockerignore | Use multi-stage builds, add `.dockerignore` |
 
-## Verification
+## [Verification](#verification)
 
 After any Docker operation, verify the result:
 
@@ -283,7 +283,7 @@ After any Docker operation, verify the result:
 - **Compose stack healthy?** → `docker compose ps` (all services "running" or "healthy")
 - **Disk freed?** → `docker system df` (compare before/after)
 
-## Dockerfile Optimization Tips
+## [Dockerfile Optimization Tips](#dockerfile-optimization-tips)
 
 When reviewing or creating a Dockerfile, suggest these improvements:
 

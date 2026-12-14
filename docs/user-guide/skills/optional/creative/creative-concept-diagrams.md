@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-concept-diagrams"
-title: "Concept Diagrams"
-last_crawled: 2026-12-06
+title: "[Concept Diagrams](#concept-diagrams)"
+last_crawled: 2026-12-14
 ---
 
-# Concept Diagrams
+# [Concept Diagrams](#concept-diagrams)
 
 Generate flat, minimal educational SVG visuals as HTML.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -21,17 +21,17 @@ Generate flat, minimal educational SVG visuals as HTML.
 | Tags | `diagrams`, `svg`, `visualization`, `education`, `physics`, `chemistry`, `engineering` |
 | Related skills | [`architecture-diagram`](../../bundled/creative/creative-architecture-diagram.md), [`excalidraw`](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-excalidraw) |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# Concept Diagrams
+# [Concept Diagrams](#concept-diagrams-1)
 
 Generate production-quality SVG diagrams with a unified flat, minimal design system. Output is a single self-contained HTML file that renders identically in any modern browser, with automatic light/dark mode.
 
-## Scope
+## [Scope](#scope)
 
 **Best suited for:**
 
@@ -52,7 +52,7 @@ Generate production-quality SVG diagrams with a unified flat, minimal design sys
 
 If a more specialized skill is available for the subject, prefer that. If none fits, this skill can serve as a general-purpose SVG diagram fallback — the output will carry the clean educational aesthetic described below, which is a reasonable default for almost any subject.
 
-## Workflow
+## [Workflow](#workflow)
 
 1.  Decide on the diagram type (see Diagram Types below).
 2.  Lay out components using the Design System rules.
@@ -64,7 +64,7 @@ Optional: if the user wants a browsable gallery of multiple diagrams, see "Local
 
 Load the HTML template:
 
-``` text
+``` min-w-full
 skill_view(name="concept-diagrams", file_path="templates/template.html")
 ```
 
@@ -72,16 +72,16 @@ The template embeds the full CSS design system (`c-*` color classes, text classe
 
 ------------------------------------------------------------------------
 
-## Design System
+## [Design System](#design-system)
 
-### Philosophy
+### [Philosophy](#philosophy)
 
 - **Flat**: no gradients, drop shadows, blur, glow, or neon effects.
 - **Minimal**: show the essential. No decorative icons inside boxes.
 - **Consistent**: same colors, spacing, typography, and stroke widths across every diagram.
 - **Dark-mode ready**: all colors auto-adapt via CSS classes — no per-mode SVG.
 
-### Color Palette
+### [Color Palette](#color-palette)
 
 9 color ramps, each with 7 stops. Put the class name on a `<g>` or shape element; the template CSS handles both modes.
 
@@ -97,7 +97,7 @@ The template embeds the full CSS design system (`c-*` color classes, text classe
 | `c-amber` | \#FAEEDA | \#FAC775 | \#EF9F27 | \#BA7517 | \#854F0B | \#633806 | \#412402 |
 | `c-red` | \#FCEBEB | \#F7C1C1 | \#F09595 | \#E24B4A | \#A32D2D | \#791F1F | \#501313 |
 
-#### Color Assignment Rules
+#### [Color Assignment Rules](#color-assignment-rules)
 
 Color encodes **meaning**, not sequence. Never cycle through colors like a rainbow.
 
@@ -112,7 +112,7 @@ Light/dark stop mapping (handled by the template CSS — just use the class):
 - Light mode: 50 fill + 600 stroke + 800 title / 600 subtitle
 - Dark mode: 800 fill + 200 stroke + 100 title / 200 subtitle
 
-### Typography
+### [Typography](#typography)
 
 Only two font sizes. No exceptions.
 
@@ -133,7 +133,7 @@ Only two font sizes. No exceptions.
 - 12px weight 400: ~6.5px per character
 - Always verify: `box_width >= (char_count × px_per_char) + 48` (24px padding each side)
 
-### Spacing & Layout
+### [Spacing & Layout](#spacing--layout)
 
 - **ViewBox**: `viewBox="0 0 680 H"` where H = content height + 40px buffer.
 - **Safe area**: x=40 to x=640, y=40 to y=(H-40).
@@ -145,17 +145,17 @@ Only two font sizes. No exceptions.
 - **Container padding**: 20px minimum inside every container.
 - **Max nesting**: 2-3 levels deep. Deeper gets unreadable at 680px width.
 
-### Stroke & Shape
+### [Stroke & Shape](#stroke--shape)
 
 - **Stroke width**: 0.5px on all node borders. Not 1px, not 2px.
 - **Rect rounding**: `rx="8"` for nodes, `rx="12"` for inner containers, `rx="16"` to `rx="20"` for outer containers.
 - **Connector paths**: MUST have `fill="none"`. SVG defaults to `fill: black` otherwise.
 
-### Arrow Marker
+### [Arrow Marker](#arrow-marker)
 
 Include this `<defs>` block at the start of **every** SVG:
 
-``` xml
+``` min-w-full
 <defs>
   <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5"
           markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -167,7 +167,7 @@ Include this `<defs>` block at the start of **every** SVG:
 
 Use `marker-end="url(#arrow)"` on lines. The arrowhead inherits the line color via `context-stroke`.
 
-### CSS Classes (Provided by the Template)
+### [CSS Classes (Provided by the Template)](#css-classes-provided-by-the-template)
 
 The template page provides:
 
@@ -179,11 +179,11 @@ You do **not** need to redefine these — just apply them in your SVG. The templ
 
 ------------------------------------------------------------------------
 
-## SVG Boilerplate
+## [SVG Boilerplate](#svg-boilerplate)
 
 Every SVG inside the template page starts with this exact structure:
 
-``` xml
+``` min-w-full
 <svg width="100%" viewBox="0 0 680 {HEIGHT}" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5"
@@ -200,11 +200,11 @@ Every SVG inside the template page starts with this exact structure:
 
 Replace `{HEIGHT}` with the actual computed height (last element bottom + 40px).
 
-### Node Patterns
+### [Node Patterns](#node-patterns)
 
 **Single-line node (44px):**
 
-``` xml
+``` min-w-full
 <g class="node c-blue">
   <rect x="100" y="20" width="180" height="44" rx="8" stroke-width="0.5"/>
   <text class="th" x="190" y="42" text-anchor="middle" dominant-baseline="central">Service name</text>
@@ -213,7 +213,7 @@ Replace `{HEIGHT}` with the actual computed height (last element bottom + 40px).
 
 **Two-line node (56px):**
 
-``` xml
+``` min-w-full
 <g class="node c-teal">
   <rect x="100" y="20" width="200" height="56" rx="8" stroke-width="0.5"/>
   <text class="th" x="200" y="38" text-anchor="middle" dominant-baseline="central">Service name</text>
@@ -223,13 +223,13 @@ Replace `{HEIGHT}` with the actual computed height (last element bottom + 40px).
 
 **Connector (no label):**
 
-``` xml
+``` min-w-full
 <line x1="200" y1="76" x2="200" y2="120" class="arr" marker-end="url(#arrow)"/>
 ```
 
 **Container (dashed or solid):**
 
-``` xml
+``` min-w-full
 <g class="c-purple">
   <rect x="40" y="92" width="600" height="300" rx="16" stroke-width="0.5"/>
   <text class="th" x="66" y="116">Container label</text>
@@ -239,7 +239,7 @@ Replace `{HEIGHT}` with the actual computed height (last element bottom + 40px).
 
 ------------------------------------------------------------------------
 
-## Diagram Types
+## [Diagram Types](#diagram-types)
 
 Choose the layout that fits the subject:
 
@@ -256,7 +256,7 @@ For physical, infrastructure, and dashboard diagrams, load the matching referenc
 
 ------------------------------------------------------------------------
 
-## Validation Checklist
+## [Validation Checklist](#validation-checklist)
 
 Before finalizing any SVG, verify ALL of the following:
 
@@ -275,13 +275,13 @@ Before finalizing any SVG, verify ALL of the following:
 
 ------------------------------------------------------------------------
 
-## Output & Preview
+## [Output & Preview](#output--preview)
 
-### Default: standalone HTML file
+### [Default: standalone HTML file](#default-standalone-html-file)
 
 Write a single `.html` file the user can open directly. No server, no dependencies, works offline. Pattern:
 
-``` python
+``` min-w-full
 # 1. Load the template
 template = skill_view("concept-diagrams", "templates/template.html")
 
@@ -300,14 +300,14 @@ write_file("./sn2-mechanism.html", html)
 
 Tell the user how to open it:
 
-``` text
+``` min-w-full
 # macOS
 open ./sn2-mechanism.html
 # Linux
 xdg-open ./sn2-mechanism.html
 ```
 
-### Optional: local preview server (multi-diagram gallery)
+### [Optional: local preview server (multi-diagram gallery)](#optional-local-preview-server-multi-diagram-gallery)
 
 Only use this when the user explicitly wants a browsable gallery of multiple diagrams.
 
@@ -319,7 +319,7 @@ Only use this when the user explicitly wants a browsable gallery of multiple dia
 
 Recommended pattern (lets the OS pick a free ephemeral port):
 
-``` bash
+``` min-w-full
 # Put each diagram in its own folder under .diagrams/
 mkdir -p .diagrams/sn2-mechanism
 # ...write .diagrams/sn2-mechanism/index.html...
@@ -337,7 +337,7 @@ If the user insists on a fixed port, use `127.0.0.1:<port>` — still never `0.0
 
 ------------------------------------------------------------------------
 
-## Examples Reference
+## [Examples Reference](#examples-reference)
 
 The `examples/` directory ships 15 complete, tested diagrams. Browse them for working patterns before writing a new diagram of a similar type:
 
@@ -361,13 +361,13 @@ The `examples/` directory ships 15 complete, tested diagrams. Browse them for wo
 
 Load any example with:
 
-``` text
+``` min-w-full
 skill_view(name="concept-diagrams", file_path="examples/<filename>")
 ```
 
 ------------------------------------------------------------------------
 
-## Quick Reference: What to Use When
+## [Quick Reference: What to Use When](#quick-reference-what-to-use-when)
 
 | User says | Diagram type | Suggested colors |
 |----|----|----|

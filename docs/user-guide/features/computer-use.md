@@ -1,16 +1,16 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/computer-use"
-title: "Computer Use"
-last_crawled: 2026-12-06
+title: "[Computer Use](#computer-use)"
+last_crawled: 2026-12-14
 ---
 
-# Computer Use
+# [Computer Use](#computer-use)
 
 Hermes Agent can drive your desktop — clicking, typing, scrolling, dragging — in the **background** on **macOS, Windows, and Linux**. Your cursor doesn't move, keyboard focus doesn't change, and your virtual desktops / Spaces don't switch on you. You and the agent co-work on the same machine.
 
 Unlike most computer-use integrations, this works with **any tool-capable model** — Claude, GPT, Gemini, or an open model on a local OpenAI-compatible endpoint. There's no Anthropic-native schema to worry about.
 
-## How it works
+## [How it works](#how-it-works)
 
 The built-in `computer_use` toolset is the recommended Hermes integration. It speaks MCP over stdio to [`cua-driver`](https://github.com/trycua/cua), an open-source background computer-use driver. Each platform uses the appropriate accessibility + input stack under the hood:
 
@@ -24,11 +24,11 @@ The result is the same on every platform: the agent can read the accessibility t
 
 For the underlying contract — *why* background mode matters, the no-foreground invariant, click-dispatch internals — see **[cua.ai/docs/explanation/the-no-foreground-contract](https://cua.ai/docs/explanation/the-no-foreground-contract)**.
 
-## Which machine it drives
+## [Which machine it drives](#which-machine-it-drives)
 
-`computer_use` acts on the same machine the bot's screen lives on, never on the machine running Hermes Desktop. On a gateway with `terminal.backend: local` that is the gateway host. With a sandboxed terminal (`docker`, `ssh`, or a plugin backend that declares `supports_streams`, such as `singularity`) the driver runs **inside the sandbox** on the sandbox's own display, so it can only ever touch what the terminal can; the sandbox image must carry `cua-driver` (`nousresearch/hermes-sandbox:desktop` does). Modal, Daytona and Vercel sandboxes cannot host a display yet, so with those backends `computer_use` refuses unless `bot_desktop.placement: gateway` opts into driving the host. Details: [Bot Screen → Where the screen runs](https://hermes-agent.nousresearch.com/docs/user-guide/features/bot-screen#where-the-screen-runs).
+`computer_use` acts on the same machine the agent's screen lives on, never on the machine running Hermes Desktop. On a gateway with `terminal.backend: local` that is the gateway host. With a sandboxed terminal (`docker`, `ssh`, or a plugin backend that declares `supports_streams`, such as `singularity`) the driver runs **inside the sandbox** on the sandbox's own display, so it can only ever touch what the terminal can; the sandbox image must carry `cua-driver` (`nousresearch/hermes-sandbox:desktop` does). Modal, Daytona and Vercel sandboxes cannot host a display yet, so with those backends `computer_use` refuses unless `bot_desktop.placement: gateway` opts into driving the host. Details: [Agent Screen → Where the screen runs](https://hermes-agent.nousresearch.com/docs/user-guide/features/bot-screen#where-the-screen-runs).
 
-## Enabling
+## [Enabling](#enabling)
 
 **The driver ships with Hermes.** `cua-driver` is pinned in `pm/lock.json` and is a default PM package: the installers, a bare `hermes pm install`, and `hermes update` install it on every macOS, Windows, and glibc Linux target (cua-driver publishes no musl or Android build). The desktop app's bundle carries it too. To leave it out, pass `--skip-computer-use` on POSIX or `-SkipComputerUse` on Windows (or run `hermes pm install --without cua-driver`); Hermes remembers the choice, and `hermes pm install cua-driver` undoes it.
 
@@ -39,7 +39,7 @@ If the download failed or you opted out earlier, any of these installs it:
 
 **Manual install / repair:**
 
-``` text
+``` min-w-full
 hermes computer-use install
 ```
 
@@ -59,13 +59,13 @@ After installing, regardless of which path you took, grant the platform-appropri
 
 Then start a session with the toolset enabled:
 
-``` text
+``` min-w-full
 hermes -t computer_use chat
 ```
 
 or add `computer_use` to your enabled toolsets in `~/.hermes/config.yaml`.
 
-## Permission modes and logged-in browser profiles
+## [Permission modes and logged-in browser profiles](#permission-modes-and-logged-in-browser-profiles)
 
 Hermes maps its existing approval UX onto cua-driver's immutable runtime modes. Permission mode and capability manifest approval are launch settings. They cannot change after the runtime starts:
 
@@ -77,11 +77,11 @@ Hermes maps its existing approval UX onto cua-driver's immutable runtime modes. 
 
 Browser work — including pages in a signed-in profile — goes through the `browser` toolset (`browser_exec`), not `computer_use`. The former `computer_use.grant_existing_profile` opt-in was removed along with the typed browser route; a leftover key in config.yaml is ignored.
 
-### Bounded mode for repeatable automation
+### [Bounded mode for repeatable automation](#bounded-mode-for-repeatable-automation)
 
 For recurring browser automation (cron jobs, scheduled research against an authenticated app), `bounded` mode uses a capability manifest you review once:
 
-``` yaml
+``` min-w-full
 # config.yaml
 computer_use:
   permission_mode: bounded
@@ -92,7 +92,7 @@ The manifest names the apps, browser profile kinds, allowed origins, and typed t
 
 On macOS, private-session daemons launch through the installed `CuaDriver.app` bundle (so permission grants attribute to the driver's own identity instead of resetting with every Hermes build), and Hermes verifies the bundle's code signature — exact `com.trycua.driver` identifier and the official signing team — before launching it. If you build cua-driver from source (unsigned), opt in explicitly:
 
-``` yaml
+``` min-w-full
 # config.yaml
 computer_use:
   allow_unsigned_driver: true   # local driver development only
@@ -104,11 +104,11 @@ Each MCP transport owns a private lifecycle session inside its runtime. A public
 
 YOLO/unrestricted mode does not protect against prompt injection or unintended input. Use it only in a disposable VM or with accounts and data whose full compromise you accept.
 
-## `hermes computer-use doctor` — your first triage stop
+## [`hermes computer-use doctor` — your first triage stop](#hermes-computer-use-doctor--your-first-triage-stop)
 
 `hermes computer-use doctor` runs cua-driver's structured `health_report` MCP tool and prints a per-check matrix. It's the single fastest way to find out *why* an action isn't working.
 
-``` text
+``` min-w-full
 $ hermes computer-use doctor
 ⚠️  cua-driver VERSION on darwin: degraded
   ✅ binary_version: cua-driver VERSION
@@ -136,7 +136,7 @@ The check matrix is platform-aware: `bundle_identity` / `tcc_*` are `skip` on Wi
 
 On Linux, where the daemon is a hand-written systemd user unit or XDG autostart entry rather than a managed autostart, doctor also reads those units: a `cua-driver` `ExecStart` pointing at a pruned `packages/releases/<version>/` directory is reported as a failing `daemon unit (...)` check (point it at `~/.cua-driver/packages/current/cua-driver`), and a unit that runs `cua-driver serve` gets a `daemon (...)` check that connects to its socket — `fail` when nothing is listening (crash loop, stopped, never started), `pass` when the daemon answers. Reinstalling the driver does not start a daemon; `systemctl --user status <unit>` does. `hermes computer-use status` prints the same dead-daemon line and exits 1.
 
-## The agent cursor and sessions
+## [The agent cursor and sessions](#the-agent-cursor-and-sessions)
 
 When the agent acts, you'll see a **tinted overlay cursor** glide across the screen to where each click / type / scroll lands. The real OS cursor never moves. The overlay shows where the agent is acting. Each Hermes run declares a public cua-driver **session name** (something like `hermes-3a7b9c14d2e8`). The name labels cursor identity and related state, so concurrent runs and subagents get distinct cursors. The MCP transport owns the private lifecycle session inside the runtime; the public name does not.
 
@@ -144,11 +144,11 @@ The overlay cursor is cosmetic — captures, clicks, and typing all work without
 
 Tune the cursor with `cua-driver`'s CLI flags or the runtime `set_agent_cursor_style` MCP tool — see [cua.ai/docs/how-to-guides/driver/personalize-cursor](https://cua.ai/docs/how-to-guides/driver/personalize-cursor) for the full menu (built-in `arrow` vs `teardrop` silhouette, custom SVG / PNG / ICO via `--cursor-icon`, runtime gradient colors, bloom halo).
 
-## Going deeper — the cua-driver skill pack
+## [Going deeper — the cua-driver skill pack](#going-deeper--the-cua-driver-skill-pack)
 
 Hermes keeps its wrapper skill (`skills/autonomous-ai-agents/computer-use/SKILL.md`) focused on the Hermes-side `computer_use` workflow and action vocabulary. For platform details, recording semantics, browser page interaction, and other deep Cua behavior, install the skill pack that the cua-driver team ships and maintains directly:
 
-``` text
+``` min-w-full
 cua-driver skills install
 ```
 
@@ -168,7 +168,7 @@ These are **platform deep dives, not duplicates of the Hermes skill** — when a
 
 `cua-driver skills status` shows what's installed and which agent harnesses it's linked into. Today the autodetect list covers Claude Code, Codex, OpenCode, OpenClaw, and Antigravity; **Hermes autodetection is planned as a follow-up in `trycua/cua`** — until then, run `cua-driver skills install` once and point your harness at the resulting `~/.cua-driver/skills/cua-driver` directory (or symlink it into your usual skill space).
 
-## Quick example
+## [Quick example](#quick-example)
 
 User prompt: *"Find my latest email from Stripe and summarise what they want me to do."*
 
@@ -182,7 +182,7 @@ The agent's plan (this is the same shape on macOS / Windows / Linux — the mode
 
 During all of this, your cursor stays wherever you left it and the email app never comes to front.
 
-## Receiving the actual screenshot
+## [Receiving the actual screenshot](#receiving-the-actual-screenshot)
 
 Screenshots taken during computer control are normally internal — they exist so the model can see the screen, and the agent replies in text. But every image capture also saves a bounded, shareable copy under Hermes' image cache and reports its path, so on attachment-capable surfaces (Telegram, Discord, Desktop, and other gateway platforms) you can simply ask:
 
@@ -192,13 +192,13 @@ and the agent delivers the real image as a native attachment, not just a descrip
 
 Only the 20 most recent capture files are kept, and screenshots are never sent automatically — only when you ask for one.
 
-### Whole screen vs. desktop surface
+### [Whole screen vs. desktop surface](#whole-screen-vs-desktop-surface)
 
 "Screenshot my screen" captures **everything currently displayed** — a composited grab of all visible windows, like pressing PrtScn. This image has no clickable elements, so to *act* on something in it the agent re-captures the specific app.
 
 Asking for the **desktop** instead targets the OS shell surface itself — wallpaper, desktop icons, taskbar — with its clickable elements, so requests like "open the Recycle Bin on my desktop" still work.
 
-## Provider compatibility
+## [Provider compatibility](#provider-compatibility)
 
 | Provider | Vision? | Works? | Notes |
 |----|----|----|----|
@@ -211,7 +211,7 @@ Asking for the **desktop** instead targets the OS shell surface itself — wallp
 
 Screenshots are sent inline with tool results as OpenAI-style `image_url` parts. For Anthropic, the adapter converts them into native `tool_result` image blocks. The image MIME type comes from cua-driver's explicit `mimeType` field (`image/png` or `image/jpeg`) — no client-side magic-byte sniffing.
 
-## Safety
+## [Safety](#safety)
 
 Hermes applies multi-layer guardrails:
 
@@ -222,7 +222,7 @@ Hermes applies multi-layer guardrails:
 
 Pair with `approvals.mode: manual` in `~/.hermes/config.yaml` if you want every action confirmed.
 
-## Token efficiency
+## [Token efficiency](#token-efficiency)
 
 Screenshots are expensive. Hermes applies four layers of optimisation:
 
@@ -233,7 +233,7 @@ Screenshots are expensive. Hermes applies four layers of optimisation:
 
 A 20-action session on a 1568×900 display typically costs ~30K tokens of screenshot context, not ~600K.
 
-## Limitations
+## [Limitations](#limitations)
 
 - **Performance.** Background mode is slower than foreground — accessibility-routed events take ~5–20 ms on macOS, ~3–10 ms on Windows UIA, ~5–15 ms on Linux AT-SPI vs direct HID posting. Not noticeable for agent-speed clicking; noticeable if you try to record a speed-run.
 - **No keyboard password entry.** `type` has hard-block patterns on command-shell payloads; for passwords, use the system's autofill (macOS Keychain / Windows Credential Manager / GNOME Keyring / KWallet).
@@ -243,15 +243,15 @@ A 20-action session on a 1568×900 display typically costs ~30K tokens of screen
 - **Platform-specific deployment gotchas:**
   - **macOS** uses private SkyLight SPIs. Apple can change them in any OS update. Hermes warns when the installed cua-driver is older than the version it was tested against.
   - **Windows** SSH sessions run in **Session 0**, which has no interactive desktop. Drive Hermes from inside the RDP / console session, or set up cua-driver's autostart Scheduled Task — [windows-ssh](https://cua.ai/docs/how-to-guides/driver/windows-ssh) has the recipe.
-  - **Linux** requires a reachable display server. Headless servers get one from [Bot Screen](https://hermes-agent.nousresearch.com/docs/user-guide/features/bot-screen): a per-profile Xfce desktop over TigerVNC, streamed into Hermes Desktop, where you can take over for logins and 2FA. You start it from the Desktop's Screen pane or `hermes computer-use screen start`; it starts on first use (the first `computer_use` call or headed browser use) only when `bot_desktop.auto_start: true` is set (off by default). Pure Wayland sessions need an XWayland bridge for screen capture (cua-driver's Wayland inject path handles input independently).
+  - **Linux** requires a reachable display server. Headless servers get one from [Agent Screen](https://hermes-agent.nousresearch.com/docs/user-guide/features/bot-screen): a per-agent Xfce desktop over TigerVNC, streamed into Hermes Desktop, where you can take over for logins and 2FA. You start it from the Desktop's Screen pane or `hermes computer-use screen start`; it starts on first use (the first `computer_use` call or headed browser use) only when `bot_desktop.auto_start: true` is set (off by default). Pure Wayland sessions need an XWayland bridge for screen capture (cua-driver's Wayland inject path handles input independently).
 
 For cross-platform GUI automation without the desktop overhead (and without TCC / Session 0 / X11 setup), the `browser` toolset uses a real headless Chromium and is the right answer for web-only tasks.
 
-## Configuration
+## [Configuration](#configuration)
 
 Permission mode and manifest (see [Permission modes](#permission-modes-and-logged-in-browser-profiles) above):
 
-``` yaml
+``` min-w-full
 computer_use:
   permission_mode: standard        # standard (default) | bounded
   capability_manifest: ""          # capability manifest path, required for bounded
@@ -259,7 +259,7 @@ computer_use:
 
 On Linux, native Wayland support remains an explicit opt-in. Hermes passes the opt-in to every cua-driver process, including gateway sessions, only when that process also has `WAYLAND_DISPLAY`:
 
-``` yaml
+``` min-w-full
 computer_use:
   native_wayland: true
 ```
@@ -268,17 +268,17 @@ Restart a running gateway after changing this setting.
 
 Override the driver binary path (tests / CI / local builds):
 
-``` text
+``` min-w-full
 HERMES_CUA_DRIVER_CMD=/path/to/your/cua-driver
 ```
 
-### Windows auto-start (opt-in)
+### [Windows auto-start (opt-in)](#windows-auto-start-opt-in)
 
 On Windows, cua-driver can run from a per-boot Scheduled Task (`cua-driver-serve`) so it is already listening when Hermes needs it. This task is **opt-in**: by default Computer Use starts the driver on demand, per session — exactly as on macOS and Linux — and no scheduled task is registered when you install or enable the toolset (#97389).
 
 Set this in `config.yaml` to opt in (the task is registered — or repaired — the next time the driver is installed or the toolset is enabled):
 
-``` yaml
+``` min-w-full
 computer_use:
   autostart: true   # default: false (on-demand; no scheduled task)
 ```
@@ -287,33 +287,33 @@ You need this when driving Windows over SSH: Session 0 has no interactive deskto
 
 Swap the driver entirely: `computer_use.backend` in `config.yaml` names the one active provider (`cua`, the default, or an installed provider plugin; see [computer-use backend plugins](../../developer-guide/plugins.md#computer-use-backend-plugins)). `hermes tools` → Computer Use lists every installed provider.
 
-### Telemetry
+### [Telemetry](#telemetry)
 
 cua-driver ships with anonymous usage telemetry (PostHog) enabled by default upstream. **Hermes disables it for you** — on every cua-driver invocation (the MCP backend, `status`, `doctor`, and install) Hermes sets `CUA_DRIVER_RS_TELEMETRY_ENABLED=0` in the driver's environment.
 
 To opt back in (let cua-driver use its own default and send telemetry), set this in `config.yaml`:
 
-``` yaml
+``` min-w-full
 computer_use:
   cua_telemetry: true   # default: false (telemetry off)
 ```
 
 When it's on, `hermes computer-use doctor` reports `telemetry: enabled`; when off (the default), it reports `telemetry: disabled via CUA_DRIVER_RS_TELEMETRY_ENABLED`.
 
-## Testing against a local cua-driver build
+## [Testing against a local cua-driver build](#testing-against-a-local-cua-driver-build)
 
 When you're developing cua-driver itself — or want to test an unreleased fix — point Hermes at a binary you built from source instead of the published release. Hermes resolves the driver with `shutil.which("cua-driver")` and **does not enforce `HERMES_CUA_DRIVER_VERSION`**, so a local build (reported as `0.0.0-local-*`) is accepted as-is. Two approaches:
 
-### Option A — `install-local` (build + put it on PATH)
+### [Option A — `install-local` (build + put it on PATH)](#option-a--install-local-build--put-it-on-path)
 
 From your `trycua/cua` checkout, run the upstream local installer. It builds the Rust backend in release mode and drops `cua-driver` into the same install layout the production installer uses, adding its bin dir to your PATH:
 
-``` powershell
+``` min-w-full
 # Windows (PowerShell), from the cua repo root
 ./libs/cua-driver/scripts/install-local.ps1 -NoAutoStart
 ```
 
-``` bash
+``` min-w-full
 # macOS / Linux, from the cua repo root  (defaults to a debug build without --release)
 ./libs/cua-driver/scripts/install-local.sh --release
 ```
@@ -323,41 +323,41 @@ From your `trycua/cua` checkout, run the upstream local installer. It builds the
 
 Then open a fresh shell (so the PATH change is visible) and confirm:
 
-``` text
+``` min-w-full
 cua-driver --version                 # local builds report 0.0.0-local-release
 # Windows:      (Get-Command cua-driver).Source
 # macOS/Linux:  which cua-driver
 ```
 
-### Option B — point Hermes straight at the built binary (fastest loop)
+### [Option B — point Hermes straight at the built binary (fastest loop)](#option-b--point-hermes-straight-at-the-built-binary-fastest-loop)
 
 Skip the install ceremony entirely: `cargo build` and set `HERMES_CUA_DRIVER_CMD` to the resulting binary. Best for rapid edit/build/test.
 
-``` bash
+``` min-w-full
 cargo build -p cua-driver            # add --release for a release build; run from libs/cua-driver/rust
 ```
 
-``` text
+``` min-w-full
 # Windows (.env)
 HERMES_CUA_DRIVER_CMD=C:\path\to\cua\libs\cua-driver\rust\target\debug\cua-driver.exe
 # macOS / Linux (.env)
 HERMES_CUA_DRIVER_CMD=/path/to/cua/libs/cua-driver/rust/target/debug/cua-driver
 ```
 
-### Confirm Hermes is using your build
+### [Confirm Hermes is using your build](#confirm-hermes-is-using-your-build)
 
 - `hermes computer-use status` prints the resolved binary path and version.
 - `hermes computer-use doctor` confirms the binary is reachable and exercises the full MCP path end-to-end.
 - In a session, `computer_use(action="capture")` exercises the spawned `cua-driver mcp` child process.
 
-### Notes & gotchas
+### [Notes & gotchas](#notes--gotchas)
 
 - **Hermes spawns a `cua-driver mcp` stdio proxy.** In a normal session the proxy connects to (and may start) the standard machine daemon. In explicit Hermes YOLO, Hermes instead owns a private `cua-driver serve --embedded` child and points the proxy at its private socket or named pipe. The Windows autostart/UIAccess pattern still matters for interactive Session 1+ input from SSH — see the Limitations section.
 - **Locked binary on Windows.** A running `cua-driver-serve` daemon can hold `cua-driver.exe` and block an overwrite on rebuild. `install-local.ps1` renames the locked binary out of the way automatically; if you `cargo build` manually (Option B), stop it first with `cua-driver autostart disable` (or `schtasks /End /TN cua-driver-serve`).
 - **Rebuild loop.** After editing cua-driver source, re-run `install-local` (rebuilds, restages, flips the `current` junction) for Option A, or just re-`cargo build` for Option B — no Hermes change needed either way.
 - **Local builds skip the version check.** Hermes warns when the installed cua-driver is older than its per-OS tested baseline, but exempts `0.0.0-local-*` dev builds — so your local build never triggers that warning.
 
-## Troubleshooting
+## [Troubleshooting](#troubleshooting)
 
 **First action when anything's off: run `hermes computer-use doctor`.** The structured per-check matrix tells you (and any agent helping you debug) exactly what's wrong.
 
@@ -369,7 +369,7 @@ Specific failure modes the doctor doesn't catch:
 
 **macOS: System Settings shows CuaDriver ON, but `hermes computer-use permissions status` / `doctor` report Accessibility or Screen Recording as not granted** — the stored grant is stale. macOS keys each permission row to the app's code-signing requirement; a row written for an earlier CuaDriver build stops matching after a driver update, and flipping the toggle does not rewrite it. Reset the affected rows and re-grant:
 
-``` text
+``` min-w-full
 tccutil reset Accessibility com.trycua.driver
 tccutil reset ScreenCapture com.trycua.driver
 hermes computer-use permissions grant
@@ -383,7 +383,7 @@ hermes computer-use permissions grant
 
 **Empty captures on Windows over SSH** — You're in Session 0 (the services session). Drive from RDP / console directly, or set up the autostart pattern — see [cua.ai/docs/how-to-guides/driver/windows-ssh](https://cua.ai/docs/how-to-guides/driver/windows-ssh).
 
-## See also
+## [See also](#see-also)
 
 - **Hermes-side skill** — `skills/autonomous-ai-agents/computer-use/SKILL.md` — teaches the Hermes `computer_use` action vocabulary; this is what the agent loads.
 - **cua-driver skill pack** — for platform-specific deep dives (macOS no-foreground contract, Windows UIA + Session 0, Linux AT-SPI

@@ -1,10 +1,10 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/reference/cli-commands"
-title: "CLI Commands Reference"
-last_crawled: 2026-12-06
+title: "[CLI Commands Reference](#cli-commands-reference)"
+last_crawled: 2026-12-14
 ---
 
-# CLI Commands Reference
+# [CLI Commands Reference](#cli-commands-reference)
 
 Python dependency commands on this page use a [PM-prepared source checkout](https://hermes-agent.nousresearch.com/docs/reference/package-management#developer-workflow). After a dependency change, reactivate the checkout and restart Hermes.
 
@@ -12,18 +12,18 @@ This page covers the **terminal commands** you run from your shell.
 
 For in-chat slash commands, see [Slash Commands Reference](slash-commands.md).
 
-## Global entrypoint
+## [Global entrypoint](#global-entrypoint)
 
-``` bash
+``` min-w-full
 hermes [global-options] <command> [subcommand/options]
 ```
 
-### Global options
+### [Global options](#global-options)
 
 | Option | Description |
 |----|----|
 | `--version`, `-V` | Show version and exit. |
-| `--profile <name>`, `-p <name>` | Select which Hermes profile to use for this invocation. Overrides the sticky default set by `hermes profile use`. |
+| `--profile <name>`, `-p <name>` | Select which Hermes agent to use for this invocation. Overrides the sticky default set by `hermes profile use`. |
 | `--resume <session>`, `-r <session>` | Resume a previous session by ID or title. The keyword `latest` resumes the most recent session (workspace-scoped, same lookup as `-c`). |
 | `--continue [name]`, `-c [name]` | Resume the most recent session, or the most recent session matching a title. |
 | `--in <dir>` | Change into `<dir>` before starting or resuming. Scopes `--resume latest` / `-c` lookups to that directory's workspace and keeps the session there (skips the recorded-cwd restore). |
@@ -36,11 +36,11 @@ hermes [global-options] <command> [subcommand/options]
 | `--cli` | Force the classic prompt_toolkit REPL. Use this to override `display.interface: tui` for a single invocation. |
 | `--dev` | With `--tui`: run the TypeScript sources directly via `tsx` instead of the prebuilt bundle (for TUI contributors). |
 
-### `hermes-agent` (legacy single-query runner)
+### [`hermes-agent` (legacy single-query runner)](#hermes-agent-legacy-single-query-runner)
 
 The install also ships `hermes-agent`, a minimal runner that sends one query and exits: `hermes-agent --query "summarize README.md"` (or `hermes-agent "summarize README.md"`). `hermes-agent --help` lists its options (`--model`, `--base-url`, `--max-turns`, `--enabled-toolsets`, `--disabled-toolsets`, `--list-tools`, `--save-trajectories`, …) and `hermes-agent --version` prints the version; neither starts the agent. Run with no query, it prints the same help and exits. For anything else use `hermes` (`hermes -z <prompt>` is the scripted one-shot).
 
-## Top-level commands
+## [Top-level commands](#top-level-commands)
 
 | Command | Purpose |
 |----|----|
@@ -59,16 +59,16 @@ The install also ships `hermes-agent`, a minimal runner that sends one query and
 | `hermes auth` | Manage credentials — add, list, remove, reset, status, logout. Handles OAuth flows for Codex/Nous/Anthropic. |
 | `hermes login` / `logout` | **Deprecated** — use `hermes auth` instead. |
 | `hermes send` | Send a one-shot message to a configured messaging platform (Telegram, Discord, Slack, Signal, SMS, …). Useful from shell scripts, cron jobs, CI hooks, and monitoring daemons — no agent loop, no LLM. |
-| `hermes peer` | Register peer Hermes gateways on other machines and DM their agents' canonical Bot Chats (`hermes peer dm <peer>[/<agent>] "…"`). The transport behind cross-machine bot-to-bot messaging. |
+| `hermes peer` | Register peer Hermes gateways on other machines and DM their agents' canonical Bot Chats (`hermes peer dm <peer>[/<agent>] "…"`). The transport behind cross-machine agent-to-agent messaging. |
 | `hermes secrets` | Manage external secret sources (currently Bitwarden Secrets Manager) for pulling API keys at process startup instead of from `~/.hermes/.env`. |
 | `hermes migrate` | Move over from another agent (`migrate grok-bot`, `migrate claude-code`, ... or bare to detect), or rewrite `config.yaml` for retired models and deprecated settings (`migrate xai`). |
-| `hermes codex-runtime` | Noninteractive counterpart of `/model --runtime`: `migrate [--dry-run] [--json]` regenerates the Hermes-managed block in `~/.codex/config.toml` for the selected profile. See [Codex app-server runtime](../user-guide/features/codex-app-server-runtime.md#running-the-migration-from-a-script). |
+| `hermes codex-runtime` | Noninteractive counterpart of `/model --runtime`: `migrate [--dry-run] [--json]` regenerates the Hermes-managed block in `~/.codex/config.toml` for the selected agent. See [Codex app-server runtime](../user-guide/features/codex-app-server-runtime.md#running-the-migration-from-a-script). |
 | `hermes status` | Show agent, auth, and platform status. |
 | `hermes usage` | Show the configured account's rate-limit windows (the `/usage` block) without a session; `--json` for scripts. |
 | `hermes cron` | Inspect and tick the cron scheduler. |
 | `hermes pause` / `hermes resume` | Global emergency stop: no new cron fires (built-in ticker, managed-cron webhook, misfire catch-up), kanban dispatch or gateway turns start until resumed. Interactive CLI, TUI and Desktop turns are gateway turns, so they are held too, and each surface shows "Hermes is paused" with the reason and "run `hermes resume`". Turns already running finish; in-flight work is never killed. |
-| `hermes kanban` | Multi-profile collaboration board (tasks, links, dispatcher). |
-| `hermes project` | Manage named, multi-folder workspaces (projects). Anchors desktop session grouping; kanban tasks linked to a project with a primary folder default to a deterministic worktree + branch. State is per-profile. |
+| `hermes kanban` | Multi-agent collaboration board (tasks, links, dispatcher). |
+| `hermes project` | Manage named, multi-folder workspaces (projects). Anchors desktop session grouping; kanban tasks linked to a project with a primary folder default to a deterministic worktree + branch. State is per-agent. |
 | `hermes webhook` | Manage dynamic webhook subscriptions for event-driven activation. |
 | `hermes hooks` | Inspect, approve, or remove shell-script hooks declared in `config.yaml`. |
 | `hermes doctor` | Diagnose config and dependency issues. |
@@ -80,6 +80,7 @@ The install also ships `hermes-agent`, a minimal runner that sends one query and
 | `hermes backup` | Back up Hermes home directory to a zip file. |
 | `hermes checkpoints` | Inspect / prune / clear `~/.hermes/checkpoints/` (the shadow store used by `/rollback`). Run with no args for a status overview. |
 | `hermes import` | Restore a Hermes backup from a zip file. |
+| `hermes cloud` | List your Hermes Cloud agents and move this Hermes into one (replace it or create a new one). |
 | `hermes logs` | View, tail, and filter agent/gateway/error log files. |
 | `hermes config` | Show, edit, migrate, and query configuration files. |
 | `hermes skin` | List, switch, and tweak display skins. |
@@ -107,15 +108,15 @@ The install also ships `hermes-agent`, a minimal runner that sends one query and
 | `hermes serve` | Start the Hermes backend server (headless; powers the desktop app and remote backends). Deprecated as a way to host chats: the gateway is the supported backend. |
 | `hermes webapp` | Open the Desktop workspace in a browser, served by the gateway. |
 | `hermes desktop` (alias `gui`) | Build and launch the native Electron desktop app. |
-| `hermes profile` | Manage profiles — multiple isolated Hermes instances. |
+| `hermes profile` | Manage agents — multiple isolated Hermes instances. |
 | `hermes completion` | Print shell completion scripts (bash/zsh/fish). |
 | `hermes --version` | Show version information. |
 | `hermes update` | Update to the latest stable release (or the selected channel) and reinstall dependencies. `--check` previews without installing; `--backup` takes a pre-pull `HERMES_HOME` snapshot. |
 | `hermes uninstall` | Remove Hermes from the system. |
 
-## `hermes chat`
+## [`hermes chat`](#hermes-chat)
 
-``` bash
+``` min-w-full
 hermes chat [options]
 ```
 
@@ -124,7 +125,7 @@ Common options:
 | Option | Description |
 |----|----|
 | `-q`, `--query "..."` | Seed the session with a prompt. On a real TTY the prompt is submitted **literally** as the first turn of a normal interactive session (it is never parsed as a slash command or `!` shell escape) and the session stays open — ideal for OS launchers and desktop integrations. With `--oneshot`, `-Q`, or non-TTY stdio it answers and exits. |
-| `--query-file PATH` | Read the query from a file (`-` = stdin). Nothing is shell-interpreted, so quotes, `$(...)`, and backticks arrive verbatim — use this for programmatic or untrusted message bodies (Bot Mode teammate DMs use it). Mutually exclusive with `-q`. |
+| `--query-file PATH` | Read the query from a file (`-` = stdin). Nothing is shell-interpreted, so quotes, `$(...)`, and backticks arrive verbatim — use this for programmatic or untrusted message bodies (agent-to-agent DMs in the Agents view use it). Mutually exclusive with `-q`. |
 | `--oneshot` | With `-q`/`--query-file`: answer the query and exit (the pre-0.21 single-query behavior) instead of seeding an interactive session. Implied on non-TTY stdio and by `-Q`. |
 | `-m`, `--model <model>` | Override the model for this run. |
 | `-t`, `--toolsets <csv>` | Enable a comma-separated set of toolsets. |
@@ -141,14 +142,14 @@ Common options:
 | `--pass-session-id` | Pass the session ID into the system prompt. |
 | `--ignore-user-config` | Ignore `~/.hermes/config.yaml` and use built-in defaults. Credentials in `.env` are still loaded. Only commands that leave settings alone run (chat, `acp`, `config get`/`show`/`check`, `status`, `doctor` without `--fix` or `--ack`, `gateway run`/`status`, `logs`, `sessions list`/`browse`/`export`, …); the rest, `dashboard` included, and any settings change attempted inside them, stop with an error. `gateway run` still reads its messaging-platform and `gateway:` settings from config.yaml. Config migrations wait for a normal start. Useful for isolated CI runs, reproducible bug reports, and third-party integrations. |
 | `--ignore-rules` | Skip auto-injection of `AGENTS.md`, `SOUL.md`, `.cursorrules`, persistent memory, and preloaded skills. Combine with `--ignore-user-config` for a fully isolated run. |
-| `--safe-mode` | Troubleshooting mode: disable user customizations — user config, rules/memory injection, user and third-party plugins, shell hooks, and MCP servers (implies `--ignore-user-config` and `--ignore-rules`). Bundled provider profiles still run, so their request rules apply; a broken bundled provider cannot be isolated by safe mode. The gateway freezes code defaults plus your explicit options into the session and runs the turn in an isolated worker process that never reads the profile, so a broken `config.yaml` cannot block it. Requires an explicit `--model` (there is no profile default to inherit); pair with `--provider custom --base-url <url> --api-key <key>` for a fully explicit endpoint. |
+| `--safe-mode` | Troubleshooting mode: disable user customizations — user config, rules/memory injection, user and third-party plugins, shell hooks, and MCP servers (implies `--ignore-user-config` and `--ignore-rules`). Bundled provider profiles still run, so their request rules apply; a broken bundled provider cannot be isolated by safe mode. The gateway freezes code defaults plus your explicit options into the session and runs the turn in an isolated worker process that never reads the agent's config, so a broken `config.yaml` cannot block it. Requires an explicit `--model` (there is no agent default to inherit); pair with `--provider custom --base-url <url> --api-key <key>` for a fully explicit endpoint. |
 | `--base-url <url>` / `--api-key <key>` | Explicit OpenAI-compatible endpoint and launch-only key for `--provider custom`. The key is held in the running gateway's memory for this session and never written to disk. |
 | `--source <tag>` | Session source tag for filtering (default: `cli`; one-shot runs default to `oneshot`, which pickers hide). Use `tool` for third-party integrations that should not appear in user session lists. An explicit `--source` is always stored as given, even for a one-shot run launched from inside a TUI or Desktop session. |
 | `--max-turns <N>` | Maximum tool-calling iterations per conversation turn (default: unlimited, or `agent.max_turns` in config). |
 
 Examples:
 
-``` bash
+``` min-w-full
 hermes
 hermes chat -q "Summarize the latest PRs"          # seeds an interactive session
 hermes chat --oneshot -q "Summarize the latest PRs"  # answer and exit
@@ -162,11 +163,11 @@ hermes chat --safe-mode --model gpt-4.1 -q "Is this bug mine or Hermes'?"
 hermes chat --safe-mode --provider custom --base-url http://127.0.0.1:8000/v1 --model local -q "Isolate against a local server"
 ```
 
-### `--format stream-json` — structured JSONL output
+### [`--format stream-json` — structured JSONL output](#--format-stream-json--structured-jsonl-output)
 
 Use `--format stream-json` when a program needs to consume progress without scraping terminal output. It requires `-q` / `--query` (or `--query-file`), implies quiet non-interactive CLI mode, and rejects an explicit `--tui` request. Every stdout line is one JSON object; diagnostics and the `session_id:` line stay on stderr.
 
-``` bash
+``` min-w-full
 hermes chat -q "Summarize this repository" --format stream-json
 ```
 
@@ -182,19 +183,19 @@ Every event carries `timestamp` (Unix epoch milliseconds).
 
 Once a conversation starts, its terminal record is always `result` — including `exit_code: 130` when it is interrupted with Ctrl-C. Treat that record as the completion signal; the process exit code matches its `exit_code`.
 
-#### Exit codes for one-shot runs
+#### [Exit codes for one-shot runs](#exit-codes-for-one-shot-runs)
 
 When chat answers and exits (`-Q`, `chat --oneshot`, or a query with non-TTY stdio) the process exit code reports the turn's outcome, on both the quiet and the non-quiet path: `0` the turn completed; `1` it failed, stopped partway (`partial`), hit the iteration budget, or never ran (credentials / agent init failed); `130` it was interrupted. A Kanban dispatcher-spawned worker (`HERMES_KANBAN_TASK` set) whose turn failed only because the provider was rate-limited, overloaded, returning 5xx, timing out, or the account hit a billing/quota wall, exits `75` (`EX_TEMPFAIL`) so the dispatcher requeues the task without counting a failure. With `--format stream-json` the terminal `result` record carries the same `exit_code`.
 
-#### Delegation in finite chat runs
+#### [Delegation in finite chat runs](#delegation-in-finite-chat-runs)
 
 When chat answers and exits, `delegate_task` waits for its children and returns their results in the same turn instead of running them in the background. Details and limits: [Delegation: finite chat runs](../user-guide/features/delegation.md#finite-chat-runs).
 
-### `hermes -z <prompt>` — scripted one-shot
+### [`hermes -z <prompt>` — scripted one-shot](#hermes--z-prompt--scripted-one-shot)
 
 For programmatic callers (shell scripts, CI, cron, parent processes piping in a prompt), `hermes -z` is the purest one-shot entry point: **single prompt in, final response text out, nothing else on stdout or stderr.** No banner, no spinner, no tool previews, no `Session:` line — just the agent's final reply as plain text.
 
-``` bash
+``` min-w-full
 hermes -z "What's the capital of France?"
 # → Paris.
 
@@ -210,7 +211,7 @@ Per-run overrides (no mutation to `~/.hermes/config.yaml`):
 | `--provider <provider>` | *(none)* | Override the provider for this run |
 | `--usage-file <path>` | *(none)* | Write a JSON usage report after the run (see below) |
 
-``` bash
+``` min-w-full
 hermes -z "…" --provider openrouter --model openai/gpt-5.5
 # or:
 HERMES_INFERENCE_MODEL=anthropic/claude-sonnet-4.6 hermes -z "…"
@@ -220,21 +221,21 @@ Same agent, same tools, same skills — just strips every interactive / cosmetic
 
 Exit codes: `0` the turn completed; `2` it failed or stopped partway (`partial`, iteration budget, `completed: false`) — even when an explanation was printed; `130` it was interrupted; `1` a completed turn produced no text at all; `2` also for usage errors (bad flags) before the run starts. These codes intentionally differ from `chat -q`/`-Q` above (which exit `1` for failed/partial/budget and `0` for a completed turn with no text): `-z` reserves `1` for "answered nothing". Judge the run by the exit code (or the `--usage-file` flags), not by whether stdout is non-empty.
 
-#### `--usage-file` — JSON usage report for pipelines
+#### [`--usage-file` — JSON usage report for pipelines](#--usage-file--json-usage-report-for-pipelines)
 
 `hermes -z "…" --usage-file /path/report.json` writes a machine-readable usage report after the run: `estimated_cost_usd`, `input_tokens` / `output_tokens` / `cache_read_tokens` / `cache_write_tokens` / `reasoning_tokens` / `total_tokens`, `api_calls`, `model`, `provider`, `session_id`, `service_tier`, the `completed` / `failed` / `partial` / `interrupted` flags and `turn_exit_reason` (why `completed` is false, e.g. `max_iterations_reached(3/3)`). Those top-level counters cover the **main agent loop** only. Auxiliary LLM calls made on the same run (title generation, vision, context compression, background review, …) are reported separately under `auxiliary` — the same totals plus a per-task `by_task` map — and `total_including_auxiliary` (`estimated_cost_usd`, `total_tokens`, `api_calls`) is the grand total to bill on. The report is written **even when the run fails**, so batch pipelines can always account for spend. It has no effect outside `-z`/`--oneshot`, and a broken usage write never masks the run's own outcome.
 
-``` bash
+``` min-w-full
 hermes -z "summarize this repo" --usage-file ~/.hermes/cache/scratch/usage.json
 jq .total_including_auxiliary.estimated_cost_usd ~/.hermes/cache/scratch/usage.json
 jq .auxiliary.by_task ~/.hermes/cache/scratch/usage.json      # what did title generation / vision cost?
 ```
 
-## `hermes model`
+## [`hermes model`](#hermes-model)
 
 Interactive provider + model selector. **This is the command for adding new providers, setting up API keys, and running OAuth flows.** Run it from your terminal — not from inside an active Hermes chat session.
 
-``` bash
+``` min-w-full
 hermes model
 ```
 
@@ -255,11 +256,11 @@ hermes model vs /model — know the difference
 
 **If you need to add a new provider:** Exit your Hermes session first (`Ctrl+C` or `/quit`), then run `hermes model` from your terminal prompt.
 
-### `/model` slash command (mid-session)
+### [`/model` slash command (mid-session)](#model-slash-command-mid-session)
 
 Switch between already-configured models without leaving a session:
 
-``` text
+``` min-w-full
 /model                              # Show current model and available options
 /model claude-sonnet-4              # Switch model (auto-detects provider)
 /model zai:glm-5                    # Switch provider and model
@@ -271,7 +272,7 @@ Switch between already-configured models without leaving a session:
 
 By default, `/model` changes apply **to the current session only**. Add `--global` to persist the change to `config.yaml` (or set `model.persist_switch_by_default: true` to make every switch persist):
 
-``` text
+``` min-w-full
 /model claude-sonnet-4 --global     # Switch and save as new default
 ```
 
@@ -281,9 +282,9 @@ If you've only configured OpenRouter, `/model` will only show OpenRouter models.
 
 On a `--global` switch, provider and base URL changes are persisted to `config.yaml` alongside the model. When switching away from a custom endpoint, the stale base URL is cleared to prevent it leaking into other providers.
 
-## `hermes gateway`
+## [`hermes gateway`](#hermes-gateway)
 
-``` bash
+``` min-w-full
 hermes gateway <subcommand>
 ```
 
@@ -293,25 +294,25 @@ Subcommands:
 |----|----|
 | `run` | Run the gateway in the foreground. Recommended for WSL, Docker, and Termux. |
 | `ensure` | Discover or request a local session runtime without installing a service or replacing an existing owner. Emits JSON; see below. |
-| `attach` | Give a local client the gateway's WebSocket URL and one single-use session ticket for this profile. Emits JSON; see below. |
+| `attach` | Give a local client the gateway's WebSocket URL and one single-use session ticket for this agent. Emits JSON; see below. |
 | `tickets` | Mint single-use HTTP and WebSocket tickets for a client that reaches the gateway over SSH. Emits JSON; see below. |
 | `start` | Start the installed systemd/launchd background service. |
 | `stop` | Stop the service (or foreground process). |
 | `restart` | Restart the service. |
 | `status` | Show service status. |
-| `list` | List **all profiles** and whether each profile's gateway is currently running (with PID where available). Handy when you run multiple profiles side-by-side and want a single overview. |
+| `list` | List **all agents** and whether each agent's gateway is currently running (with PID where available). Handy when you run multiple agents side-by-side and want a single overview. |
 | `install` | Install as a systemd (Linux) or launchd (macOS) background service. |
 | `uninstall` | Remove the installed service. |
 | `setup` | Interactive messaging-platform setup. |
-| `migrate` | Fold per-profile standalone gateways onto the one host gateway (`--multiplex`, the only mode — `hermes update` runs it automatically unless a real boundary blocks it). Re-running it converges a half-migrated host; a manifest on disk is the resume record, never a rollback (there is no `--standalone`). Runs a preflight (duplicate bot tokens, secondary port-binders without a `/p/<profile>/` ingress) and changes nothing when blocked. Flags: `--dry-run`, `-y`/`--yes`. `--backends [--json]` instead reports serve/dashboard background services and their ownership, changing no service, unit, plist or ledger (normal startup bookkeeping still runs; see [Reporting dashboard background services](../user-guide/features/web-dashboard.md#reporting-dashboard-background-services)). `--backends --apply --dry-run [--json]` prints the plan for moving this home's old dashboard/serve backend onto the gateway's Webapp on the same address, and every blocker, changing nothing (options `--address HOST:PORT`, `--keep-webapp-address`, `--force-interrupt`; see [Planning a move to the gateway](../user-guide/features/web-dashboard.md#planning-a-move-to-the-gateway-dry-run)). `--backends --apply [--yes]` moves it (asking on a terminal without `--yes`), `--backends --restore [--detach]` undoes a finished move and `--backends --status [--json]` reports the last run (more options: `--detach`, `--expect TOKEN`; exit codes 4/5 for a rolled-back / incomplete run, 7 for a `--detach` run that did not confirm, 8 when `--expect` no longer matches; see [Moving a dashboard backend to the gateway](../user-guide/features/web-dashboard.md#moving-a-dashboard-backend-to-the-gateway)). See [Migrating from per-profile gateways](../user-guide/multi-profile-gateways.md#migrating-from-per-profile-gateways). |
-| `migrate-legacy` | Remove legacy `hermes.service` units left over from pre-rename installs. Profile units (`hermes-gateway-<profile>.service`) and unrelated services are never touched. Flags: `--dry-run`, `-y`/`--yes`. |
+| `migrate` | Fold per-agent standalone gateways onto the one host gateway (`--multiplex`, the only mode — `hermes update` runs it automatically unless a real boundary blocks it). Re-running it converges a half-migrated host; a manifest on disk is the resume record, never a rollback (there is no `--standalone`). Runs a preflight (duplicate bot tokens, secondary port-binders without a `/p/<profile>/` ingress) and changes nothing when blocked. Flags: `--dry-run`, `-y`/`--yes`. `--backends [--json]` instead reports serve/dashboard background services and their ownership, changing no service, unit, plist or ledger (normal startup bookkeeping still runs; see [Reporting dashboard background services](../user-guide/features/web-dashboard.md#reporting-dashboard-background-services)). `--backends --apply --dry-run [--json]` prints the plan for moving this home's old dashboard/serve backend onto the gateway's Webapp on the same address, and every blocker, changing nothing (options `--address HOST:PORT`, `--keep-webapp-address`, `--force-interrupt`; see [Planning a move to the gateway](../user-guide/features/web-dashboard.md#planning-a-move-to-the-gateway-dry-run)). `--backends --apply [--yes]` moves it (asking on a terminal without `--yes`), `--backends --restore [--detach]` undoes a finished move and `--backends --status [--json]` reports the last run (more options: `--detach`, `--expect TOKEN`; exit codes 4/5 for a rolled-back / incomplete run, 7 for a `--detach` run that did not confirm, 8 when `--expect` no longer matches; see [Moving a dashboard backend to the gateway](../user-guide/features/web-dashboard.md#moving-a-dashboard-backend-to-the-gateway)). See [Migrating from per-agent gateways](../user-guide/multi-profile-gateways.md#migrating-from-per-profile-gateways). |
+| `migrate-legacy` | Remove legacy `hermes.service` units left over from pre-rename installs. Agent units (`hermes-gateway-<profile>.service`) and unrelated services are never touched. Flags: `--dry-run`, `-y`/`--yes`. |
 | `enroll` | Experimental: enroll this gateway with a relay connector and save relay credentials for connector-backed platforms. See [Hermes Relay](https://hermes-agent.nousresearch.com/docs/user-guide/messaging/relay). |
 
 Options:
 
 | Option | Description |
 |----|----|
-| `--all` | On `start` / `restart` / `stop`: act on **every profile's** gateway, not just the active `HERMES_HOME`. Useful if you run multiple profiles side-by-side and want to restart them all after `hermes update`. |
+| `--all` | On `start` / `restart` / `stop`: act on **every agent's** gateway, not just the active `HERMES_HOME`. Useful if you run multiple agents side-by-side and want to restart them all after `hermes update`. |
 | `-y`, `--yes` | On `stop` / `restart`: when the gateway is running chat turns, cron jobs or background delegations, the command lists them and asks `y/N` before interrupting them. `--yes` skips the question. With no terminal to ask on (scripts, cron) it refuses unless `--yes` is passed. `--interrupt` is an alias. |
 | `--detach` | On `restart`: when no gateway service is installed, start the replacement in the background (the way `hermes gateway ensure` starts one) instead of in the current terminal. The desktop app and the updater's recovery restart pass it so their short-lived restart call never becomes the gateway itself. Service, supervisor and Windows-task restarts are unchanged. |
 | `--no-supervise` | On `run`: inside the s6-overlay Docker image, opt out of auto-supervision and use pre-s6 foreground semantics — gateway runs as the container's main process with no auto-restart. No-op outside the s6 image. Equivalent to setting `HERMES_GATEWAY_NO_SUPERVISE=1`. |
@@ -319,23 +320,23 @@ Options:
 
 `--external-supervisor` is a restart-policy contract: an in-chat restart, `hermes gateway restart`, or service-restart update exits with status `75` (the CLI then waits for the supervisor's fresh PID instead of running a foreground gateway of its own), so the wrapper's supervisor must relaunch the gateway after that nonzero exit. For systemd, use `Restart=on-failure` or `Restart=always` and do not include `75` in `RestartPreventExitStatus`; for launchd, configure `KeepAlive` to relaunch after unsuccessful exits. Without that policy, a requested restart leaves the gateway stopped.
 
-`hermes gateway enroll` accepts `--token`, `--connector-url`, `--gateway-id`, and `--wake-url`. It exchanges the enrollment token with the connector and writes the resulting `GATEWAY_RELAY_ID`, `GATEWAY_RELAY_SECRET`, `GATEWAY_RELAY_DELIVERY_KEY`, optional `GATEWAY_RELAY_URL`, and (when `--wake-url` is given) `GATEWAY_RELAY_WAKE_URL` values to the active profile's `.env`.
+`hermes gateway enroll` accepts `--token`, `--connector-url`, `--gateway-id`, and `--wake-url`. It exchanges the enrollment token with the connector and writes the resulting `GATEWAY_RELAY_ID`, `GATEWAY_RELAY_SECRET`, `GATEWAY_RELAY_DELIVERY_KEY`, optional `GATEWAY_RELAY_URL`, and (when `--wake-url` is given) `GATEWAY_RELAY_WAKE_URL` values to the active agent's `.env`.
 
 WSL users
 
 Use `hermes gateway run` instead of `hermes gateway start` — WSL's systemd support is unreliable. Wrap it in tmux for persistence: `tmux new -s hermes 'hermes gateway run'`. See [WSL FAQ](faq.md#wsl-gateway-keeps-disconnecting-or-hermes-gateway-start-fails) for details.
 
-### Local runtime discovery and startup
+### [Local runtime discovery and startup](#local-runtime-discovery-and-startup)
 
-`hermes gateway ensure [--json] [--timeout 60]` discovers or starts the active profile's session runtime and prints one JSON object (`state`, `reason_code`, and an `endpoint` only once authenticated discovery reports compatible readiness; never tickets or credentials). It waits for an existing or starting owner instead of replacing it and never installs a service. Exit `0` means ready; any other code is a refusal or a deadline, never permission to start a replacement. Service identity checks, the home-permission policy behind `unsafe_control_permissions`, and every exit code: [Gateway internals: `hermes gateway ensure`](../developer-guide/gateway-internals.md#hermes-gateway-ensure).
+`hermes gateway ensure [--json] [--timeout 60]` discovers or starts the active agent's session runtime and prints one JSON object (`state`, `reason_code`, and an `endpoint` only once authenticated discovery reports compatible readiness; never tickets or credentials). It waits for an existing or starting owner instead of replacing it and never installs a service. Exit `0` means ready; any other code is a refusal or a deadline, never permission to start a replacement. Service identity checks, the home-permission policy behind `unsafe_control_permissions`, and every exit code: [Gateway internals: `hermes gateway ensure`](../developer-guide/gateway-internals.md#hermes-gateway-ensure).
 
-`hermes gateway attach [--json] [--start] [--recover] [--timeout 60]` is the attach step for a local client that dials the gateway itself (a third-party chat UI, for example). It prints `ensure`'s JSON plus, once the gateway is attachable, `url` (`ws://127.0.0.1:<port>/api/ws`), `protocol` (`hermes-gateway-v1`), `protocols` (the WebSocket subprotocols to dial with) and `ticket`. The ticket is single-use, bound to the active profile, and expires 30 seconds after it is minted; it goes to stdout for the calling process only and is never logged. A plain call only discovers the gateway; `--start` starts it when none serves the profile; `--recover` discovers first and starts (or replaces an older Hermes's gateway) only when it is not ready. An unmanaged gateway that `attach` starts (no service installed) stops itself once it has been idle for a while. With no gateway to attach, the JSON carries `message` (the `gateway <state>: <reason>` lines, with the remedy when there is one), the same text goes to stderr, and the exit code is `ensure`'s for that verdict. The Ink TUI attaches through the same code. Details and the dial rules: [Gateway internals: `hermes gateway attach`](../developer-guide/gateway-internals.md#hermes-gateway-attach).
+`hermes gateway attach [--json] [--start] [--recover] [--timeout 60]` is the attach step for a local client that dials the gateway itself (a third-party chat UI, for example). It prints `ensure`'s JSON plus, once the gateway is attachable, `url` (`ws://127.0.0.1:<port>/api/ws`), `protocol` (`hermes-gateway-v1`), `protocols` (the WebSocket subprotocols to dial with) and `ticket`. The ticket is single-use, bound to the active agent, and expires 30 seconds after it is minted; it goes to stdout for the calling process only and is never logged. A plain call only discovers the gateway; `--start` starts it when none serves the agent; `--recover` discovers first and starts (or replaces an older Hermes's gateway) only when it is not ready. An unmanaged gateway that `attach` starts (no service installed) stops itself once it has been idle for a while. With no gateway to attach, the JSON carries `message` (the `gateway <state>: <reason>` lines, with the remedy when there is one), the same text goes to stderr, and the exit code is `ensure`'s for that verdict. The Ink TUI attaches through the same code. Details and the dial rules: [Gateway internals: `hermes gateway attach`](../developer-guide/gateway-internals.md#hermes-gateway-attach).
 
-`hermes gateway tickets (--probe | --serve) [--json]` is for a client that reaches the gateway over SSH and calls its HTTP API through a forwarded port. `--probe` prints one JSON line (`protocol`, the ticket `purposes` it mints, `windows_service_session`) and touches no gateway. `--serve` prints a hello line with the running gateway's endpoint, then answers each stdin line `{"id": ..., "purpose": "native-http"}` with one stdout line holding a single-use ticket, until stdin closes. A line may add `"profile": "<name>"` for another profile the same gateway serves. `{"id": ..., "purpose": "interactive"}` gets the WebSocket's ticket for a socket that reaches every profile the gateway serves. It never starts a gateway, and tickets go to stdout only, never to a log. The line protocol and the client rules: [Gateway over SSH: client contract](https://hermes-agent.nousresearch.com/docs/developer-guide/gateway-ssh-clients).
+`hermes gateway tickets (--probe | --serve) [--json]` is for a client that reaches the gateway over SSH and calls its HTTP API through a forwarded port. `--probe` prints one JSON line (`protocol`, the ticket `purposes` it mints, `windows_service_session`) and touches no gateway. `--serve` prints a hello line with the running gateway's endpoint, then answers each stdin line `{"id": ..., "purpose": "native-http"}` with one stdout line holding a single-use ticket, until stdin closes. A line may add `"profile": "<name>"` for another agent the same gateway serves. `{"id": ..., "purpose": "interactive"}` gets the WebSocket's ticket for a socket that reaches every agent the gateway serves. It never starts a gateway, and tickets go to stdout only, never to a log. The line protocol and the client rules: [Gateway over SSH: client contract](https://hermes-agent.nousresearch.com/docs/developer-guide/gateway-ssh-clients).
 
-## `hermes lsp`
+## [`hermes lsp`](#hermes-lsp)
 
-``` bash
+``` min-w-full
 hermes lsp <subcommand>
 ```
 
@@ -354,9 +355,9 @@ Subcommands:
 
 See [LSP — Semantic Diagnostics](../user-guide/features/lsp.md) for the full guide, supported languages, and configuration knobs.
 
-## `hermes setup`
+## [`hermes setup`](#hermes-setup)
 
-``` bash
+``` min-w-full
 hermes setup [model|tts|terminal|gateway|tools|agent] [--non-interactive] [--reset] [--quick] [--reconfigure] [--portal]
 ```
 
@@ -388,9 +389,9 @@ Options:
 | `--reconfigure` | Backwards-compat alias — bare `hermes setup` on an existing install now does this by default. |
 | `--portal` | One-shot Nous Portal setup: log in via OAuth, set Nous as the inference provider, and opt into the [Tool Gateway](../user-guide/features/tool-gateway.md). Skips the rest of the wizard. |
 
-## `hermes portal`
+## [`hermes portal`](#hermes-portal)
 
-``` bash
+``` min-w-full
 hermes portal [status|open|tools]
 ```
 
@@ -404,17 +405,17 @@ Inspect Nous Portal auth, Tool Gateway routing, and reach the subscription page.
 
 For configuration of the gateway itself, see [Tool Gateway](../user-guide/features/tool-gateway.md). For the one-shot setup path, see `hermes setup --portal` above.
 
-## `hermes whatsapp`
+## [`hermes whatsapp`](#hermes-whatsapp)
 
-``` bash
+``` min-w-full
 hermes whatsapp
 ```
 
 Runs the WhatsApp pairing/setup flow, including mode selection and QR-code pairing.
 
-## `hermes slack`
+## [`hermes slack`](#hermes-slack)
 
-``` bash
+``` min-w-full
 hermes slack manifest              # print manifest to stdout
 hermes slack manifest --write      # write to ~/.hermes/slack-manifest.json
 hermes slack manifest --long-description-file AGENTS.md --write
@@ -434,9 +435,9 @@ Generates a Slack app manifest that registers every gateway command in `COMMAND_
 
 Run `hermes slack manifest --write` again after `hermes update` to pick up any new commands.
 
-## `hermes send`
+## [`hermes send`](#hermes-send)
 
-``` bash
+``` min-w-full
 hermes send --to <target> "message text"
 hermes send --to <target> --file <path>
 echo "message" | hermes send --to <target>
@@ -458,11 +459,11 @@ For bot-token platforms (Telegram, Discord, Slack, Signal, SMS, WhatsApp-CloudAP
 
 If neither a positional `message` argument nor `--file` is provided, `hermes send` reads from stdin when it is not a TTY. Exit codes: `0` on success, `1` on delivery/backend failure, `2` on usage errors.
 
-### Sending images and other media
+### [Sending images and other media](#sending-images-and-other-media)
 
 `--file` is for *text* bodies only. To deliver an image, document, video, or audio file as a native platform attachment, reference it inside the message text with the `MEDIA:<local_path>` directive:
 
-``` bash
+``` min-w-full
 hermes send --to telegram "MEDIA:~/.hermes/cache/scratch/screenshot.png"
 hermes send --to telegram "Build chart for today MEDIA:~/.hermes/cache/scratch/chart.png"   # with caption
 hermes send --to discord:#ops "MEDIA:~/.hermes/cache/scratch/report.pdf"
@@ -470,13 +471,13 @@ hermes send --to discord:#ops "MEDIA:~/.hermes/cache/scratch/report.pdf"
 
 By default, image files are sent as photos (platforms like Telegram recompress these). Add `[[as_document]]` to the message to deliver them as uncompressed file attachments instead:
 
-``` bash
+``` min-w-full
 hermes send --to telegram "[[as_document]] MEDIA:~/.hermes/cache/scratch/screenshot.png"
 ```
 
 Examples:
 
-``` bash
+``` min-w-full
 hermes send --to telegram "deploy finished"
 echo "RAM 92%" | hermes send --to telegram:-1001234567890
 hermes send --to discord:#ops --file ~/.hermes/cache/scratch/report.md
@@ -485,9 +486,9 @@ hermes send --list                  # all platforms
 hermes send --list telegram         # filter by platform
 ```
 
-## `hermes peer`
+## [`hermes peer`](#hermes-peer)
 
-``` bash
+``` min-w-full
 hermes peer add <name> --url http://host:port --key <API_SERVER_KEY>
 hermes peer list
 hermes peer dm <peer>[/<agent>] "message"
@@ -497,9 +498,9 @@ hermes peer stop <peer>[/<agent>] <run_id>
 hermes peer remove <name>
 ```
 
-Bot-to-bot DMs across machines. Register another Hermes gateway (any machine running the `api_server` platform) as a *peer*, then message its agents: `hermes peer dm` resolves the remote agent's canonical **Bot Chat** session over the peer's API server, runs one agent turn there, and prints the reply on stdout — the cross-machine twin of the local `hermes -p <bot> chat --in ~ -c "Bot Chat" …` bot-messaging command.
+Agent-to-agent DMs across machines. Register another Hermes gateway (any machine running the `api_server` platform) as a *peer*, then message its agents: `hermes peer dm` resolves the remote agent's canonical **Bot Chat** session over the peer's API server, runs one agent turn there, and prints the reply on stdout — the cross-machine twin of the local `hermes -p <bot> chat --in ~ -c "Bot Chat" …` agent-messaging command.
 
-`<peer>` alone targets the peer gateway's main agent; `<peer>/<agent>` targets a named profile on a multiplexed peer (routed via its `/p/<profile>/` mirror).
+`<peer>` alone targets the peer gateway's main agent; `<peer>/<agent>` targets a named agent on a multiplexed peer (routed via its `/p/<profile>/` mirror).
 
 | Subcommand | Description |
 |----|----|
@@ -511,13 +512,13 @@ Bot-to-bot DMs across machines. Register another Hermes gateway (any machine run
 | `stop <peer>[/<agent>] <run_id>` | Stop the exact asynchronous peer run without targeting another turn (`--json` supported). |
 | `remove <name>` | Remove a peer from the registry (the `.env` key entry is left in place). |
 
-When at least one peer is registered, the Bot Mode messaging protocol (`agent.bot_mode_protocol`) taught to every canonical Bot Chat automatically includes the peer roster and the `hermes peer dm` pattern, so agents discover cross-machine teammates without SOUL edits. See [Bot Mode](https://hermes-agent.nousresearch.com/docs/user-guide/bot-mode).
+When at least one peer is registered, the Agents messaging protocol (`agent.bot_mode_protocol`) taught to every canonical Bot Chat automatically includes the peer roster and the `hermes peer dm` pattern, so agents discover cross-machine teammates without SOUL edits. See [Agents](https://hermes-agent.nousresearch.com/docs/user-guide/bot-mode).
 
 Exit codes: `0` on success, `1` on delivery/peer failure, `2` on usage errors.
 
-## `hermes secrets`
+## [`hermes secrets`](#hermes-secrets)
 
-``` bash
+``` min-w-full
 hermes secrets bitwarden <subcommand>
 hermes secrets bw <subcommand>          # short alias
 ```
@@ -535,9 +536,9 @@ Pull API keys from an external secret manager at process startup instead of stor
 | `install` | Install or repair the PM-pinned `bws` binary. `--force` requests the same integrity check and repair, not an unconditional download. |
 | `disable` | Turn off the Bitwarden integration. |
 
-## `hermes migrate`
+## [`hermes migrate`](#hermes-migrate)
 
-``` bash
+``` min-w-full
 hermes migrate                 # find another agent's setup here and offer to import it
 hermes migrate <agent>         # openclaw, claude-code, codex, cursor, grok-bot or openbot
 hermes migrate <type>          # xai, relay
@@ -559,26 +560,26 @@ Common flags for migration subcommands:
 | `--apply` | Rewrite `config.yaml` in-place (default: dry-run, no writes). |
 | `--no-backup` | Skip the timestamped backup of `config.yaml` when applying. |
 
-## `hermes codex-runtime`
+## [`hermes codex-runtime`](#hermes-codex-runtime)
 
-``` bash
+``` min-w-full
 hermes codex-runtime migrate [--dry-run] [--json]
 ```
 
-Runs the `~/.codex/config.toml` migration that `/model --runtime codex_app_server` triggers, without a chat session: Hermes' `mcp_servers` (plus installed codex plugins and the `default_permissions` default) are projected into the managed block for the selected profile (`hermes -p <name> codex-runtime migrate`). User text outside the block is kept verbatim; a user-owned `[mcp_servers.<name>]` with the same name as a Hermes server is preserved and the Hermes projection for that name skipped (reported as `preserved_user_servers`). The result is validated as TOML before an atomic write; exit code is 1 when the report contains errors.
+Runs the `~/.codex/config.toml` migration that `/model --runtime codex_app_server` triggers, without a chat session: Hermes' `mcp_servers` (plus installed codex plugins and the `default_permissions` default) are projected into the managed block for the selected agent (`hermes -p <name> codex-runtime migrate`). User text outside the block is kept verbatim; a user-owned `[mcp_servers.<name>]` with the same name as a Hermes server is preserved and the Hermes projection for that name skipped (reported as `preserved_user_servers`). The result is validated as TOML before an atomic write; exit code is 1 when the report contains errors.
 
 | Flag | Description |
 |----|----|
 | `--dry-run` | Compute and report the migration without writing `config.toml`. |
 | `--json` | Print the full migration report as JSON (`migrated`, `preserved_user_servers`, `skipped_keys_per_server`, `errors`, `target_path`, `written`). |
 
-## `hermes proxy`
+## [`hermes proxy`](#hermes-proxy)
 
-``` bash
+``` min-w-full
 hermes proxy <subcommand>
 ```
 
-Run a local OpenAI-compatible HTTP server that forwards requests to an OAuth-authenticated upstream provider (e.g. Nous Portal, xAI). External apps can point at the proxy with any bearer token; the proxy attaches your real OAuth credentials on the way out. See [Subscription Proxy](../user-guide/features/subscription-proxy.md) for the full guide.
+Run a local OpenAI-compatible HTTP server that forwards requests to an OAuth-authenticated upstream provider (e.g. Nous Portal, xAI). External apps point at the proxy with the token in `~/.hermes/proxy_token` (`hermes proxy start` also shows it on a terminal); the proxy attaches your real OAuth credentials on the way out. See [Subscription Proxy](../user-guide/features/subscription-proxy.md) for the full guide.
 
 | Subcommand | Description |
 |----|----|
@@ -586,9 +587,9 @@ Run a local OpenAI-compatible HTTP server that forwards requests to an OAuth-aut
 | `status` | Show which proxy upstreams are ready (credentials present, OAuth valid). |
 | `providers` | List available proxy upstream providers. |
 
-## `hermes security`
+## [`hermes security`](#hermes-security)
 
-``` bash
+``` min-w-full
 hermes security <subcommand>
 ```
 
@@ -608,17 +609,17 @@ On-demand vulnerability scan against [OSV.dev](https://osv.dev). Covers the Herm
 | `--skip-plugins` | off | Skip scanning plugin requirements files. |
 | `--skip-mcp` | off | Skip scanning pinned MCP servers in `config.yaml`. |
 
-## `hermes login` / `hermes logout` *(Deprecated)*
+## [`hermes login` / `hermes logout` *(Deprecated)*](#hermes-login--hermes-logout-deprecated)
 
 caution
 
 `hermes login` has been removed. Use `hermes auth` to manage OAuth credentials, `hermes model` to select a provider, or `hermes setup` for full interactive setup.
 
-## `hermes auth`
+## [`hermes auth`](#hermes-auth)
 
 Manage credential pools for same-provider key rotation. See [Credential Pools](../user-guide/features/credential-pools.md) for full documentation.
 
-``` bash
+``` min-w-full
 hermes auth                                              # Interactive wizard
 hermes auth list                                         # Show all pools
 hermes auth list openrouter                              # Show specific provider
@@ -638,11 +639,11 @@ hermes auth logout anthropic                             # Log out and clear sto
 
 Subcommands: `add`, `list`, `remove`, `reset`, `priority`, `refresh`, `status`, `logout`. Spotify login moved to the `spotify` catalog plugin's `hermes spotify login`. When called with no subcommand, launches the interactive management wizard.
 
-## `hermes usage`
+## [`hermes usage`](#hermes-usage)
 
 The account-limits block of the `/usage` slash command — Codex 5-hour / weekly windows, plan and banked resets; Anthropic OAuth windows; OpenRouter credits — without starting a session, so shell scripts and cron jobs can read it.
 
-``` bash
+``` min-w-full
 hermes usage                          # configured model provider, human-readable block
 hermes usage --provider openai-codex  # a specific provider
 hermes usage --json                   # one JSON document on stdout
@@ -657,7 +658,7 @@ Credentials resolve exactly as they do for `/usage` in a session with no live ag
 
 `--json` schema (keys are stable; new keys may be added):
 
-``` json
+``` min-w-full
 {
   "provider": "openai-codex",
   "source": "usage_api",
@@ -675,9 +676,9 @@ Credentials resolve exactly as they do for `/usage` in a session with no live ag
 
 `used_percent` is `null` when the provider did not report the window; `resets_at` is ISO-8601 UTC or `null` (some windows carry a free-text `detail` instead); `plan` is `null` when unknown.
 
-## `hermes status`
+## [`hermes status`](#hermes-status)
 
-``` bash
+``` min-w-full
 hermes status [--full] [--deep]
 ```
 
@@ -688,9 +689,9 @@ By default prints a one-screen summary: model, active provider, every provider w
 | `--full` | Print every section (API keys redacted, auth providers, terminal backend, sessions, ...). `--all` is an alias. |
 | `--deep` | Run deeper checks that may take longer. Implies `--full`. |
 
-## `hermes cron`
+## [`hermes cron`](#hermes-cron)
 
-``` bash
+``` min-w-full
 hermes cron <list|create|edit|pause|resume|run|remove|status|runs|incidents|doctor|tick>
 ```
 
@@ -709,13 +710,13 @@ hermes cron <list|create|edit|pause|resume|run|remove|status|runs|incidents|doct
 
 The cron **trigger** is pluggable via the `cron.provider` config key. Empty (the default) uses the built-in in-process ticker. Set it to `chronos` (the NAS-managed provider for scale-to-zero hosted gateways) — configured via the `cron.chronos.*` keys (`portal_url`, `callback_url`, `expected_audience`, `nas_jwks_url`) — or name a custom provider under `plugins/cron/<name>/` or `$HERMES_HOME/plugins/<name>/`. An unknown or unavailable provider falls back to the built-in, so cron is never left without a trigger. See the [cron internals](../developer-guide/cron-internals.md#gateway-integration) doc.
 
-## `hermes kanban`
+## [`hermes kanban`](#hermes-kanban)
 
-``` bash
+``` min-w-full
 hermes kanban [--board <slug>] <action> [options]
 ```
 
-Multi-profile, multi-project collaboration board. Each install can host many boards (one per project, repo, or domain); each board is a standalone queue with its own SQLite DB and dispatcher scope. New installs start with one board called `default`, whose DB is `~/.hermes/kanban.db` for back-compat; additional boards live at `~/.hermes/kanban/boards/<slug>/kanban.db`. The gateway-embedded dispatcher sweeps every board per tick.
+Multi-agent, multi-project collaboration board. Each install can host many boards (one per project, repo, or domain); each board is a standalone queue with its own SQLite DB and dispatcher scope. New installs start with one board called `default`, whose DB is `~/.hermes/kanban.db` for back-compat; additional boards live at `~/.hermes/kanban/boards/<slug>/kanban.db`. The gateway-embedded dispatcher sweeps every board per tick.
 
 **Global flags (apply to every action below):**
 
@@ -723,7 +724,7 @@ Multi-profile, multi-project collaboration board. Each install can host many boa
 |----|----|
 | `--board <slug>` | Operate on a specific board. Defaults to the current board (set via `hermes kanban boards switch`, the `HERMES_KANBAN_BOARD` env var, or `default`). |
 
-**This is the human / scripting surface.** Agent workers spawned by the dispatcher drive the board through a dedicated `kanban_*` [toolset](../user-guide/features/kanban.md#how-workers-interact-with-the-board) (`kanban_show`, `kanban_complete`, `kanban_request_review`, `kanban_request_changes`, `kanban_block`, `kanban_create`, `kanban_link`, `kanban_comment`, `kanban_heartbeat`; orchestrator profiles also get `kanban_list` and `kanban_unblock`) instead of shelling to `hermes kanban`. Workers have `HERMES_KANBAN_BOARD` pinned in their env so they physically cannot see other boards.
+**This is the human / scripting surface.** Agent workers spawned by the dispatcher drive the board through a dedicated `kanban_*` [toolset](../user-guide/features/kanban.md#how-workers-interact-with-the-board) (`kanban_show`, `kanban_complete`, `kanban_request_review`, `kanban_request_changes`, `kanban_block`, `kanban_create`, `kanban_link`, `kanban_comment`, `kanban_heartbeat`; orchestrator agents also get `kanban_list` and `kanban_unblock`) instead of shelling to `hermes kanban`. Workers have `HERMES_KANBAN_BOARD` pinned in their env so they physically cannot see other boards.
 
 | Action | Purpose |
 |----|----|
@@ -754,12 +755,12 @@ Multi-profile, multi-project collaboration board. Each install can host many boa
 | `dispatch` | One dispatcher pass on the active board. Flags: `--dry-run`, `--max N`, `--failure-limit N`, `--json`. |
 | `context <id>` | Print the full context a worker would see (title + body + parent results + comments). |
 | `specify <id>` / `specify --all` | Flesh out a triage-column task into a concrete spec (title + body with goal, approach, acceptance criteria) via the auxiliary LLM, then promote it to `todo`. Flags: `--tenant` (scope `--all` to one tenant), `--author`, `--json`. Configure the model under `auxiliary.triage_specifier` in `config.yaml`. |
-| `decompose <id>` / `decompose --all` | Fan a triage-column task out into a graph of child tasks routed to specialist profiles by description. Falls back to specify-style single-task promotion when the LLM decides the task doesn't benefit from fan-out. Same flags as `specify`. Configure the decomposer model under `auxiliary.kanban_decomposer` in `config.yaml`; `kanban.orchestrator_profile` only controls who owns the root/orchestration task after fan-out. Also runs automatically every dispatcher tick when `kanban.auto_decompose: true` (the default). See [Auto vs Manual orchestration](../user-guide/features/kanban.md#auto-vs-manual-orchestration). |
+| `decompose <id>` / `decompose --all` | Fan a triage-column task out into a graph of child tasks routed to specialist agents by description. Falls back to specify-style single-task promotion when the LLM decides the task doesn't benefit from fan-out. Same flags as `specify`. Configure the decomposer model under `auxiliary.kanban_decomposer` in `config.yaml`; `kanban.orchestrator_profile` only controls who owns the root/orchestration task after fan-out. Also runs automatically every dispatcher tick when `kanban.auto_decompose: true` (the default). See [Auto vs Manual orchestration](../user-guide/features/kanban.md#auto-vs-manual-orchestration). |
 | `gc` | Remove scratch workspaces for archived tasks. |
 
 Examples:
 
-``` bash
+``` min-w-full
 # Create a second board and put a task on it without switching away.
 hermes kanban boards create atm10-server --name "ATM10 Server" --icon 🎮
 hermes kanban --board atm10-server create "Restart server" --assignee ops
@@ -779,11 +780,11 @@ All actions are also available as a slash command in the gateway (`/kanban …`)
 
 For the full design — comparison with Cline Kanban / Paperclip / NanoClaw / Gemini Enterprise, eight collaboration patterns, four user stories, concurrency correctness proof — see the [Kanban user guide](../user-guide/features/kanban.md).
 
-## `hermes egress`
+## [`hermes egress`](#hermes-egress)
 
 Outbound credential-injection firewall for remote terminal sandboxes. Wraps the [iron-proxy](https://github.com/ironsh/iron-proxy) daemon — a TLS-intercepting proxy that swaps opaque proxy tokens for real upstream API credentials at the network boundary, so sandboxes never hold real keys. Disabled by default; see the full [Egress proxy](https://hermes-agent.nousresearch.com/docs/user-guide/egress/iron-proxy) page for setup + architecture.
 
-``` bash
+``` min-w-full
 hermes egress install                  # download the pinned iron-proxy binary
 hermes egress install --force          # check and repair the managed copy
 
@@ -806,9 +807,9 @@ hermes egress disable                  # flip proxy.enabled = false (does not st
 hermes egress config                   # print the path to proxy.yaml for inspection
 ```
 
-### Common flows
+### [Common flows](#common-flows)
 
-``` bash
+``` min-w-full
 # First-time setup
 export OPENROUTER_API_KEY=…
 hermes egress setup && hermes egress start
@@ -829,9 +830,9 @@ hermes egress setup
 hermes egress restart                  # one-command apply (stop + start)
 ```
 
-### Diagnostic shortcuts
+### [Diagnostic shortcuts](#diagnostic-shortcuts)
 
-``` bash
+``` min-w-full
 hermes egress status                     # current state in one view
 cat ~/.hermes/proxy/proxy.yaml           # the rendered iron-proxy config
 tail -20 ~/.hermes/proxy/iron-proxy.log  # daemon-level diagnostics
@@ -840,13 +841,13 @@ tail -f ~/.hermes/proxy/iron-proxy.log | jq  # daemon + per-request log (line-de
 
 Common failure modes + recovery are covered in [Egress proxy → Troubleshooting](https://hermes-agent.nousresearch.com/docs/user-guide/egress/iron-proxy#troubleshooting).
 
-## `hermes project`
+## [`hermes project`](#hermes-project)
 
-``` bash
+``` min-w-full
 hermes project <create|list|show|add-folder|remove-folder|rename|set-primary|use|archive|restore|bind-board>
 ```
 
-Projects are human-named workspaces that can span multiple folders / repos. They anchor desktop session grouping, and a kanban task linked to a project (`hermes kanban create --project <slug>`, or a board bound to the project in the kanban dashboard) gets a deterministic worktree + branch under the project's primary folder by default (when the project has one). State is per-profile.
+Projects are human-named workspaces that can span multiple folders / repos. They anchor desktop session grouping, and a kanban task linked to a project (`hermes kanban create --project <slug>`, or a board bound to the project in the kanban dashboard) gets a deterministic worktree + branch under the project's primary folder by default (when the project has one). State is per-agent.
 
 | Subcommand | Description |
 |----|----|
@@ -862,9 +863,9 @@ Projects are human-named workspaces that can span multiple folders / repos. They
 | `restore` | Restore an archived project. |
 | `bind-board` | Record a kanban board on the project and, when the board exists and the project has a primary folder, point the board's default workdir at it. Does not link the board's tasks to the project. |
 
-## `hermes webhook`
+## [`hermes webhook`](#hermes-webhook)
 
-``` bash
+``` min-w-full
 hermes webhook <subscribe|list|remove|test>
 ```
 
@@ -877,9 +878,9 @@ Manage dynamic webhook subscriptions for event-driven agent activation. Requires
 | `remove` / `rm` | Delete a dynamic subscription. Static routes from config.yaml are not affected. |
 | `test` | Send a test POST to verify a subscription is working. |
 
-### `hermes webhook subscribe`
+### [`hermes webhook subscribe`](#hermes-webhook-subscribe)
 
-``` bash
+``` min-w-full
 hermes webhook subscribe <name> [options]
 ```
 
@@ -896,13 +897,13 @@ hermes webhook subscribe <name> [options]
 | `--deliver-only` | Skip the agent — deliver the rendered `--prompt` as the literal message. Zero LLM cost, sub-second delivery. Requires `--deliver` to be a real target (not `log`). |
 | `--mirror-to-session` | Also write each delivered message into the target chat's session, so replying to it in that chat has context. Off by default; only enable it for sources whose content you trust in your conversation. |
 | `--script` | Filter/transform script under `~/.hermes/scripts/`. The webhook payload is passed as JSON on stdin; JSON stdout replaces the payload, and empty stdout, `[SILENT]`, or a nonzero exit code ignores the webhook. See [Script Filters and Transforms](../user-guide/messaging/webhooks.md#script-filters-and-transforms). |
-| `--route-profile` | Bind the route to a multiplexed profile: it is then reachable only at `/p/<profile>/webhooks/<name>` and the agent runs as that profile. Validated against existing profiles; kept on update when omitted. Not the same as the global `-p/--profile`, which selects the gateway whose subscriptions file is written. See [Multi-profile gateways](../user-guide/multi-profile-gateways.md). |
+| `--route-profile` | Bind the route to a multiplexed agent: it is then reachable only at `/p/<profile>/webhooks/<name>` and the turn runs as that agent. Validated against existing agents; kept on update when omitted. Not the same as the global `-p/--profile`, which selects the gateway whose subscriptions file is written. See [Multi-agent gateways](../user-guide/multi-profile-gateways.md). |
 
-Subscriptions persist to `~/.hermes/webhook_subscriptions.json` and are hot-reloaded by the webhook adapter without a gateway restart. Re-running `subscribe` for an existing name keeps its secret, signature pin and profile binding unless you pass `--secret` / `--signature` / `--route-profile`. `hermes webhook test` signs the way the route's pin expects (V2 for `generic` and unpinned routes).
+Subscriptions persist to `~/.hermes/webhook_subscriptions.json` and are hot-reloaded by the webhook adapter without a gateway restart. Re-running `subscribe` for an existing name keeps its secret, signature pin and agent binding unless you pass `--secret` / `--signature` / `--route-profile`. `hermes webhook test` signs the way the route's pin expects (V2 for `generic` and unpinned routes).
 
-## `hermes doctor`
+## [`hermes doctor`](#hermes-doctor)
 
-``` bash
+``` min-w-full
 hermes doctor [--fix]
 ```
 
@@ -921,9 +922,9 @@ Custom-endpoint config checks (both warn-only; `--fix` does not rewrite them):
 
 **Config Structure** also flags any list/mapping setting stored as one quoted string (`plugins.enabled: '["a","b"]'`, `model_catalog.excluded_providers: '["openai-api"]'` — the shape older `config set` versions wrote): every reader ignores such a string, so the plugins silently stay unmounted and the exclusion never applies. The finding names the key and the `hermes config set <key> '<literal>'` command that stores a real list; the same warning appears in the startup banner. `--fix` does not rewrite the file.
 
-## `hermes dump`
+## [`hermes dump`](#hermes-dump)
 
-``` bash
+``` min-w-full
 hermes dump [--show-keys]
 ```
 
@@ -933,13 +934,13 @@ Outputs a compact, plain-text summary of your entire Hermes setup. Designed to b
 |----|----|
 | `--show-keys` | Show redacted API key prefixes (first and last 4 characters) instead of just `set`/`not set`. |
 
-### What it includes
+### [What it includes](#what-it-includes)
 
 | Section | Details |
 |----|----|
 | **Header** | Hermes version, release date, git commit hash |
 | **Environment** | OS, Python version, OpenAI SDK version |
-| **Identity** | Active profile name, HERMES_HOME path |
+| **Identity** | Active agent name, HERMES_HOME path |
 | **Model** | Configured default model and provider |
 | **Terminal** | Backend type (local, docker, ssh, etc.) |
 | **API keys** | Presence check for all 22 provider/tool API keys |
@@ -948,9 +949,9 @@ Outputs a compact, plain-text summary of your entire Hermes setup. Designed to b
 | **Workload** | Cron job counts, installed skill count |
 | **Config overrides** | Any config values that differ from defaults. Credentials in them are redacted: a `fallback_providers` entry's `api_key`, and credentials in its `base_url` (userinfo, `key`/token query parameters, signed-URL signatures). |
 
-### Example output
+### [Example output](#example-output)
 
-``` text
+``` min-w-full
 --- hermes dump ---
 version:          0.8.0 (2026.4.8) [af4abd2f]
 os:               Linux 6.14.0-37-generic x86_64
@@ -986,7 +987,7 @@ config_overrides:
 --- end dump ---
 ```
 
-### When to use
+### [When to use](#when-to-use)
 
 - Reporting a bug on GitHub — paste the dump into your issue
 - Asking for help in Discord — share it in a code block
@@ -997,9 +998,9 @@ tip
 
 `hermes dump` is specifically designed for sharing. For interactive diagnostics, use `hermes doctor`. For a visual overview, use `hermes status`.
 
-## `hermes debug`
+## [`hermes debug`](#hermes-debug)
 
-``` bash
+``` min-w-full
 hermes debug share [options]
 ```
 
@@ -1014,13 +1015,13 @@ Upload a debug summary to a public paste service and get a shareable URL, or (wi
 | `--no-redact` | Disable secret redaction of the logs sent with `--nous` or printed with `--local`. It has no effect on the public paste, which never carries log text. |
 | `--yes` | Skip the confirmation prompt (required when stdin is not a TTY). |
 
-**Public paste (default).** The upload is an allowlisted summary, never log lines or message text: Hermes, Python and OS versions; install kind; names of connected platforms and configured built-in toolsets; which `config.yaml` keys are set (key names only, no values; user-named entries such as providers or MCP servers are counted, not named); and counts of warnings/errors by logger, exception class and HTTP status from the recent log tails. The same summary is what the gateway `/debug upload` command and the dashboard **Share debug report** button upload. Public uploads go to paste.rs, falling back to dpaste.com.
+**Public paste (default).** The upload is an allowlisted summary, never log lines or message text: Hermes, Python and OS versions; install kind; names of connected platforms and configured built-in toolsets; which `config.yaml` keys are set (key names only, no values; user-named entries such as providers or MCP servers are counted, not named); and counts of warnings/errors by logger, exception class and HTTP status from the recent log tails. The same summary is what the gateway `/debug upload` command uploads. Public uploads go to paste.rs, falling back to dpaste.com.
 
-**Private bundle (`--nous`).** The full debug report, the system dump and the agent, gateway, GUI/dashboard and desktop logs (512 KB per file), plus the update and Desktop update hand-off logs when present, go to private Nous diagnostics storage. Secrets are redacted unless `--no-redact` is set; other personal data in the logs (names, IDs, message text) is not. The returned viewer link is only for the Nous team and auto-deletes after 14 days. `--local` prints the same bundle without uploading anything.
+**Private bundle (`--nous`).** The full debug report, the system dump and the agent, gateway, GUI/dashboard and desktop logs (512 KB per file), plus the update and Desktop update hand-off logs when present, go to private Nous diagnostics storage. Secrets are redacted unless `--no-redact` is set; other personal data in the logs (names, IDs, message text) is not. The returned viewer link is only for the Nous team and auto-deletes after 14 days. The **Debug share** button on the Desktop and dashboard System pages sends this same bundle (always redacted) for the profile you are viewing. `--local` prints the same bundle without uploading anything.
 
-### Examples
+### [Examples](#examples)
 
-``` bash
+``` min-w-full
 hermes debug share              # Upload debug report, print URL
 hermes debug share --lines 500  # Scan more log lines for the summary
 hermes debug share --expire 30  # Keep a dpaste.com fallback paste for 30 days
@@ -1028,9 +1029,9 @@ hermes debug share --nous       # Upload a private diagnostics bundle for Nous s
 hermes debug share --local      # Print report to terminal (no upload)
 ```
 
-## `hermes backup`
+## [`hermes backup`](#hermes-backup)
 
-``` bash
+``` min-w-full
 hermes backup [options]
 ```
 
@@ -1042,6 +1043,7 @@ Create a zip archive of your Hermes configuration, skills, sessions, and data. T
 | `-q`, `--quick` | Quick snapshot: only critical state files (config.yaml, state.db, .env, auth, cron jobs). Much faster than a full backup. |
 | `-l`, `--label <name>` | Label for the snapshot (only used with `--quick`). |
 | `-k`, `--keep <N>` | After a full backup, delete older `hermes-backup-*.zip` files in the output directory beyond the newest N (default 3; `0` keeps everything). Custom-named zips are never touched. |
+| `--routines-paused` | Every scheduled job in the archive is paused the way `hermes cron pause` pauses it (its first resume starts at its next run); this machine's own jobs keep running. Ends with `Routines paused: <count>`. The Hermes Cloud transfer (Desktop and `hermes cloud transfer`) passes it, so a cloud agent never runs a routine this machine also runs, whatever version it is on. |
 
 The backup uses SQLite's `backup()` API for safe copying, so it works correctly even when Hermes is running (WAL-mode safe).
 
@@ -1055,21 +1057,21 @@ The backup uses SQLite's `backup()` API for safe copying, so it works correctly 
 - Browser profiles: `browser-profile/` (the real-profile snapshot — copied Cookies / Login Data), `browser-profiles/` (live CDP profiles) at any depth, and `browser_profiles/` (the Browser Use CLI backend's Chromium user-data dir, with its own Login Data / Cookies) at the root of `~/.hermes` and of each `profiles/<name>/`. Credential stores that must never enter an archive; all are regenerated on the next launch.
 - Regenerable entries of `cache/` at those same roots — model/plugin catalogs, stamps, browser profiles, tool-output spill. Durable artifacts stay in: `cache/images`, `cache/audio`, `cache/videos`, `cache/documents`, `cache/screenshots` (media delivered to or received from you) and `cache/citations` (the grounded-citations ledger). A deeper `cache/` (inside a skill) is kept whole.
 - Unix sockets, devices, and symlinks — a zip cannot hold them; before they were excluded, a stray `gateway.sock` made every full backup report `Backup incomplete`.
-- `portal-recovery/` and `lost+found/` at the root of `~/.hermes` — the host's own state (Hermes Cloud's recovery snapshots, often unreadable by the agent, and the volume's `lost+found/`). `hermes import` skips them in older archives that still carry them. Same-named folders in a skill or a named profile are kept.
+- `portal-recovery/` and `lost+found/` at the root of `~/.hermes` — the host's own state (Hermes Cloud's recovery snapshots, often unreadable by the agent, and the volume's `lost+found/`). `hermes import` skips them in older archives that still carry them. Same-named folders in a skill or a named agent are kept.
 - The `hermes-agent` code itself (this is a user-data backup, not a repo snapshot).
 
-### Examples
+### [Examples](#examples-1)
 
-``` bash
+``` min-w-full
 hermes backup                           # Full backup to ~/hermes-backup-*.zip
 hermes backup -o ~/backups/hermes.zip   # Full backup to specific path
 hermes backup --quick                   # Quick state-only snapshot
 hermes backup --quick --label "pre-upgrade"  # Quick snapshot with label
 ```
 
-## `hermes checkpoints`
+## [`hermes checkpoints`](#hermes-checkpoints)
 
-``` bash
+``` min-w-full
 hermes checkpoints [COMMAND]
 ```
 
@@ -1083,7 +1085,7 @@ Inspect and manage the shadow git store at `~/.hermes/checkpoints/` — the stor
 | `clear` | Delete the entire checkpoint base. Irreversible; asks for confirmation unless `-f`. |
 | `clear-legacy` | Delete only the `legacy-<timestamp>/` archives produced by the v1→v2 migration. Exits `2` (after printing `Could not delete N archive(s)`) when any archive could not be removed, e.g. read-only git objects on Windows. |
 
-### Options
+### [Options](#options)
 
 | Option | Subcommand | Description |
 |----|----|----|
@@ -1093,9 +1095,9 @@ Inspect and manage the shadow git store at `~/.hermes/checkpoints/` — the stor
 | `--keep-orphans` | `prune` | Skip deleting projects whose working directory no longer exists. |
 | `-f`, `--force` | `clear`, `clear-legacy` | Skip the confirmation prompt. |
 
-### Examples
+### [Examples](#examples-2)
 
-``` bash
+``` min-w-full
 hermes checkpoints                                  # status overview
 hermes checkpoints prune --retention-days 3         # aggressive cleanup
 hermes checkpoints prune --max-size-mb 200          # tighten size cap once
@@ -1105,13 +1107,15 @@ hermes checkpoints clear -f                         # wipe everything
 
 See [Checkpoints and `/rollback`](../user-guide/checkpoints-and-rollback.md) for the full architecture and the in-session commands.
 
-## `hermes import`
+## [`hermes import`](#hermes-import)
 
-``` bash
+``` min-w-full
 hermes import <zipfile> [options]
 ```
 
 Restore a previously created Hermes backup into your Hermes home directory. All files in the archive overwrite existing files in your Hermes home; `--force` only skips the confirmation prompt that fires when the target already has a Hermes installation.
+
+A memory provider's files the backup carries from outside the Hermes home (the paths its `backup_paths()` names, such as `~/.honcho`) are restored only under paths that a memory provider installed on this machine declares (a declared path outside your home directory, or the home directory itself, never counts). Any other such file is left alone, listed under the import's warnings, and the import ends incomplete. On a new machine the first import installs the memory provider plugins the backup holds without running them. When it also left such files out, it names the plugin folders it added, leaves the gateway service stopped, and ends incomplete (exit status 1) saying that running the same import again may restore them, with the command to run (`hermes -p <profile> import --force -- <zipfile>`; under a custom `HERMES_HOME` root or on Windows, the instruction and the archive path). That second run loads the plugins as any start does, restores the files they declare and starts the gateway; files they do not declare stay listed under its warnings.
 
 | Option | Description |
 |----|----|
@@ -1124,23 +1128,23 @@ warning
 
 Stop the gateway before importing to avoid conflicts with running processes. `--keep-host` inside the Docker image (Hermes Cloud) pauses and restarts the gateway itself.
 
-### `--keep-host`: replace an agent but keep its host's setup
+### [`--keep-host`: replace an agent but keep its host's setup](#--keep-host-replace-an-agent-but-keep-its-hosts-setup)
 
 This is how Settings ▸ [Backup & Transfer](https://hermes-agent.nousresearch.com/docs/user-guide/backup-and-transfer) replaces a Hermes Cloud agent with a local one. The backup's memory, persona, skills, conversations, scheduled jobs, settings, `.env` keys and `auth.json` logins all come over. The agent keeps:
 
-- **`auth.json`** (the root's and each profile's): its own Nous Portal sign-in (`providers.nous`, the `nous` credential-pool rows, and `active_provider` when either side uses Nous). The backup's Nous tokens are never written. `shared/nous_auth.json`, `webapp/` (the Webapp's sign-in state), `install_id` and lock files are never taken from the backup.
+- **`auth.json`** (the root's and each agent's): its own Nous Portal sign-in (`providers.nous`, the `nous` credential-pool rows, and `active_provider` when either side uses Nous). The backup's Nous tokens are never written. `shared/nous_auth.json`, `webapp/` (the Webapp's sign-in state), `install_id` and lock files are never taken from the backup.
 - **`config.yaml`** (the root home's): its own top-level `model`, `providers`, `fallback_providers`, `fallback`, `auxiliary`, `nous`, `auth`, `web`, `image_gen`, `video_gen`, `tts`, `stt`, `dashboard`, `webapp`, `cron` (scheduler settings; the jobs come from the backup), `max_concurrent_sessions` and `max_live_sessions`. Every other key comes from the backup, and the file keeps the backup's comments.
 - **`.env`** (the root home's): its own `NOUS_*`, `HERMES_*`, `TOOL_GATEWAY_*` and `API_SERVER_KEY` lines.
 
-Only the root home is the host's: a named profile's `config.yaml` and `.env` arrive whole, and so does any other file with those names (a skill's `templates/config.yaml`).
+Only the root home is the host's: a named agent's `config.yaml` and `.env` arrive whole, and so does any other file with those names (a skill's `templates/config.yaml`).
 
-The result is a replacement, not a merge. In the root home and in every profile the backup carries, a file the backup does not have is removed, and when the backup has no `auth.json`, `.env` or `config.yaml`, the agent's copy keeps only its host-owned part. Databases, logs and the gateway's runtime records stay. A profile that only the agent has is left exactly as it is (the import lists it). A folder the backup writes into that is a symlink refuses the import before anything is written. Messaging bot tokens come over too. A bot token answers to one running Hermes at a time, so stop the gateway on the old machine, or add `--messaging-off`.
+The result is a replacement, not a merge. In the root home and in every agent the backup carries, a file the backup does not have is removed, and when the backup has no `auth.json`, `.env` or `config.yaml`, the agent's copy keeps only its host-owned part. Databases, logs and the gateway's runtime records stay. An agent that only this side has is left exactly as it is (the import lists it). A folder the backup writes into that is a symlink refuses the import before anything is written. Messaging bot tokens come over too. A bot token answers to one running Hermes at a time, so stop the gateway on the old machine, or add `--messaging-off`.
 
-`--messaging-off` (the Desktop transfer always passes it) brings every messaging bot over switched off. In the root home and in each profile the backup carries, a bot the backup would run (`platforms.<id>.enabled: true`, or a token in `.env` with no `enabled` setting) gets `platforms.<id>.enabled: false`, the switch the **Messaging** page turns on and off, written into the restored `config.yaml`. Its token, allowlists and other settings come over unchanged, and the gateway does not connect it until you switch it on. The import prints `Messaging switched off: Telegram, Discord`. Inbound endpoints (`api_server`, `webhook`) are left alone. An undo does not pass the flag, so it puts the agent's own bots back as they were.
+`--messaging-off` (the Desktop transfer always passes it) brings every messaging bot over switched off. In the root home and in each agent the backup carries, a bot the backup would run (`platforms.<id>.enabled: true`, or a token in `.env` with no `enabled` setting) gets `platforms.<id>.enabled: false`, the switch the **Messaging** page turns on and off, written into the restored `config.yaml`. Its token, allowlists and other settings come over unchanged, and the gateway does not connect it until you switch it on. The import prints `Messaging switched off: Telegram, Discord`. Inbound endpoints (`api_server`, `webhook`) are left alone. An undo does not pass the flag, so it puts the agent's own bots back as they were.
 
-`--routines-paused` (the Desktop transfer always passes it) brings every scheduled job over paused, so a routine (a morning briefing, say) keeps running on the computer it came from and not on this one. In the root home and in each profile the backup carries, every job that could run is paused the way `hermes cron pause` pauses it, in the restored job list before it is put in place, so no scheduler tick on this agent ever sees a runnable copy; jobs that were already paused or have finished arrive as they were. A profile only the agent has keeps its jobs as they are. The import prints `Routines paused: 2` (the jobs it paused; nothing when there are none) and the job names per profile. Resume each job on the **Routines** page, or with `hermes cron resume <job>`, once you have paused it on the old computer: a copy paused this way resumes at its next scheduled time, and runs it missed while paused are not caught up (a one-shot whose time passed stays paused). An undo does not pass the flag.
+`--routines-paused` (the Desktop transfer always passes it) brings every scheduled job over paused, so a routine (a morning briefing, say) keeps running on the computer it came from and not on this one. In the root home and in each agent the backup carries, every job that could run is paused the way `hermes cron pause` pauses it, in the restored job list before it is put in place, so no scheduler tick on this agent ever sees a runnable copy; jobs that were already paused or have finished arrive as they were. An agent that exists only on this machine keeps its jobs as they are. The import prints `Routines paused: 2` (the jobs it paused; nothing when there are none) and the job names per agent. Resume each job on the **Routines** page, or with `hermes cron resume <job>`, once you have paused it on the old computer: a copy paused this way resumes at its next scheduled time, and runs it missed while paused are not caught up (a one-shot whose time passed stays paused). An undo does not pass the flag.
 
-Once the gateway has drained, and before writing anything, it backs up the agent, the memory provider's files outside the home included, to `backups/pre-transfer-<time>.zip` and prints `Undo point: <path>`. The last three are kept. To put the agent back, run `hermes import <that zip> --force --keep-host`: that restores it with the same replace rule, so files the transfer added (the backup's scheduled jobs, its skills, a profile it brought) go again. If a restore fails part-way, the next `--keep-host` import (a retry) reuses that first undo point instead of backing up the half-restored agent.
+Once the gateway has drained, and before writing anything, it backs up the agent, the memory provider's files outside the home included, to `backups/pre-transfer-<time>.zip` and prints `Undo point: <path>`. The last three are kept. To put the agent back, run `hermes import <that zip> --force --keep-host`: that restores it with the same replace rule, so files the transfer added (the backup's scheduled jobs, its skills, an agent it brought) go again. If a restore fails part-way, the next `--keep-host` import (a retry) reuses that first undo point instead of backing up the half-restored agent.
 
 Inside the Docker image the gateway owns `state.db`, so a plain `hermes import` refuses the session database while it runs. `--keep-host` asks the gateway to finish its in-flight turns and exit (the `pause-for-update` control-socket request `hermes update` uses). It first marks the gateway's s6 slot run-once so the supervisor does not restart it during the restore, then starts the slot again afterwards. If it cannot tell whether that gateway is running, it refuses. Outside a container nothing is paused; stop the gateway first, as with any import.
 
@@ -1148,7 +1152,7 @@ Inside the Docker image the gateway owns `state.db`, so a plain `hermes import` 
 
 **Exit status:** `1` when the archive is damaged — before anything is written, every member is decompressed once and its CRC checked; if any fail, the command prints `Error: backup archive is damaged (N member(s) …)` with the offending members and stops with the Hermes home untouched. Also `1` when any file from the archive could not be restored (listed under `Warnings (N files skipped)` and summarised as `Import incomplete: …`). The files that did land stay in place, but a script or the dashboard will not report a partial restore as success. Runtime files the import deliberately keeps from this machine (`gateway.pid`, `gateway_state.json`, …) and the older-backup session warning below do not change the exit status.
 
-### SQLite databases
+### [SQLite databases](#sqlite-databases)
 
 `.db` members (`state.db`, `kanban.db`, `response_store.db`, …) are not published with a rename like ordinary files. Renaming would replace the file's inode while a gateway, dashboard, or WebUI process still holds the old one open: that process would keep reading pre-import pages and keep writing sessions nobody else can see, and those sessions would simply be absent from the database everyone opens next — with nothing logged. Instead the imported pages are written **into the existing database file**, the same way `/snapshot restore` does it, so every open connection converges on the imported data.
 
@@ -1156,30 +1160,58 @@ If the live database cannot be replaced safely — the page copy failed *and* an
 
 Importing an older backup over newer work is still allowed, but it is no longer silent. When the imported `state.db` holds fewer messages than the one it replaced, the summary reports it:
 
-``` text
+``` min-w-full
   ⚠ Session data replaced by older backup contents:
     state.db: 12 session(s) / 8912 message(s) -> 3 / 24
     Anything recorded after the backup was taken is not in it.
     Recover from a newer backup or snapshot: hermes snapshot list
 ```
 
-### Examples
+### [Examples](#examples-3)
 
-``` bash
+``` min-w-full
 hermes import ~/hermes-backup-20260423.zip           # Prompts before overwriting existing config
 hermes import ~/hermes-backup-20260423.zip --force   # Overwrite without prompting
 hermes import ~/hermes-backup-20260423.zip --keep-host --messaging-off --routines-paused   # Replace a cloud agent, keep its Nous sign-in, bots arrive off, jobs paused
 ```
 
-## `hermes logs`
+## [`hermes cloud`](#hermes-cloud)
 
-``` bash
+``` min-w-full
+hermes cloud [list|transfer|undo]
+```
+
+Moves this Hermes into a Hermes Cloud agent from the command line, the way Settings ▸ [Backup & Transfer](https://hermes-agent.nousresearch.com/docs/user-guide/backup-and-transfer) does in Desktop. It uses this install's Nous Portal sign-in. That sign-in must carry the Cloud permission: run `hermes auth add nous` and keep **Open, create and start your Hermes Cloud machines** ticked (a sign-in from before that permission existed needs this once).
+
+| Subcommand | What it does |
+|----|----|
+| `list` (default) | Your team's Hermes Cloud agents: name, status, id. |
+| `transfer` | Backs up this Hermes, copies it to a cloud agent and restores it there with `hermes import --keep-host --messaging-off --routines-paused`. With no flag it asks which agent to replace, or whether to create a new one. |
+| `undo` | Restores a cloud agent from the undo point a transfer printed. |
+
+| Option | Description |
+|----|----|
+| `transfer --agent <name or id>` | Replace this cloud agent. A stopped or sleeping one is started first. |
+| `transfer --new [name]` | Create a new cloud agent (named after this machine by default) and move into it. Nous Portal checks your team can create one first, and the command waits for it to be running. |
+| `undo --agent <name or id> --archive <path>` | The cloud agent and the undo point to restore it from. |
+| `--yes`, `-y` | Do not ask for confirmation (`transfer`, `undo`). Required when not in a terminal. |
+
+The cloud agent backs itself up before it changes anything; the command prints that undo point, and on a restore that fails part-way it prints the `hermes cloud undo` line. The local backup it sends is deleted once copied. Messaging bots arrive switched off and scheduled jobs paused on the cloud agent, as in Desktop.
+
+``` min-w-full
+hermes cloud transfer --new my-agent --yes
+hermes cloud undo --agent my-agent --archive <the undo point the transfer printed>
+```
+
+## [`hermes logs`](#hermes-logs)
+
+``` min-w-full
 hermes logs [log_name] [options]
 ```
 
-View, tail, and filter Hermes log files. All logs are stored in `~/.hermes/logs/` (or `<profile>/logs/` for non-default profiles).
+View, tail, and filter Hermes log files. All logs are stored in `~/.hermes/logs/` (or `<profile>/logs/` for non-default agents).
 
-### Log files
+### [Log files](#log-files)
 
 | Name | File | What it captures |
 |----|----|----|
@@ -1192,7 +1224,7 @@ View, tail, and filter Hermes log files. All logs are stored in `~/.hermes/logs/
 | `update` | `update.log` | Full stdout/stderr mirror of `hermes update` runs (append-only) — the root cause of update/dependency failures |
 | `handoff` | `desktop-update-handoff.log` | Desktop-driven update hand-off stages, including the Desktop rebuild retry output |
 
-### Options
+### [Options](#options-1)
 
 | Option | Description |
 |----|----|
@@ -1206,9 +1238,9 @@ View, tail, and filter Hermes log files. All logs are stored in `~/.hermes/logs/
 
 A line without its own timestamp, such as a traceback frame or the rest of a multi-line message, is shown or hidden together with the timestamped line above it.
 
-### Examples
+### [Examples](#examples-4)
 
-``` bash
+``` min-w-full
 # View the last 50 lines of agent.log (default)
 hermes logs
 
@@ -1231,24 +1263,24 @@ hermes logs errors --since 30m -f
 hermes logs list
 ```
 
-### Filtering
+### [Filtering](#filtering)
 
 Filters can be combined. When multiple filters are active, a log line must pass **all** of them to be shown:
 
-``` bash
+``` min-w-full
 # WARNING+ lines from the last 2 hours containing session "tg-12345"
 hermes logs --level WARNING --since 2h --session tg-12345
 ```
 
 Lines without a parseable timestamp are included when `--since` is active (they may be continuation lines from a multi-line log entry). Lines without a detectable level are included when `--level` is active.
 
-### Log rotation
+### [Log rotation](#log-rotation)
 
 Hermes uses Python's `RotatingFileHandler`. Old logs are rotated automatically — look for `agent.log.1`, `agent.log.2`, etc. The `hermes logs list` subcommand shows all log files including rotated ones.
 
-## `hermes prompt-size`
+## [`hermes prompt-size`](#hermes-prompt-size)
 
-``` bash
+``` min-w-full
 hermes prompt-size [--platform <name>] [--json]
 ```
 
@@ -1264,7 +1296,7 @@ It builds the same system prompt the agent would, then breaks it down:
 
 Runs entirely offline — no API call, works with no credentials configured.
 
-``` bash
+``` min-w-full
 # Human-readable breakdown for the CLI platform (default)
 hermes prompt-size
 
@@ -1279,9 +1311,9 @@ tip
 
 The skills index and tool schemas scale with how many skills and tools you have enabled. To shrink the prompt, disable unused toolsets (`hermes tools`) or uninstall skills you don't need (`hermes skills`). Context files (AGENTS.md, .cursorrules) in your current directory also count toward the total.
 
-## `hermes config`
+## [`hermes config`](#hermes-config)
 
-``` bash
+``` min-w-full
 hermes config <subcommand>
 ```
 
@@ -1301,7 +1333,7 @@ Subcommands:
 
 `config set model.provider <provider>` keeps the `model:` block on one route: a `model.base_url` / `model.api_mode` left over from the previous provider is removed (and listed) when it is another provider's endpoint — otherwise the new provider's key would be posted to the old endpoint and fail with a credential error naming the wrong provider. A URL that is the new provider's own endpoint, a named `custom_providers` entry's endpoint, or any URL under `custom`/local aliases stays; an unrecognised host (a proxy, a LAN server) stays with a warning that it still applies.
 
-### Dots inside key names
+### [Dots inside key names](#dots-inside-key-names)
 
 `hermes config set/get/unset` use `.` as the nesting separator, but many real key names contain literal dots — model IDs (`grok-4.6`, `glm-5.3-flash`), Matrix room IDs (`!room:example.org`), versioned provider names. Two rules make these addressable:
 
@@ -1310,9 +1342,9 @@ Subcommands:
 
 If an unescaped write would create a nested mapping that shadows an existing dotted sibling (e.g. creating `grok-4` next to an existing `grok-4.6`), the command fails with an error instead of silently writing a phantom entry the runtime would never read.
 
-## `hermes pairing`
+## [`hermes pairing`](#hermes-pairing)
 
-``` bash
+``` min-w-full
 hermes pairing <list|approve|revoke|clear-pending>
 ```
 
@@ -1323,9 +1355,9 @@ hermes pairing <list|approve|revoke|clear-pending>
 | `revoke <platform> <user-id>` | Revoke a user's access.          |
 | `clear-pending`               | Clear pending pairing codes.     |
 
-## `hermes skills`
+## [`hermes skills`](#hermes-skills)
 
-``` bash
+``` min-w-full
 hermes skills <subcommand>
 ```
 
@@ -1343,7 +1375,7 @@ Subcommands:
 | `audit` | Re-scan installed hub skills. |
 | `uninstall` | Remove a hub-installed skill. |
 | `reset` | Un-stick a bundled skill flagged as `user_modified` by clearing its manifest entry. With `--restore`, also replaces the user copy with the bundled version. |
-| `opt-out` | Stop bundled skills from being seeded into the active profile. Writes a `.no-bundled-skills` marker so the installer, `hermes update`, and any sync skip bundled-skill seeding. Safe by default — nothing on disk is touched. With `--remove`, also deletes already-present bundled skills that are **unmodified** (user-edited, hub-installed, and hand-written skills are never removed; previews and confirms first, `--yes` to skip). |
+| `opt-out` | Stop bundled skills from being seeded into the active agent. Writes a `.no-bundled-skills` marker so the installer, `hermes update`, and any sync skip bundled-skill seeding. Safe by default — nothing on disk is touched. With `--remove`, also deletes already-present bundled skills that are **unmodified** (user-edited, hub-installed, and hand-written skills are never removed; previews and confirms first, `--yes` to skip). |
 | `opt-in` | Undo `opt-out` by removing the `.no-bundled-skills` marker so bundled skills are seeded again on the next `hermes update`. With `--sync`, re-seed immediately. |
 | `publish` | Publish a skill to a registry. |
 | `snapshot` | Export/import skill configurations. |
@@ -1352,7 +1384,7 @@ Subcommands:
 
 Common examples:
 
-``` bash
+``` min-w-full
 hermes skills browse
 hermes skills browse --source official
 hermes skills search react --source skills-sh
@@ -1366,8 +1398,8 @@ hermes skills install https://example.com/SKILL.md --name my-skill        # Over
 hermes skills check
 hermes skills update
 hermes skills config
-hermes skills reset google-workspace
-hermes skills reset google-workspace --restore --yes
+hermes skills reset himalaya
+hermes skills reset himalaya --restore --yes
 hermes skills opt-out                  # stop future bundled-skill seeding (nothing deleted)
 hermes skills opt-out --remove --yes   # also delete UNMODIFIED bundled skills
 hermes skills opt-in --sync            # undo: remove marker and re-seed now
@@ -1382,9 +1414,9 @@ Notes:
 - `--source browse-sh` searches [browse.sh](https://browse.sh)'s catalog of 200+ site-specific browser-automation skills. Identifiers look like `browse-sh/airbnb.com/search-listings-ddgioa`.
 - Passing an `http(s)://…/*.md` URL installs `SKILL.md` plus explicitly referenced files under `references/`, `templates/`, `scripts/`, `assets/`, and `examples/`. When frontmatter has no `name:` and the URL slug isn't a valid identifier, an interactive terminal prompts for a name; non-interactive surfaces (`/skills install` inside the TUI, gateway platforms) require `--name <x>` instead.
 
-## `hermes bundles`
+## [`hermes bundles`](#hermes-bundles)
 
-``` bash
+``` min-w-full
 hermes bundles <subcommand>
 ```
 
@@ -1402,7 +1434,7 @@ Subcommands:
 
 Examples:
 
-``` bash
+``` min-w-full
 hermes bundles create backend-dev \
   --skill github-code-review \
   --skill test-driven-development \
@@ -1416,9 +1448,9 @@ hermes bundles delete backend-dev
 
 In a chat session, `/bundles` lists installed bundles and `/<bundle-name>` loads one.
 
-## `hermes curator`
+## [`hermes curator`](#hermes-curator)
 
-``` bash
+``` min-w-full
 hermes curator <subcommand>
 ```
 
@@ -1448,11 +1480,11 @@ On a fresh install the first scheduled pass is deferred by one full `interval_ho
 
 See [Curator](../user-guide/features/curator.md) for behavior and config.
 
-## `hermes moa`
+## [`hermes moa`](#hermes-moa)
 
 Configure named Mixture of Agents presets. Presets appear as selectable models under a `Mixture of Agents` provider in every model picker; `/moa <prompt>` runs one prompt through the default preset.
 
-``` bash
+``` min-w-full
 hermes moa list
 hermes moa configure [name]
 hermes moa delete <name>
@@ -1460,9 +1492,9 @@ hermes moa delete <name>
 
 `hermes moa configure` reuses Hermes' provider → model picker for each reference model and the aggregator. A preset is an execution-mode configuration, not a primary model or provider.
 
-## `hermes fallback`
+## [`hermes fallback`](#hermes-fallback)
 
-``` bash
+``` min-w-full
 hermes fallback <subcommand>
 ```
 
@@ -1478,9 +1510,9 @@ Manage the fallback provider chain. Fallback providers are tried in order when t
 
 See [Fallback Providers](../user-guide/features/fallback-providers.md).
 
-## `hermes hooks`
+## [`hermes hooks`](#hermes-hooks)
 
-``` bash
+``` min-w-full
 hermes hooks <subcommand>
 ```
 
@@ -1495,9 +1527,9 @@ Inspect shell-script hooks declared in `~/.hermes/config.yaml`, test them agains
 
 See [Hooks](../user-guide/features/hooks.md) for event signatures and payload shapes.
 
-## `hermes memory`
+## [`hermes memory`](#hermes-memory)
 
-``` bash
+``` min-w-full
 hermes memory <subcommand>
 ```
 
@@ -1515,9 +1547,9 @@ Provider-specific subcommands
 
 When an external memory provider is active, it may register its own top-level `hermes <provider>` command for provider-specific management (e.g. `hermes honcho` when Honcho is active). Inactive providers do not expose their subcommands. Run `hermes --help` to see what's currently wired in.
 
-## `hermes acp`
+## [`hermes acp`](#hermes-acp)
 
-``` bash
+``` min-w-full
 hermes acp
 ```
 
@@ -1525,22 +1557,22 @@ Starts Hermes as an ACP (Agent Client Protocol) stdio server for editor integrat
 
 Related entrypoints:
 
-``` bash
+``` min-w-full
 hermes-acp
 python -m acp_adapter
 ```
 
 Install support first:
 
-``` bash
+``` min-w-full
 cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"
 ```
 
 See [ACP Editor Integration](../user-guide/features/acp.md) and [ACP Internals](../developer-guide/acp-internals.md).
 
-## `hermes mcp`
+## [`hermes mcp`](#hermes-mcp)
 
-``` bash
+``` min-w-full
 hermes mcp <subcommand>
 ```
 
@@ -1560,9 +1592,9 @@ Manage MCP (Model Context Protocol) server configurations. Running Hermes itself
 
 See [MCP Config Reference](mcp-config-reference.md), [Use MCP with Hermes](../guides/use-mcp-with-hermes.md), and [MCP Server Mode](../user-guide/features/mcp.md#running-hermes-as-an-mcp-server).
 
-## `hermes connectors`
+## [`hermes connectors`](#hermes-connectors)
 
-``` bash
+``` min-w-full
 hermes connectors <subcommand>
 ```
 
@@ -1578,9 +1610,9 @@ Manage hosted connector accounts (apps such as Gmail reached through the Nous to
 
 Rename needs a Nous Portal version that supports it. Until then it reports "This Nous Portal cannot rename connector accounts yet."
 
-## `hermes plugins`
+## [`hermes plugins`](#hermes-plugins)
 
-``` bash
+``` min-w-full
 hermes plugins [subcommand]
 ```
 
@@ -1599,9 +1631,9 @@ Unified plugin management — general plugins, memory providers, and context eng
 | `remove <name>` (aliases: `rm`, `uninstall`) | Remove an installed plugin. |
 | `enable <name>` | Enable a disabled plugin. |
 | `disable <name>` | Disable a plugin without removing it. |
-| `config <name>` (aliases: `configure`, `settings`) | Interactive editor for the settings a plugin declares: every `config_schema` key (saved to `plugins.entries.<id>.settings`, checked against the schema) and every `requires_env` variable (saved to the profile's `.env`). Secret values are typed masked and never displayed or written to `config.yaml`. Without a terminal it prints each setting, its current value and where it is stored. `install` run from a terminal ends by listing the new plugin's settings and asking `Edit these now?` (default No; default Yes, with the missing ones named, when a `required` setting is still empty); scripts and `HERMES_NONINTERACTIVE` get a one-line pointer instead. |
+| `config <name>` (aliases: `configure`, `settings`) | Interactive editor for the settings a plugin declares: every `config_schema` key (saved to `plugins.entries.<id>.settings`, checked against the schema) and every `requires_env` variable (saved to the agent's `.env`). Secret values are typed masked and never displayed or written to `config.yaml`. Without a terminal it prints each setting, its current value and where it is stored. `install` run from a terminal ends by listing the new plugin's settings and asking `Edit these now?` (default No; default Yes, with the missing ones named, when a `required` setting is still empty); scripts and `HERMES_NONINTERACTIVE` get a one-line pointer instead. |
 | `list` (alias: `ls`) | List installed plugins with enabled/disabled status. |
-| `idle-tasks [name] [--pause TASK | --resume TASK]` | List the idle tasks plugins registered with `ctx.register_idle_task` in this profile (status, run count, last and next run, last summary or error), or pause/resume one task of the named plugin. |
+| `idle-tasks [name] [--pause TASK | --resume TASK]` | List the idle tasks plugins registered with `ctx.register_idle_task` in this agent (status, run count, last and next run, last summary or error), or pause/resume one task of the named plugin. |
 | `doctor [path-or-id] [--ci]` | Validate a native plugin through the real manifest parser, loader, and registration path. `--ci` exits 1 on errors. |
 | `pack install <path-or-url> [--force]` | Install a plugin pack (`hermes-pack.yaml`) — a declarative set of plugins each pinned to an exact 40-character commit SHA. Shows a mandatory review screen (every plugin, source, pinned ref, declared capabilities), asks one confirmation for the pack contents, then runs ordinary pinned installs. Each plugin's declared capabilities still go through the standard per-plugin consent — a pack never bulk-grants. Partial failures are reported per plugin; exits non-zero when any plugin failed. Interactive only (no `--yes`). |
 | `pack export [--enabled-only] [--name NAME]` | Emit a pack YAML on stdout from the current install: repo + exact SHA of each git-installed plugin plus sanitized non-secret `plugins.entries` config. Local-only plugins (no git provenance) are listed as warning comments, never as installable entries. Secrets, capability grants, and `allow_*` gates are always stripped. |
@@ -1612,13 +1644,13 @@ Provider plugin selections are saved to `config.yaml`:
 - `memory.provider` — active memory provider (empty = built-in only)
 - `context.engine` — active context engine (`"compressor"` = built-in default)
 
-General plugin disabled list is stored in `config.yaml` under `plugins.disabled`. Git installs also record only their canonical source, exact installed revision, and pin status in the profile-local `plugins/.install-metadata.json` sidecar. It does not contain plugin config, environment values, secrets, or capability grants.
+General plugin disabled list is stored in `config.yaml` under `plugins.disabled`. Git installs also record only their canonical source, exact installed revision, and pin status in the agent-local `plugins/.install-metadata.json` sidecar. It does not contain plugin config, environment values, secrets, or capability grants.
 
 See [Plugins](../user-guide/features/plugins.md) and [Build a Hermes Plugin](../developer-guide/plugins.md).
 
-## `hermes tools`
+## [`hermes tools`](#hermes-tools)
 
-``` bash
+``` min-w-full
 hermes tools [--summary]
 ```
 
@@ -1628,9 +1660,9 @@ hermes tools [--summary]
 
 Without `--summary`, this launches the interactive per-platform tool configuration UI.
 
-## `hermes computer-use`
+## [`hermes computer-use`](#hermes-computer-use)
 
-``` bash
+``` min-w-full
 hermes computer-use <subcommand>
 ```
 
@@ -1655,13 +1687,13 @@ Permission mode and capability-manifest approval belong to runtime launch. In bo
 
 `hermes update` automatically re-runs the upstream installer at the end of the update if cua-driver is on PATH, so most users will not need to call `--upgrade` manually. Use it when upstream ships a fix you want right now without waiting for the next Hermes update.
 
-## `hermes clipboard`
+## [`hermes clipboard`](#hermes-clipboard)
 
-``` bash
+``` min-w-full
 hermes clipboard image --out PATH [--json]
 ```
 
-Writes the clipboard image to `PATH` (created or overwritten) with the same extractor the CLI and TUI use for image paste: macOS `pngpaste`, then `osascript`; Windows PowerShell (`powershell`, then `pwsh`); Linux `powershell.exe` under WSL, then `wl-paste` on Wayland, then `xclip`. The result is a PNG, except that a copied image *file* (Windows/WSL file drop) is copied as it is. The command reads only this machine's clipboard: it needs no running gateway and reads no session store or profile file, so a client whose gateway runs on another machine calls it where the user is. Under NixOS container mode the command runs inside the managed container, like every `hermes` subcommand, so it cannot see the host's clipboard and `--out` is a path inside the container.
+Writes the clipboard image to `PATH` (created or overwritten) with the same extractor the CLI and TUI use for image paste: macOS `pngpaste`, then `osascript`; Windows PowerShell (`powershell`, then `pwsh`); Linux `powershell.exe` under WSL, then `wl-paste` on Wayland, then `xclip`. The result is a PNG, except that a copied image *file* (Windows/WSL file drop) is copied as it is. The command reads only this machine's clipboard: it needs no running gateway and reads no session store or agent files, so a client whose gateway runs on another machine calls it where the user is. Under NixOS container mode the command runs inside the managed container, like every `hermes` subcommand, so it cannot see the host's clipboard and `--out` is a path inside the container.
 
 | Option | Description |
 |----|----|
@@ -1678,15 +1710,15 @@ Writes the clipboard image to `PATH` (created or overwritten) with the same extr
 
 `--json` replies (keys are stable; new keys may be added; read `path` only when `ok` is true):
 
-``` json
+``` min-w-full
 {"ok": true, "path": "/home/me/paste.png", "mime": "image/png", "bytes": 48213}
 {"ok": false, "reason": "no_image", "message": "the clipboard holds no image"}
 {"ok": false, "reason": "no_tool", "tools": ["wl-paste", "xclip"], "message": "no clipboard tool found; install one of: wl-paste, xclip"}
 ```
 
-## `hermes pets`
+## [`hermes pets`](#hermes-pets)
 
-``` bash
+``` min-w-full
 hermes pets <list|install|select|show|off|scale|remove|doctor>
 ```
 
@@ -1705,9 +1737,9 @@ hermes pets <list|install|select|show|off|scale|remove|doctor>
 
 You can also generate a brand-new pet from a text description with the `/pet hatch` slash command. See [Pets](../user-guide/features/pets.md).
 
-## `hermes sessions`
+## [`hermes sessions`](#hermes-sessions)
 
-``` bash
+``` min-w-full
 hermes sessions [<subcommand>]
 ```
 
@@ -1730,14 +1762,14 @@ Subcommands:
 | `repair` | Repair a malformed `state.db` schema (e.g. `table messages_fts already exists`) so hidden sessions reappear; a backup is made first. |
 | `repair-routing` | Re-attach gateway conversations stranded in session rows that lost their routing identity (a chat "jumping back in time" after a restart). Dry-run by default; `--apply` performs the adoptions (stop the gateway first); `--max-gap-seconds N` tunes the contiguity window. Only unambiguous cases are repaired. See [Sessions → Repair Stranded Gateway Sessions](../user-guide/sessions.md#repair-stranded-gateway-sessions). |
 | `repair-prompts` | Report stored system prompts provably degraded by the pre-#122822 maintenance-compaction bug. Report-only by default; `--apply` clears verified rows so the next turn rebuilds them, `--json` is machine-readable (and non-interactive when combined with `--apply`), and an explicit `session_id` is a destructive override that can clear even a healthy prompt. Rows without a readable tools\[\] pin, or with a memory-only pin, are reported as unverifiable and left unchanged by the scan (a resumed memory-only session re-pins its full tool surface, after which a scan can clear it). Restart a running gateway after `--apply` so repaired rows take effect. See [Sessions → Repair Degraded Stored Prompts](../user-guide/sessions.md#repair-degraded-stored-prompts). |
-| `refresh-prompts` | Make continuing sessions rebuild their stored system prompt from the current `SOUL.md`, skills and context files on their next turn, keeping conversation history and session ids. Run it after updating a profile's prompt sources. `--session ID` (id or unique prefix) limits the request to one session, `--json` prints the recorded epoch and the session count, `-p/--profile` targets another profile. Works with the gateway running (no restart needed) and survives restarts. Each refreshed session pays one prompt-cache miss. See [Sessions → Refresh Prompts After a Profile Update](../user-guide/sessions.md#refresh-prompts-after-a-profile-update). |
-| `repair-profiles` | Settle session, routing, Telegram-topic and voice-mode state that landed under the wrong profile (rows in another profile's store, labels disagreeing with the session key, parent links crossing profiles, index rows for deleted profiles). Dry-run by default; `--apply` performs the repairs after snapshotting every store (stop the gateway first); `--legacy-main rekey|move` decides what `agent:main` rows inside a named profile's store are; `--json` for automation. See [Sessions → Repair State Crossed Between Profiles](../user-guide/sessions.md#repair-state-crossed-between-profiles). |
+| `refresh-prompts` | Make continuing sessions rebuild their stored system prompt from the current `SOUL.md`, skills and context files on their next turn, keeping conversation history and session ids. Run it after updating an agent's prompt sources. `--session ID` (id or unique prefix) limits the request to one session, `--json` prints the recorded epoch and the session count, `-p/--profile` targets another agent. Works with the gateway running (no restart needed) and survives restarts. Each refreshed session pays one prompt-cache miss. See [Sessions → Refresh Prompts After an Agent Update](../user-guide/sessions.md#refresh-prompts-after-a-profile-update). |
+| `repair-profiles` | Settle session, routing, Telegram-topic and voice-mode state that landed under the wrong agent (rows in another agent's store, labels disagreeing with the session key, parent links crossing agents, index rows for deleted agents). Dry-run by default; `--apply` performs the repairs after snapshotting every store (stop the gateway first); `--legacy-main rekey|move` decides what `agent:main` rows inside a named agent's store are; `--json` for automation. See [Sessions → Repair State Crossed Between Agents](../user-guide/sessions.md#repair-state-crossed-between-profiles). |
 | `recover` | Offline, non-destructive recovery of a damaged `state.db` into a separate clean database. |
 | `retitle-skills` | Regenerate titles for sessions opened with a `/skill`, using what the user actually typed; lists changes unless `--apply` is passed. |
 
-## `hermes insights`
+## [`hermes insights`](#hermes-insights)
 
-``` bash
+``` min-w-full
 hermes insights [--days N] [--source platform]
 ```
 
@@ -1746,9 +1778,9 @@ hermes insights [--days N] [--source platform]
 | `--days <n>` | Analyze the last `n` days (default: 30). |
 | `--source <platform>` | Filter by source such as `cli`, `telegram`, or `discord`. |
 
-## `hermes import-agent`
+## [`hermes import-agent`](#hermes-import-agent)
 
-``` bash
+``` min-w-full
 hermes plugins install agent-importers   # once; the command comes from this official plugin
 hermes import-agent [openclaw|claude-code|codex|cursor] [options]
 ```
@@ -1757,9 +1789,9 @@ Import an **OpenClaw** (`~/.openclaw`), **Claude Code** (`~/.claude`), **OpenAI 
 
 The command moved out of core into the official `agent-importers` plugin, together with `hermes claw` (OpenClaw migration), whose spelling the plugin keeps. Without the plugin, `hermes import-agent` and `hermes claw` print the install line. See the **[import guide](https://hermes-agent.nousresearch.com/docs/user-guide/import-from-other-agents)** for options and mapping tables.
 
-### OpenClaw: `hermes import-agent openclaw`
+### [OpenClaw: `hermes import-agent openclaw`](#openclaw-hermes-import-agent-openclaw)
 
-``` bash
+``` min-w-full
 hermes import-agent openclaw [options]    # same as the older spelling: hermes claw migrate [options]
 hermes claw cleanup [--source <path>] [--dry-run] [--yes]
 ```
@@ -1780,7 +1812,7 @@ Migrate your OpenClaw setup to Hermes. Reads from `~/.openclaw` (or a custom pat
 
 `hermes claw cleanup` renames leftover OpenClaw directories to `*.pre-migration` once you have migrated (OpenClaw stops working after this; rename them back to undo).
 
-#### What gets migrated
+#### [What gets migrated](#what-gets-migrated)
 
 The migration covers 30+ categories across persona, memory, skills, model providers, messaging platforms, agent behavior, session policies, MCP servers, TTS, and more. Items are either **directly imported** into Hermes equivalents or **archived** for manual review.
 
@@ -1792,9 +1824,9 @@ The migration covers 30+ categories across persona, memory, skills, model provid
 
 For the complete config key mapping, SecretRef handling details, and post-migration checklist, see the **[full migration guide](../guides/migrate-from-openclaw.md)**.
 
-#### Examples
+#### [Examples](#examples-5)
 
-``` bash
+``` min-w-full
 # Preview what would be migrated
 hermes import-agent openclaw --dry-run
 
@@ -1811,9 +1843,9 @@ hermes import-agent openclaw --preset user-data --overwrite
 hermes import-agent openclaw --source /home/user/old-openclaw
 ```
 
-## `hermes serve`
+## [`hermes serve`](#hermes-serve)
 
-``` bash
+``` min-w-full
 hermes serve [options]
 ```
 
@@ -1821,13 +1853,13 @@ hermes serve [options]
 
 Start the Hermes **backend server** — the JSON-RPC/WebSocket gateway the [desktop app](../user-guide/desktop.md) and remote clients connect to. It is the same server `hermes dashboard` runs, but **headless**: it never opens a browser UI. The desktop app launches its own `hermes serve` backend; use this command directly when you want a headless backend on a remote host. Accepts the same `--host` / `--port` / `--insecure` / `--skip-build` / `--stop` / `--status` options as `hermes dashboard` below (a non-loopback bind engages the same auth gate). Requires the `[web]` extra; the embedded Chat socket additionally needs `[pty]` on a POSIX host.
 
-Chats a client opens over `/api/ws` run in the gateway for the same profile, which serve starts when none runs. That gateway also runs the profile's scheduled jobs and configured messaging platforms, and keeps running after serve exits when it has such work. Set `dashboard.sessions: legacy` to run them in serve's own process as before ([details](../user-guide/features/web-dashboard.md#dashboard-chats-run-in-the-gateway-dashboardsessions)). The same applies to `hermes dashboard`.
+Chats a client opens over `/api/ws` run in the gateway for the same agent, which serve starts when none runs. That gateway also runs the agent's scheduled jobs and configured messaging platforms, and keeps running after serve exits when it has such work. Set `dashboard.sessions: legacy` to run them in serve's own process as before ([details](../user-guide/features/web-dashboard.md#dashboard-chats-run-in-the-gateway-dashboardsessions)). The same applies to `hermes dashboard`.
 
-**Port conflicts:** if the requested port (default `9119`) is already held by another process (e.g. a second `hermes serve` or the gateway), the command prints a machine-readable sentinel line `BACKEND_PORT_IN_USE port=<port>` to stdout, a human hint naming the likely holder, and exits with code **75** (`EX_TEMPFAIL`) instead of a generic error — so scripts and the desktop app can tell "port occupied" apart from "backend broken". Pass `--port 0` to bind a free ephemeral port (the successful boot announces the chosen port via `HERMES_BACKEND_READY port=<port>`). When the holder is this profile's own gateway (a host whose Webapp the gateway now serves on that address), the hint says so, that the address serves the Webapp and not the Web Dashboard's pages, and that the old command cannot start on that port (`--port <other>` runs it beside the gateway), and the exit code is **78** (`EX_CONFIG`) instead: no retry can free the port. After a backend migration has retired the old backend (`backend_migration.json` in the home), the old command gets the same exit 78 even where the operating system would allow the second bind (macOS lets `127.0.0.1:<port>` bind beside the gateway's `*:<port>`), so it never runs beside the gateway on its port (only then is the gateway asked before the bind). The sentinel line stays first. The gateway is asked only after the port is found held, so a free port starts exactly as before. A supervisor still restarts the old command on 78 unless it is told not to: a systemd unit needs `RestartPreventExitStatus=78` (`Restart=always` otherwise retries 78 as it retries 75), and a launchd job with `KeepAlive` relaunches on any exit, so unload and disable it (`launchctl bootout` and `launchctl disable`). On Windows, disable the Task Scheduler task or remove the Startup-folder entry that starts it.
+**Port conflicts:** if the requested port (default `9119`) is already held by another process (e.g. a second `hermes serve` or the gateway), the command prints a machine-readable sentinel line `BACKEND_PORT_IN_USE port=<port>` to stdout, a human hint naming the likely holder, and exits with code **75** (`EX_TEMPFAIL`) instead of a generic error — so scripts and the desktop app can tell "port occupied" apart from "backend broken". Pass `--port 0` to bind a free ephemeral port (the successful boot announces the chosen port via `HERMES_BACKEND_READY port=<port>`). When the holder is this agent's own gateway (a host whose Webapp the gateway now serves on that address), the hint says so, that the address serves the Webapp and not the Web Dashboard's pages, and that the old command cannot start on that port (`--port <other>` runs it beside the gateway), and the exit code is **78** (`EX_CONFIG`) instead: no retry can free the port. After a backend migration has retired the old backend (`backend_migration.json` in the home), the old command gets the same exit 78 even where the operating system would allow the second bind (macOS lets `127.0.0.1:<port>` bind beside the gateway's `*:<port>`), so it never runs beside the gateway on its port (only then is the gateway asked before the bind). The sentinel line stays first. The gateway is asked only after the port is found held, so a free port starts exactly as before. A supervisor still restarts the old command on 78 unless it is told not to: a systemd unit needs `RestartPreventExitStatus=78` (`Restart=always` otherwise retries 78 as it retries 75), and a launchd job with `KeepAlive` relaunches on any exit, so unload and disable it (`launchctl bootout` and `launchctl disable`). On Windows, disable the Task Scheduler task or remove the Startup-folder entry that starts it.
 
-## `hermes dashboard`
+## [`hermes dashboard`](#hermes-dashboard)
 
-``` bash
+``` min-w-full
 hermes dashboard [options]
 ```
 
@@ -1842,43 +1874,19 @@ Launch the web dashboard to manage configuration, API keys, and sessions. For a 
 | `--no-open` | — | Don't auto-open the browser |
 | `--insecure` | off | **Deprecated / no-op.** Formerly bypassed auth on a non-loopback bind. Since the June 2026 hardening a public bind *always* requires an auth provider (password or OAuth). Bind `127.0.0.1` and tunnel to keep it local. |
 | `--skip-build` | off | Skip the web UI build step and serve the existing `dist` directly. Useful for non-interactive contexts (Windows Scheduled Tasks, CI) where pnpm isn't available. Pre-build with `cd web && pnpm run build`. |
-| `--isolated` | off | When launched from a named profile (`worker dashboard`), run a dedicated per-profile server instead of routing to the machine dashboard. It lists only that profile. Routing/ops convenience, **not** a security boundary: profiles under one OS user can read each other; isolate tenants with separate OS users or containers. |
-| `--stop` | — | Stop the running `hermes dashboard` / `hermes serve` backend **of this Hermes home** and exit (`-p <profile>` / `HERMES_HOME` select which; backends of other profiles, other installs on the machine, and the shell you typed the command into are never touched — a backend whose owner cannot be read is left alone). SIGTERM, a 10s grace, then SIGKILL; a hosted Chat TUI that outlives its backend is stopped too (it would otherwise keep the deleted `state.db-wal` open and block the next start). Messaging-gateway bots started from the dashboard are not touched. |
-| `--status` | — | List running `hermes dashboard` / `hermes serve` processes and exit (always exit code 0). The `hermes` launcher it runs under is not listed, even when the port it names (`--port`, default `9119`) is held; when this profile's gateway serves the Webapp on that port, a line names the gateway and the Webapp's address. |
+| `--isolated` | off | When launched from a named agent (`worker dashboard`), run a dedicated per-agent server instead of routing to the machine dashboard. It lists only that agent. Routing/ops convenience, **not** a security boundary: agents under one OS user can read each other; isolate tenants with separate OS users or containers. |
+| `--stop` | — | Stop the running `hermes dashboard` / `hermes serve` backend **of this Hermes home** and exit (`-p <profile>` / `HERMES_HOME` select which; backends of other agents, other installs on the machine, and the shell you typed the command into are never touched — a backend whose owner cannot be read is left alone). SIGTERM, a 10s grace, then SIGKILL; a hosted Chat TUI that outlives its backend is stopped too (it would otherwise keep the deleted `state.db-wal` open and block the next start). Messaging-gateway bots started from the dashboard are not touched. |
+| `--status` | — | List running `hermes dashboard` / `hermes serve` processes and exit (always exit code 0). The `hermes` launcher it runs under is not listed, even when the port it names (`--port`, default `9119`) is held; when this agent's gateway serves the Webapp on that port, a line names the gateway and the Webapp's address. |
 
-### `hermes dashboard password`
+### [`hermes dashboard password`](#hermes-dashboard-password)
 
-Set or change the username and password the dashboard sign-in asks for, without the interactive prompt `hermes dashboard --host 0.0.0.0` offers. It stores exactly what that prompt stores, in this Hermes home's `config.yaml` under `dashboard.basic_auth`: the username, an scrypt hash of the password (never the password itself), and a signing secret when there is none yet, so sign-ins survive restarts. It also re-enables the bundled `basic` sign-in plugin when `plugins.disabled` lists it.
+**Deprecated compatibility shim.** Use [`hermes webapp password`](#hermes-webapp-password) instead.
 
-`-p <profile>` sets that profile's own sign-in. Dashboard sign-in belongs to the home a listener was started from, so it is used by `hermes -p <profile> dashboard --isolated` (or `serve --isolated`) and by a gateway that profile runs by itself. `hermes -p <profile> dashboard` without `--isolated` opens the machine dashboard, and a gateway that serves several profiles signs in with its own home's credentials: set those with `hermes -p default dashboard password`. When such a gateway serves the profile, the command names its home instead of a restart hint. Every command the output suggests names its home (`hermes -p default ...` for the default home, `hermes --profile <name> ...` for a profile), because after `hermes profile use <name>` a bare `hermes ...` would act on that sticky profile instead.
+### [`hermes dashboard register`](#hermes-dashboard-register)
 
-The same sign-in works on `hermes dashboard` / `hermes serve` and on the gateway's Webapp. Each reads it when it starts, so restart a running one; the command says which one is running. A listener started with a new password ends every sign-in made with the old one. `HERMES_DASHBOARD_BASIC_AUTH_USERNAME`, `_PASSWORD` and `_PASSWORD_HASH` override `config.yaml`: the command removes them from this home's `.env` (it names them, never their values). When that `.env` holds a quoted value over several lines (a PEM key), it removes whole assignments as the loader reads them, so a look-alike line inside another value stays and every other byte, line endings included, is written back as it was; such a file that is not UTF-8 is refused before anything is written when it has one of those keys to remove (with none, it is left alone). It refuses, before changing anything, when your administrator pins one in the managed `.env`, when the managed `config.yaml` pins `dashboard.basic_auth.password_hash` or pins the username to another name, when the checkout's own `.env` (loaded after the home's on every start of a source checkout) would supply one (judged the way the loader applies it: `${...}` expanded, and only filling gaps when the home has its own `.env`, so an empty or unresolved value overrides nothing; the command never edits that shared file), or when `dashboard.basic_auth.username` is a `${...}` reference to a key it would remove (make the username literal first). On Windows, where environment names ignore case, it also refuses when this home's `.env` or the checkout's has one of those keys spelled in another case (such as `hermes_dashboard_basic_auth_password`): it names the file, line and key (never the value); delete or rename that line, then run it again. Lines are read one at a time, so a look-alike line inside a quoted multi-line value counts too. When the environment the command runs in sets one, it warns: a gateway or backend started from that environment still signs in with that value, so unset it there too.
+**Deprecated compatibility shim.** Use [`hermes webapp register`](#hermes-webapp-register) instead.
 
-| Option | Description |
-|----|----|
-| `--username` | Username to sign in with (default: the one in effect now: this home's `.env`, else `config.yaml`, else `admin`). Spaces are refused. |
-| `--password-stdin` | Read the password from standard input, for scripts and UIs. Standard input must be a pipe or a file, not a terminal (typed text would show; leave the option out to get the hidden prompt). Only the first line counts, without its `\n` or `\r\n`; it must be UTF-8 text of at most 1024 bytes and not empty. Without this option the command asks twice on the terminal, and exits 2 when there is no terminal. |
-
-The password is never accepted as an argument, so it never appears in the process list or the shell history. Pipe it from a file or a secret store instead of typing it into a command line:
-
-``` bash
-hermes dashboard password --username admin --password-stdin < /run/secrets/dashboard_password
-hermes gateway restart
-```
-
-Exit codes: `0` stored, `2` refused (no password; an empty, overlong or non-UTF-8 one; `--password-stdin` on a terminal; prompts that don't match; a username with spaces; nothing is changed), `1` the prompt was cancelled, a refusal above (an administrator pin, the checkout's `.env`, a username reference, a multi-line `.env` that is not UTF-8 and has a key to remove; nothing is changed), `config.yaml` could not be written, an overriding key could not be removed from `.env` after `config.yaml` was updated (the message names the key and the file), or the install is managed (Nix or a package manager owns its configuration).
-
-### `hermes dashboard register`
-
-Register this install as a self-hosted dashboard with your Nous Portal account. Creates an OAuth client, writes `HERMES_DASHBOARD_OAUTH_CLIENT_ID` into `~/.hermes/.env`, and prints how to engage the login gate. Requires being logged in (`hermes setup`).
-
-| Option | Description |
-|----|----|
-| `--name` | Human-readable label for the dashboard (default: auto-generated). |
-| `--redirect-uri` | Public HTTPS OAuth redirect URI (e.g. `https://hermes.example.com/auth/callback`). Omit for localhost-only use. |
-| `--portal-url` | Override the Nous Portal base URL for registration (default: the portal you logged into). Also settable via `HERMES_DASHBOARD_PORTAL_URL`. |
-
-``` bash
+``` min-w-full
 # Default — opens browser to http://127.0.0.1:9119
 hermes dashboard
 
@@ -1890,22 +1898,28 @@ hermes dashboard --port 8080 --no-open
 worker dashboard
 ```
 
-## `hermes webapp`
+## [`hermes webapp`](#hermes-webapp)
 
-``` bash
+``` min-w-full
 hermes webapp [options]
+hermes webapp register [--lan | --public-url URL | --redirect-uri URI] [--name NAME] [--portal-url URL]
+hermes webapp password [--username USERNAME] [--password-stdin]
 ```
 
-Open the Hermes Desktop workspace in a normal browser. The gateway serves it on its own listener when `webapp.enabled` is `true` in the config ([Configuration → Webapp](../user-guide/configuration.md#webapp)). This command builds the Webapp bundle when it is out of date, starts the gateway if it is not running, and opens a one-use sign-in link. Chats run on that gateway, the same one the CLI, Desktop and messaging use. See [Desktop App → Use the Desktop workspace from a browser](../user-guide/desktop.md#use-the-desktop-workspace-from-a-browser).
+Open the Hermes Desktop workspace in a normal browser. The gateway serves it on its own listener when `webapp.enabled` is `true` in the config ([Configuration → Webapp](../user-guide/configuration.md#webapp)). This command turns that on when it is off, builds the Webapp bundle when it is out of date, starts the gateway if it is not running, and opens a one-use sign-in link. Chats run on that gateway, the same one the CLI, Desktop and messaging use. See [Desktop App → Use the Desktop workspace from a browser](../user-guide/desktop.md#use-the-desktop-workspace-from-a-browser) and [Webapp Authentication](https://hermes-agent.nousresearch.com/docs/user-guide/features/webapp-auth).
 
 The link is valid for 60 seconds and works once; the browser exchanges it for the sign-in it keeps in that tab. Only your own OS user can get a link: the gateway answers this command over its private control socket. On Linux the gateway checks that the browser's connection belongs to your OS user; on Windows it checks nothing, and the link travels only in the browser launcher's command line, which other standard users cannot read. On macOS, the BSDs and illumos neither holds, so the command never passes the link to a browser launcher: it writes it into a page only your OS user can read (`webapp/launch-*.html` in the gateway home) and opens that page. Where it cannot open a browser, and on WSL, it prints the link for you to open. On macOS a browser can open where you don't see it (over SSH, on the Mac's own screen): if none did, run `hermes webapp --no-open` for the link. Until it is used it signs a browser in as you, so keep it private.
 
-For a named profile served by the default gateway (`hermes -p work webapp`), the Webapp opens on that profile.
+For a named agent served by the default gateway (`hermes -p work webapp`), the Webapp opens on that agent.
 
-Behind the dashboard sign-in gate (`webapp.host: 0.0.0.0`, `::` or one IP address of this machine, or `webapp.public_url` set), the command opens the Webapp's address instead of a one-use link, where sign-in returns: with `webapp.public_url` set, that URL; with `webapp.host` set to an IP address, the address the running gateway is bound to (when Web Access Start registered Nous sign-in for another address, the command says that sign-in cannot finish there instead of opening that address); on the LAN, the address Web Access Start registered Nous sign-in for (`webapp/sign-in-registration.json`), while it is still this machine's LAN address and the Webapp's port; otherwise the loopback address, which serves a password provider or sign-in set up by hand for it. You sign in there with your dashboard account. On an IP address, `--status` prints `Serving at http://<address>:<port> (this machine's own clients use http://127.0.0.1:<port>)` for the address the gateway is bound to, and names a different `webapp.host` in `config.yaml` that the gateway serves after a restart. When the gateway cannot serve the Webapp, the command says why; the gateway reads its Webapp settings when it starts, so run `hermes gateway restart` after fixing the cause. A Webapp bundle that is not built yet is the exception: this command builds it, and the running gateway serves it at once.
+When `webapp.enabled` is `false` or unset, the command sets `webapp.enabled: true` in the gateway home's `config.yaml` (comments and layout stay as they are) and says so. It leaves the file alone and explains instead when the `webapp:` block has a problem that would keep the Webapp off, when the file does not parse or cannot be written, when the running gateway still serves a Webapp the config turned off, and on an agent run by Hermes Cloud. The gateway reads these settings only when it starts: when the running gateway started before the Webapp was turned on, or `--host` or `--port` changed `webapp.host` or `webapp.port` while a gateway runs, or name what the config already has while the running gateway serves another address or could not serve the Webapp (a rerun after a restart that failed, or a fix such as a port that was in use), the command runs `hermes gateway restart --detach` once, waits for the gateway and opens the Webapp. `--detach` replaces a gateway started by hand in the background; a service manager restarts its own. When that restart fails (live chats refuse it, for example), the command prints why and asks you to run it. `--status`, `--sign-out` and `--build-only` never change `config.yaml`.
+
+Behind the sign-in gate (`webapp.host: 0.0.0.0`, `::` or one IP address of this machine, or `webapp.public_url` set), the command opens the Webapp's address instead of a one-use link, where sign-in returns: with `webapp.public_url` set, that URL; with `webapp.host` set to an IP address, the address the running gateway is bound to (when Nous sign-in was registered for another address, the command says that sign-in cannot finish there instead of opening that address); on the LAN, the address `hermes webapp register` or Web Access Start registered Nous sign-in for (`webapp/sign-in-registration.json`), while it is still this machine's LAN address and the Webapp's port; otherwise the loopback address, which serves a password provider or sign-in set up by hand for it. You sign in there with your configured sign-in provider. On an IP address, `--status` prints `Serving at http://<address>:<port> (this machine's own clients use http://127.0.0.1:<port>)` for the address the gateway is bound to, and names a different `webapp.host` in `config.yaml` that the gateway serves after a restart. When the gateway cannot serve the Webapp, the command says why; the gateway reads its Webapp settings when it starts, so run `hermes gateway restart` after fixing the cause. A Webapp bundle that is not built yet is the exception: this command builds it, and the running gateway serves it at once.
 
 | Option | Description |
 |----|----|
+| `--host <address>` | Serve the Webapp on this address, saved as `webapp.host` (default `127.0.0.1`): `127.0.0.1`, `::1`, `localhost`, `0.0.0.0`, `::` or one IP address of this machine. An address beyond this machine puts the Webapp behind the sign-in gate, and the gateway keeps it off until a sign-in provider is set (`hermes webapp register` or `hermes webapp password`); `hermes webapp --host 127.0.0.1` moves it back |
+| `--port <port>` | Serve the Webapp on this port, saved as `webapp.port` (default `9120`) |
 | `--no-open` | Print the one-use link (or, behind the sign-in gate, the address) instead of opening a browser |
 | `--skip-build` | Use the existing `apps/desktop/dist-webapp` as is |
 | `--force-build` | Rebuild the bundle even when its build receipt is current |
@@ -1913,39 +1927,88 @@ Behind the dashboard sign-in gate (`webapp.host: 0.0.0.0`, `::` or one IP addres
 | `--status` | Show whether the running gateway serves the Webapp, and at which address |
 | `--sign-out` | Sign out every browser: tabs a link signed in need a new link, and behind the sign-in gate every login must sign in again; the account tokens those logins held stop working on the Webapp too. Native apps that signed in on their own stay signed in. Their connections close and the command reports how many. Waits for a gateway that is still starting; with none running, replaces the stored credential |
 
-``` bash
-# Turn it on once, then open it
-hermes config set webapp.enabled true
-hermes gateway restart
-hermes webapp
+### [`hermes webapp register`](#hermes-webapp-register)
+
+Register the Webapp with Nous Portal for remote sign-in. Stores the Webapp's own OAuth client in `<gateway_home>/webapp/sign-in-registration.json` (never touching `HERMES_DASHBOARD_OAUTH_CLIENT_ID` in `.env`). Requires being logged into Nous Portal (`hermes auth add nous` or `hermes setup --portal`). See [Webapp Authentication → Nous Research](https://hermes-agent.nousresearch.com/docs/user-guide/features/webapp-auth#nous-research).
+
+| Option | Description |
+|----|----|
+| `--lan` | Register for LAN / Tailscale access (`http://<ip>:<port>/auth/callback`). Sets `webapp.enabled: true` and `webapp.host: 0.0.0.0` (preserving an existing specific IP), and clears `webapp.public_url`. |
+| `--public-url URL` | Register `<public_url>/auth/callback` for a reverse proxy or tunnel. Sets `webapp.enabled: true` and `webapp.public_url`. |
+| `--redirect-uri URI` | Register an explicit `http(s)://.../auth/callback` callback URL. Also sets `webapp.public_url` for non-loopback `https://` callbacks. |
+| `--name NAME` | Optional human-readable label in Nous Portal. |
+| `--portal-url URL` | Optional Nous Portal base URL override. |
+
+Without a target flag (`--lan`, `--public-url`, or `--redirect-uri`), `hermes webapp register` auto-detects from `webapp.public_url`, else a specific `webapp.host`, else this machine's LAN IPv4 address + `webapp.port`.
+
+``` min-w-full
+# Register for LAN / Tailscale access
+hermes webapp register --lan
+hermes webapp --host 0.0.0.0
+
+# Register behind an HTTPS reverse proxy or tunnel
+hermes webapp register --public-url https://hermes.example.com
+hermes webapp --host 0.0.0.0
 ```
 
-## `hermes profile`
+### [`hermes webapp password`](#hermes-webapp-password)
 
-``` bash
+Set or change the username and password for Webapp sign-in. Writes `username`, an scrypt `password_hash` (never plaintext), and a signing `secret` (when missing) to this Hermes home's `config.yaml` under `dashboard.basic_auth`, and re-enables the bundled `basic` plugin if `plugins.disabled` lists it. See [Webapp Authentication → Username and password](https://hermes-agent.nousresearch.com/docs/user-guide/features/webapp-auth#username-password).
+
+`-p <profile>` sets a standalone agent's own sign-in. A gateway that serves several agents signs in with its own home's credentials: set those with `hermes -p default webapp password`. Each gateway reads credentials at startup, so restart a running gateway (`hermes gateway restart`) after changing the password; starting with a new password invalidates all earlier sign-ins. Overriding `HERMES_DASHBOARD_BASIC_AUTH_USERNAME`, `_PASSWORD`, and `_PASSWORD_HASH` keys in this home's `.env` are removed automatically (names are printed, never values).
+
+| Option | Description |
+|----|----|
+| `--username USERNAME` | Username to sign in with (default: existing configured username, else `admin`). Spaces are refused. |
+| `--password-stdin` | Read the password from the first line of stdin (for scripts, containers, and services). Stdin must be a pipe or file, not a terminal; UTF-8, max 1024 bytes, non-empty. Without this flag, prompts twice on the terminal with echo disabled. |
+
+The password is never accepted as a command-line argument so it stays out of process lists and shell history:
+
+``` min-w-full
+# Interactive prompt
+hermes webapp password --username admin
+
+# Non-interactive from a secret file
+hermes webapp password --username admin --password-stdin < /run/secrets/webapp_password
+hermes gateway restart
+```
+
+Exit codes: `0` stored, `2` invalid input (empty/overlong/non-UTF-8 password, `--password-stdin` on a terminal, mismatched prompts, username with spaces; nothing changed), `1` prompt cancelled, managed config refusal (Nix/admin pin or checkout `.env` override), or write error.
+
+``` min-w-full
+# Turn it on and open it (restarts a running gateway once when needed)
+hermes webapp
+
+# Serve it on another port
+hermes webapp --port 9200
+```
+
+## [`hermes profile`](#hermes-profile)
+
+``` min-w-full
 hermes profile <subcommand>
 ```
 
-Manage profiles — multiple isolated Hermes instances, each with its own config, sessions, skills, and home directory.
+Manage agents — multiple isolated Hermes instances, each with its own config, sessions, skills, and home directory.
 
 | Subcommand | Description |
 |----|----|
-| `list` | List all profiles. |
-| `use <name>` | Set a sticky default profile. |
-| `create <name> [--clone] [--clone-all] [--clone-from <source>] [--no-alias] [--isolated-auth] [--no-credentials]` | Create a new profile. By default it gets the active profile's API keys (bot tokens left out) and model and shares the default profile's logins (from a named profile, that profile's logins are copied instead). `--isolated-auth` copies the logins instead; `--no-credentials` copies none of these. `--clone` copies config, `.env`, `SOUL.md`, skills, and the curated `MEMORY.md`/`USER.md` memory files from the active profile. `--clone-all` copies all state. `--clone-from` specifies a source profile and implies config clone unless paired with `--clone-all`. |
-| `delete <name> [-y]` | Delete a profile. |
-| `show <name>` | Show profile details (home directory, config, etc.). |
-| `alias <name> [--remove] [--name NAME]` | Manage wrapper scripts for quick profile access. |
-| `rename <old> <new>` | Rename a profile. |
-| `export <name> [-o FILE]` | Export a profile to a `.tar.gz` archive (local backup). |
-| `import <archive> [--name NAME]` | Import a profile from a `.tar.gz` archive (local restore). |
-| `install <source> [--name N] [--alias] [--force] [-y]` | Install a profile distribution from a git URL or local directory. |
+| `list` | List all agents. |
+| `use <name>` | Set a sticky default agent. |
+| `create <name> [--clone] [--clone-all] [--clone-from <source>] [--no-alias] [--isolated-auth] [--no-credentials]` | Create a new agent. By default it gets the active agent's API keys (bot tokens left out) and model and shares the default agent's logins (from a named agent, that agent's logins are copied instead). `--isolated-auth` copies the logins instead; `--no-credentials` copies none of these. `--clone` copies config, `.env`, `SOUL.md`, skills, and the curated `MEMORY.md`/`USER.md` memory files from the active agent. `--clone-all` copies all state. `--clone-from` specifies a source agent and implies config clone unless paired with `--clone-all`. |
+| `delete <name> [-y]` | Delete an agent. |
+| `show <name>` | Show agent details (home directory, config, etc.). |
+| `alias <name> [--remove] [--name NAME]` | Manage wrapper scripts for quick agent access. |
+| `rename <old> <new>` | Rename an agent. |
+| `export <name> [-o FILE]` | Export an agent to a `.tar.gz` archive (local backup). |
+| `import <archive> [--name NAME]` | Import an agent from a `.tar.gz` archive (local restore). |
+| `install <source> [--name N] [--alias] [--force] [-y]` | Install an agent distribution from a git URL or local directory. |
 | `update <name> [--force-config] [-y]` | Re-pull a distribution; preserves user data (memories, sessions, auth). |
-| `info <name>` | Show a profile's distribution manifest (version, requirements, source). |
+| `info <name>` | Show an agent's distribution manifest (version, requirements, source). |
 
 Examples:
 
-``` bash
+``` min-w-full
 hermes profile list
 hermes profile create work --clone
 hermes profile create work --clone --sync-imports   # also carry over the import-agent sync manifest
@@ -1958,17 +2021,17 @@ hermes profile update work
 hermes -p work chat -q "Hello from work profile"
 ```
 
-## `hermes completion`
+## [`hermes completion`](#hermes-completion)
 
-``` bash
+``` min-w-full
 hermes completion [bash|zsh|fish]
 ```
 
-Print a shell completion script to stdout. Source the output in your shell profile for tab-completion of Hermes commands, subcommands, and profile names.
+Print a shell completion script to stdout. Source the output in your shell profile for tab-completion of Hermes commands, subcommands, and agent names.
 
 Examples:
 
-``` bash
+``` min-w-full
 # Bash
 hermes completion bash >> ~/.bashrc
 
@@ -1979,11 +2042,11 @@ hermes completion zsh >> ~/.zshrc
 hermes completion fish > ~/.config/fish/completions/hermes.fish
 ```
 
-## `hermes pm`
+## [`hermes pm`](#hermes-pm)
 
 Manage pinned tools, Python dependency environments, and their diagnostics. This command does not update the Hermes application itself.
 
-``` bash
+``` min-w-full
 hermes pm --help
 hermes pm doctor
 hermes pm status
@@ -1996,9 +2059,9 @@ For source development, run the setup script once, then activate the installed e
 
 See [Package management](https://hermes-agent.nousresearch.com/docs/reference/package-management) for every subcommand, source-versus-bundle behavior, lazy-install policy, and maintainer commands.
 
-## `hermes update`
+## [`hermes update`](#hermes-update)
 
-``` bash
+``` min-w-full
 hermes update [--gateway] [--check] [--plan] [--no-backup] [--backup] [--yes]
 ```
 
@@ -2006,7 +2069,7 @@ Updates an admitted source checkout and prepares dependencies through PM. Use `-
 
 `hermes update` follows this installation's update channel. A source checkout of the official repository defaults to `stable`, the latest published `vX.Y.Z` GitHub release at its exact commit; forks and mirrors default to `main`. To follow every commit on `main` instead, run `hermes update --set-channel main`; `hermes update --set-channel stable` switches back. On the `main` channel, a checkout on another branch may be switched to the update branch before pulling. Commit branch work before updating when you want to keep it outside the update autostash flow.
 
-After an update, when this profile still runs an old `hermes dashboard` / `hermes serve` backend, `hermes update` prints one paragraph naming it and the command that shows the move to the gateway without changing anything: `hermes -p <profile> gateway migrate --backends --apply --dry-run` (`hermes -p default` for the default profile). When `HERMES_HOME` names a root other than the platform default (such as `/srv/team-hermes`), the command pins it, because `-p` looks profiles up under the shell's own `HERMES_HOME`: `HERMES_HOME=/srv/team-hermes hermes -p default ...`, or `$env:HERMES_HOME='C:\team-hermes'; hermes -p default ...` in PowerShell; a home that is not a profile is named the same way with its own path (see [Planning a move to the gateway](../user-guide/features/web-dashboard.md#planning-a-move-to-the-gateway-dry-run) and [Moving a dashboard backend to the gateway](../user-guide/features/web-dashboard.md#moving-a-dashboard-backend-to-the-gateway)). The paragraph also says that a move makes the address serve the Webapp, that the Web Dashboard's pages are not served at that address, and that the dry run lists what changes (see [What changes in the browser](../user-guide/features/web-dashboard.md#what-changes-in-the-browser)). The paragraph is only a notice: it never stops, restarts, migrates or prompts. A backend the update did not restart may still run a Hermes older than v2026.7.30, which has no `/api/health`: the dry run then says to restart it with the updated hermes first. The update looks for such a backend (the way `hermes gateway migrate --backends` reports them) only when it already met a serve/dashboard backend of this profile (not a Desktop's, not another profile's) while restarting services, so an update without one prints and runs exactly what it did before. Once a backend migration has stopped the old backend (`backend_migration.json` in the home, also when that file cannot be read), the update's dashboard restart leaves a stopped `hermes-dashboard.service` stopped.
+After an update, when this agent still runs an old `hermes dashboard` / `hermes serve` backend, `hermes update` prints one paragraph naming it and the command that shows the move to the gateway without changing anything: `hermes -p <profile> gateway migrate --backends --apply --dry-run` (`hermes -p default` for the default agent). When `HERMES_HOME` names a root other than the platform default (such as `/srv/team-hermes`), the command pins it, because `-p` looks agents up under the shell's own `HERMES_HOME`: `HERMES_HOME=/srv/team-hermes hermes -p default ...`, or `$env:HERMES_HOME='C:\team-hermes'; hermes -p default ...` in PowerShell; a home that is not an agent is named the same way with its own path (see [Planning a move to the gateway](../user-guide/features/web-dashboard.md#planning-a-move-to-the-gateway-dry-run) and [Moving a dashboard backend to the gateway](../user-guide/features/web-dashboard.md#moving-a-dashboard-backend-to-the-gateway)). The paragraph also says that a move makes the address serve the Webapp, that the Web Dashboard's pages are not served at that address, and that the dry run lists what changes (see [What changes in the browser](../user-guide/features/web-dashboard.md#what-changes-in-the-browser)). The paragraph is only a notice: it never stops, restarts, migrates or prompts. A backend the update did not restart may still run a Hermes older than v2026.7.30, which has no `/api/health`: the dry run then says to restart it with the updated hermes first. The update looks for such a backend (the way `hermes gateway migrate --backends` reports them) only when it already met a serve/dashboard backend of this agent (not a Desktop's, not another agent's) while restarting services, so an update without one prints and runs exactly what it did before. Once a backend migration has stopped the old backend (`backend_migration.json` in the home, also when that file cannot be read), the update's dashboard restart leaves a stopped `hermes-dashboard.service` stopped.
 
 | Option | Description |
 |----|----|
@@ -2016,7 +2079,7 @@ After an update, when this profile still runs an old `hermes dashboard` / `herme
 | `--branch NAME` | Select a source branch for this invocation; takes precedence over source channel selection. |
 | `--gateway` | Internal mode used by the messaging `/update` command. Uses file-based IPC for prompts and progress streaming instead of reading from terminal stdin. Not a gateway restart flag. |
 | `--check` | Check whether an update is available without pulling, installing dependencies, or restarting anything. |
-| `--plan` | Print the update plan and exit without changing anything: install kind (git/Docker/Nix/apt), every running Hermes service across all profiles with its supervisor and running code version, and how each will be restarted. On image- or package-managed installs, reports the correct external update command instead. Read-only. |
+| `--plan` | Print the update plan and exit without changing anything: install kind (git/Docker/Nix/apt), every running Hermes service across all agents with its supervisor and running code version, and how each will be restarted. On image- or package-managed installs, reports the correct external update command instead. Read-only. |
 | `--no-backup` | Skip all pre-update backups for this run (both the quick state snapshot and the full zip), regardless of `updates.pre_update_backup`. |
 | `--backup` | Force a **full** pre-update backup for this run: the quick state snapshot plus a complete zip of `HERMES_HOME` (config, auth, sessions, skills, pairing data). The default mode is `quick` — a lightweight state snapshot only. Set the permanent mode via \`updates.pre_update_backup: quick |
 | `--yes`, `-y` | Assume yes for interactive prompts such as config migration and stash restore. API-key entry is skipped; run `hermes config migrate` separately for those. |
@@ -2024,16 +2087,16 @@ After an update, when this profile still runs an old `hermes dashboard` / `herme
 
 Additional behavior:
 
-- **Gateway restart.** After a successful update, Hermes attempts to restart all running gateway profiles of the home being updated (its root and every `profiles/<name>` under it) automatically so they pick up the new code. Gateways and `hermes-gateway*` services that belong to a different `HERMES_HOME` on the same machine — another install, or a scratch home running `hermes update` — are named in the output and left alone. Use `hermes gateway restart` when you want to restart a gateway without applying an update.
-- **Restart-phase recovery.** If the in-process restart phase aborts while importing the freshly pulled tree, supervised gateway profiles are retried through a clean Python process. Only restarts independently confirmed by systemd (`systemctl --user is-active`) are reported as verified; a relaunch that merely exited 0 is recorded as `relaunch_attempted` and the restart stays owed (a `gateway_restart` follow-up; the update itself still exits 0 because the code is in place). Manual gateways and serve/dashboard runtimes are never killed without a relaunch authority; they are recorded as skipped with a reason and remain in the incomplete-update report with the exact restart command.
-- **Update receipts + fleet version check.** Every run writes a machine-readable receipt to `~/.hermes/logs/update_receipts/` in the root Hermes home, even from a sticky profile (pre-update fleet plan, steps, skips with reasons, restart outcome, follow-ups; `latest-update.json` points at the newest update and reads `running` while one is in progress; `latest.json` names the newest receipt of any kind, PM syncs included). After the restart phase the updater verifies each live gateway's running code against the updated checkout and prints a per-profile version matrix. A gateway still on pre-update code does not fail the update once the new code is in place: the update prints a `⚠` line with the exact restart command, exits 0, records a `gateway_restart` follow-up, and keeps the restart owed — every CLI start warns about it and the next `hermes update` retries it.
+- **Gateway restart.** After a successful update, Hermes attempts to restart the running gateways of every agent in the home being updated (its root and every `profiles/<name>` under it) automatically so they pick up the new code. Gateways and `hermes-gateway*` services that belong to a different `HERMES_HOME` on the same machine — another install, or a scratch home running `hermes update` — are named in the output and left alone. Use `hermes gateway restart` when you want to restart a gateway without applying an update.
+- **Restart-phase recovery.** If the in-process restart phase aborts while importing the freshly pulled tree, supervised agent gateways are retried through a clean Python process. Only restarts independently confirmed by systemd (`systemctl --user is-active`) are reported as verified; a relaunch that merely exited 0 is recorded as `relaunch_attempted` and the restart stays owed (a `gateway_restart` follow-up; the update itself still exits 0 because the code is in place). Manual gateways and serve/dashboard runtimes are never killed without a relaunch authority; they are recorded as skipped with a reason and remain in the incomplete-update report with the exact restart command.
+- **Update receipts + fleet version check.** Every run writes a machine-readable receipt to `~/.hermes/logs/update_receipts/` in the root Hermes home, even from a sticky agent (pre-update fleet plan, steps, skips with reasons, restart outcome, follow-ups; `latest-update.json` points at the newest update and reads `running` while one is in progress; `latest.json` names the newest receipt of any kind, PM syncs included). After the restart phase the updater verifies each live gateway's running code against the updated checkout and prints a per-agent version matrix. A gateway still on pre-update code does not fail the update once the new code is in place: the update prints a `⚠` line with the exact restart command, exits 0, records a `gateway_restart` follow-up, and keeps the restart owed — every CLI start warns about it and the next `hermes update` retries it.
 - **Local source changes.** For git installs, dirty tracked files are auto-stashed before branch checkout or pull, together with any untracked file at a path the update adds. Other untracked files and folders stay where they are, untouched, because they cannot block the update. Interactive terminal updates ask "Keep these changes after updating?" before anything is stashed: yes stashes them and puts them back after the pull, no deletes them right away, so no stash entry is left behind. A run with nothing to pull does not ask. Non-interactive updates restore it by default; set `updates.non_interactive_local_changes: discard` only on managed installs where local source edits should be thrown away after a successful pull. If stash restore conflicts or the pull fails, the stash is left in place for manual recovery.
 - **npm lockfile churn.** Before stashing or switching branches, Hermes makes a best-effort cleanup of tracked `package-lock.json` diffs that npm installs leave in the npm projects (the WhatsApp bridge and the Photon sidecar). `pnpm-lock.yaml` is never reverted: installs do not rewrite it. Commit or manually stash intentional lockfile edits before running `hermes update`.
 - **Pairing data snapshot.** Even when `--backup` is off, `hermes update` takes a lightweight snapshot of `~/.hermes/pairing/` and the Feishu comment rules before `git pull`. You can roll it back with `hermes backup restore --state pre-update` if a pull rewrites a file you were editing.
 - **Legacy `hermes.service` warning.** If Hermes detects a pre-rename `hermes.service` systemd unit (instead of the current `hermes-gateway.service`), it prints a one-time migration hint so you can avoid flap-loop issues.
 - **Exit codes.** `0` on success, `1` on pull/install/post-install errors, `2` on unexpected working-tree changes that block `git pull`.
 
-## Maintenance commands
+## [Maintenance commands](#maintenance-commands)
 
 | Command            | Description                                     |
 |--------------------|-------------------------------------------------|
@@ -2042,7 +2105,7 @@ Additional behavior:
 
 \| `hermes uninstall [--full] [--gui] [--data] [--dry-run] [--yes]` \| Remove owned source-install files. `--gui` selects source-built desktop removal; `--full` also removes data. `--data` removes user data without deleting package-owned code. Sealed installs use their package owner for application removal. `--dry-run` previews the scope; `--yes` skips confirmation. \|
 
-## See also
+## [See also](#see-also)
 
 - [Slash Commands Reference](slash-commands.md)
 - [CLI Interface](../user-guide/cli.md)

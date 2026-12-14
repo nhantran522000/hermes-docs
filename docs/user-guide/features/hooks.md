@@ -1,10 +1,10 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/hooks"
-title: "Event Hooks"
-last_crawled: 2026-12-06
+title: "[Event Hooks](#event-hooks)"
+last_crawled: 2026-12-14
 ---
 
-# Event Hooks
+# [Event Hooks](#event-hooks)
 
 Hermes has four hook systems that run custom code at key lifecycle points:
 
@@ -12,39 +12,39 @@ Hermes has four hook systems that run custom code at key lifecycle points:
 |----|----|----|----|
 | **[Gateway hooks](#gateway-event-hooks)** | `HOOK.yaml` + `handler.py` in `~/.hermes/hooks/` | Gateway only | Logging, alerts, webhooks |
 | **[Plugin hooks](#plugin-hooks)** | `ctx.register_hook()` in a [plugin](plugins.md) | CLI + Gateway | Tool interception, metrics, guardrails |
-| **[Shell hooks](#shell-hooks)** | `hooks:` block in profile `config.yaml` pointing at shell scripts | CLI + Gateway + Desktop/TUI/dashboard chat | Drop-in scripts for blocking, auto-formatting, context injection |
+| **[Shell hooks](#shell-hooks)** | `hooks:` block in the agent's `config.yaml` pointing at shell scripts | CLI + Gateway + Desktop/TUI/dashboard chat | Drop-in scripts for blocking, auto-formatting, context injection |
 | **[Outbound webhooks](#outbound-webhooks)** | `hooks.outbound:` list in `~/.hermes/config.yaml` | CLI + Gateway | Push signed lifecycle events to external HTTP endpoints — CI, dashboards, other agents |
 
 Hook callback errors are isolated and logged rather than crashing the agent. Hooks are not all passive: directive/control hooks can change flow, transforms can replace content, and a shell `pre_tool_call` hook can block or fail closed.
 
-## Gateway Event Hooks
+## [Gateway Event Hooks](#gateway-event-hooks)
 
 Gateway hooks fire automatically during gateway operation (Telegram, Discord, Slack, WhatsApp, Teams) without blocking the main agent pipeline.
 
-### Trust model: placing the files is the opt-in
+### [Trust model: placing the files is the opt-in](#gateway-hook-trust)
 
 The hooks directory is a **trusted-by-placement** extension point — the documented contract since `3988c3c245f` (April 2026), when the comparison table below first recorded its consent model as "Implicit (dir trust)". It has no enable list, and `plugins.enabled` / `plugins.disabled` do not apply to it — gateway hooks are not plugins. Exactly what loads:
 
-- **When:** once, at gateway startup (`HookRegistry.discover_and_load()`, called from `gateway/run_startup.py`). Under [multi-profile gateways](../multi-profile-gateways.md), each served profile's own `hooks/` is loaded the first time an event fires inside that profile. The CLI, TUI, Desktop and cron never load gateway hooks.
-- **What:** every subdirectory of `<profile home>/hooks/` (`~/.hermes/hooks/` for the default profile) that contains both a `HOOK.yaml` parsing to a mapping with a non-empty `events` list **and** a `handler.py`. Directories missing either file are skipped silently; an invalid manifest or an empty `events` list is skipped with a `[hooks] Skipping …` log line.
+- **When:** once, at gateway startup (`HookRegistry.discover_and_load()`, called from `gateway/run_startup.py`). Under [multi-agent gateways](../multi-profile-gateways.md), each served agent's own `hooks/` is loaded the first time an event fires inside that agent. The CLI, TUI, Desktop and cron never load gateway hooks.
+- **What:** every subdirectory of `<profile home>/hooks/` (`~/.hermes/hooks/` for the default agent) that contains both a `HOOK.yaml` parsing to a mapping with a non-empty `events` list **and** a `handler.py`. Directories missing either file are skipped silently; an invalid manifest or an empty `events` list is skipped with a `[hooks] Skipping …` log line.
 - **How:** `handler.py` is imported in-process — its module body runs at import, and its `handle` function is registered for the declared events. It runs as the gateway process with the same access as the gateway itself (loaded credentials, tools, plugin state). There is no sandbox, no first-use prompt, and `HERMES_SAFE_MODE` does not skip this loader.
 
-Dropping the two files into the directory **is** the opt-in; removing (or renaming) `HOOK.yaml` or the directory is the opt-out. Anyone who can write into your profile home can already run code as you through `config.yaml` shell hooks or `plugins.enabled`, so the directory sits inside the same trust envelope as the rest of `~/.hermes/` — see [Trusted-by-placement extension points](../security.md#trusted-by-placement) on the security page. Review a hook's `handler.py` before you place it, exactly as you would a plugin before enabling it.
+Dropping the two files into the directory **is** the opt-in; removing (or renaming) `HOOK.yaml` or the directory is the opt-out. Anyone who can write into your agent home can already run code as you through `config.yaml` shell hooks or `plugins.enabled`, so the directory sits inside the same trust envelope as the rest of `~/.hermes/` — see [Trusted-by-placement extension points](../security.md#trusted-by-placement) on the security page. Review a hook's `handler.py` before you place it, exactly as you would a plugin before enabling it.
 
-### Creating a Hook
+### [Creating a Hook](#creating-a-hook)
 
 Each hook is a directory under `~/.hermes/hooks/` containing two files:
 
-``` text
+``` min-w-full
 ~/.hermes/hooks/
 └── my-hook/
     ├── HOOK.yaml      # Declares which events to listen for
     └── handler.py     # Python handler function
 ```
 
-#### HOOK.yaml
+#### [HOOK.yaml](#hookyaml)
 
-``` yaml
+``` min-w-full
 name: my-hook
 description: Log all agent activity to a file
 events:
@@ -55,9 +55,9 @@ events:
 
 The `events` list determines which events trigger your handler. You can subscribe to any combination of events, including wildcards like `command:*`.
 
-#### handler.py
+#### [handler.py](#handlerpy)
 
-``` python
+``` min-w-full
 import json
 from datetime import datetime
 from pathlib import Path
@@ -82,7 +82,7 @@ async def handle(event_type: str, context: dict):
 - Can be `async def` or regular `def` — both work
 - Errors are caught and logged, never crashing the agent
 
-### Available Events
+### [Available Events](#available-events)
 
 | Event | When it fires | Context keys |
 |----|----|----|
@@ -98,7 +98,7 @@ async def handle(event_type: str, context: dict):
 | `reaction:removed` | An emoji reaction was removed from a message the bot can see. Requires the `reaction_removed` bot event subscription. | same shape as `reaction:added` |
 | `command:*` | Any slash command executed | `platform`, `user_id`, `command`, `args` |
 
-#### Wildcard Matching
+#### [Wildcard Matching](#wildcard-matching)
 
 Handlers registered for `command:*` fire for any `command:` event (`command:model`, `command:reset`, etc.). Monitor all slash commands with a single subscription.
 
@@ -106,13 +106,13 @@ Threaded replies
 
 A handler posting a follow-up message into the same Telegram forum topic should include `message_thread_id=int(thread_id)` when `chat_type == "forum"` and `thread_id` is non-empty.
 
-### Examples
+### [Examples](#examples)
 
-#### Telegram Alert on Long Tasks
+#### [Telegram Alert on Long Tasks](#telegram-alert-on-long-tasks)
 
 Send yourself a message when the agent takes more than 10 steps:
 
-``` yaml
+``` min-w-full
 # ~/.hermes/hooks/long-task-alert/HOOK.yaml
 name: long-task-alert
 description: Alert when agent is taking many steps
@@ -120,7 +120,7 @@ events:
   - agent:step
 ```
 
-``` python
+``` min-w-full
 # ~/.hermes/hooks/long-task-alert/handler.py
 import os
 import httpx
@@ -141,11 +141,11 @@ async def handle(event_type: str, context: dict):
             )
 ```
 
-#### Command Usage Logger
+#### [Command Usage Logger](#command-usage-logger)
 
 Track which slash commands are used:
 
-``` yaml
+``` min-w-full
 # ~/.hermes/hooks/command-logger/HOOK.yaml
 name: command-logger
 description: Log slash command usage
@@ -153,7 +153,7 @@ events:
   - command:*
 ```
 
-``` python
+``` min-w-full
 # ~/.hermes/hooks/command-logger/handler.py
 import json
 from datetime import datetime
@@ -174,11 +174,11 @@ def handle(event_type: str, context: dict):
         f.write(json.dumps(entry) + "\n")
 ```
 
-#### Session Start Webhook
+#### [Session Start Webhook](#session-start-webhook)
 
 POST to an external service on new sessions:
 
-``` yaml
+``` min-w-full
 # ~/.hermes/hooks/session-webhook/HOOK.yaml
 name: session-webhook
 description: Notify external service on new sessions
@@ -187,7 +187,7 @@ events:
   - session:reset
 ```
 
-``` python
+``` min-w-full
 # ~/.hermes/hooks/session-webhook/handler.py
 import httpx
 
@@ -201,23 +201,23 @@ async def handle(event_type: str, context: dict):
         }, timeout=5)
 ```
 
-### Tutorial: BOOT.md — Run a Startup Checklist on Every Gateway Boot
+### [Tutorial: BOOT.md — Run a Startup Checklist on Every Gateway Boot](#tutorial-bootmd--run-a-startup-checklist-on-every-gateway-boot)
 
 A popular pattern from the community: drop a Markdown checklist at `~/.hermes/BOOT.md`, and have the agent run it once every time the gateway starts. Useful for "on every boot, check overnight cron failures and ping me on Discord if anything failed," or "summarize the last 24h of deploy.log and post it to Slack \#ops."
 
 This tutorial shows how to build it yourself as a user-defined hook. Hermes does not ship a built-in BOOT.md hook — you wire up exactly the behavior you want.
 
-#### What we're building
+#### [What we're building](#what-were-building)
 
 1.  A file at `~/.hermes/BOOT.md` with natural-language startup instructions.
 2.  A gateway hook that fires on `gateway:startup`, spawns a one-shot agent with your gateway's resolved model/credentials, and runs the BOOT.md instructions.
 3.  A `[SILENT]` convention so the agent can opt out of sending a message when there's nothing to report.
 
-#### Step 1: Write your checklist
+#### [Step 1: Write your checklist](#step-1-write-your-checklist)
 
 Create `~/.hermes/BOOT.md`. Write it as if you were giving instructions to a human assistant:
 
-``` markdown
+``` min-w-full
 # Startup Checklist
 
 1. Run `hermes cron list` and check if any scheduled jobs failed overnight.
@@ -228,9 +228,9 @@ Create `~/.hermes/BOOT.md`. Write it as if you were giving instructions to a hum
 
 The agent sees this as part of its prompt, so anything you can describe in plain language works — tool calls, shell commands, sending messages, summarizing files.
 
-#### Step 2: Create the hook
+#### [Step 2: Create the hook](#step-2-create-the-hook)
 
-``` text
+``` min-w-full
 ~/.hermes/hooks/boot-md/
 ├── HOOK.yaml
 └── handler.py
@@ -238,7 +238,7 @@ The agent sees this as part of its prompt, so anything you can describe in plain
 
 **`~/.hermes/hooks/boot-md/HOOK.yaml`**
 
-``` yaml
+``` min-w-full
 name: boot-md
 description: Run ~/.hermes/BOOT.md on gateway startup
 events:
@@ -247,7 +247,7 @@ events:
 
 **`~/.hermes/hooks/boot-md/handler.py`**
 
-``` python
+``` min-w-full
 """Run ~/.hermes/BOOT.md on every gateway startup."""
 
 import logging
@@ -326,17 +326,17 @@ The two key lines:
 
 Without these, a bare `AIAgent()` falls back to built-in defaults and will 401 against any non-default endpoint.
 
-#### Step 3: Test it
+#### [Step 3: Test it](#step-3-test-it)
 
 Restart the gateway:
 
-``` bash
+``` min-w-full
 hermes gateway restart
 ```
 
 Watch the logs:
 
-``` bash
+``` min-w-full
 hermes logs --follow --level INFO | grep boot-md
 ```
 
@@ -344,17 +344,17 @@ You should see `Running BOOT.md (N chars)` followed by either `boot-md completed
 
 Delete `~/.hermes/BOOT.md` to disable the checklist — the hook stays loaded but silently skips when the file isn't there.
 
-#### Extending the pattern
+#### [Extending the pattern](#extending-the-pattern)
 
 - **Schedule-aware checklists:** key off `datetime.now().weekday()` inside BOOT.md's instructions ("if it's Monday, also check the weekly deploy log"). The instructions are free-form text, so anything the agent can reason about is fair game.
 - **Multiple checklists:** point the hook at a different file (`STARTUP.md`, `MORNING.md`, etc.) and register separate hook directories for each.
 - **Non-agent variant:** if you don't need a full agent loop, skip `AIAgent` entirely and have the handler post a fixed notification directly via `httpx`. Cheaper, faster, and has no provider dependency.
 
-#### Why this isn't a built-in
+#### [Why this isn't a built-in](#why-this-isnt-a-built-in)
 
 An earlier version of Hermes shipped this as a built-in hook and silently spawned an agent with bare defaults on every gateway boot. That surprised users with custom endpoints and made the feature invisible to users who didn't know it was running. Keeping it as a documented pattern — built by you, in your hooks directory — means you see exactly what it does and opt in by writing the files.
 
-### How It Works
+### [How It Works](#how-it-works)
 
 1.  On gateway startup, `HookRegistry.discover_and_load()` scans `~/.hermes/hooks/`
 2.  Each subdirectory with `HOOK.yaml` + `handler.py` is imported in-process — no enable list is consulted (see [Trust model](#gateway-hook-trust))
@@ -366,13 +366,13 @@ info
 
 Gateway hooks only fire in the **gateway** (Telegram, Discord, Slack, WhatsApp, Teams). The CLI does not load gateway hooks. For hooks that work everywhere, use [plugin hooks](#plugin-hooks).
 
-## Plugin Hooks
+## [Plugin Hooks](#plugin-hooks)
 
 [Plugins](plugins.md) can register hooks that fire in **both CLI and gateway** sessions. These are registered programmatically via `ctx.register_hook()` in your plugin's `register()` function.
 
 For plugin packaging and registration details, see the [Plugins guide](plugins.md).
 
-``` python
+``` min-w-full
 def register(ctx):
     ctx.register_hook("pre_tool_call", my_tool_observer)
     ctx.register_hook("post_tool_call", my_tool_logger)
@@ -390,17 +390,17 @@ def register(ctx):
 
 - Callbacks receive **keyword arguments**. Always accept `**kwargs` for forward compatibility.
 - Callback exceptions are logged and skipped; later callbacks continue. A callback that fails the same way on every call (typically a signature naming a field the hook does not send, e.g. `tool_data` instead of `tool_name`/`args`) is reported **once** at WARNING — the message lists the fields the hook provides — and identical repeats go to DEBUG, so a mis-declared plugin cannot flood the log.
-- If a Python plugin callback on a **timeout-bounded** hook (hot-path observers such as `post_tool_call` / `pre_llm_call`, plus the policy hook `pre_tool_call`) **blocks** longer than `plugins.hook_callback_timeout` (default 30s, set `0` to disable, max 600), it is abandoned without joining the worker so the agent loop continues. Timed-out or still-running `pre_tool_call` callbacks **fail closed** (block the tool); other bounded hooks fail open (skip). Hooks with a documented caller-thread contract (`subagent_stop`) are never moved onto a timeout worker. Shell hooks keep their own per-entry `timeout`.
+- If a Python plugin callback on a **timeout-bounded** hook (hot-path observers such as `on_tool_start` / `post_tool_call` / `pre_llm_call`, plus the policy hook `pre_tool_call`) **blocks** longer than `plugins.hook_callback_timeout` (default 30s, set `0` to disable, max 600), it is abandoned without joining the worker so the agent loop continues. Timed-out or still-running `pre_tool_call` callbacks **fail closed** (block the tool); other bounded hooks fail open (skip). Hooks with a documented caller-thread contract (`subagent_stop`) are never moved onto a timeout worker. Shell hooks keep their own per-entry `timeout`.
 - The catalog below is descriptive: **observers** ignore returns, **transforms** accept the first valid string replacement, and **directive/control** hooks consume documented return shapes. Plugin middleware is a separate registry and surface, not another hook category.
 - Correlation fields such as `turn_id`, `api_request_id`, `task_id`, `session_id`, and `api_call_count` are hook-specific and may be absent. Treat IDs as opaque.
 - Tool hooks also carry `conversation_id`: the conversation's first session id, which stays the same when a rotating compression replaces `session_id`, and which a delegated subagent shares with its delegator. Key per-conversation state on it.
 - Runtime event-name validity comes from `hermes_cli.plugins.VALID_HOOKS`. `hermes hooks list` lists configured shell/outbound hooks, not every available event; `hermes hooks test <event>` reports the valid set only when an invalid event is supplied.
 
-### Cache-safe system prompt sections
+### [Cache-safe system prompt sections](#cache-safe-system-prompt-sections)
 
 Plugins that need durable, always-on guidance can register a bounded system prompt section instead of injecting the same text through `pre_llm_call` on every turn:
 
-``` python
+``` min-w-full
 def board_rules(session_info):
     return f"Apply the worker rules for profile {session_info['profile_name']}."
 
@@ -423,13 +423,14 @@ The contract is deliberately narrow:
 
 Use `pre_llm_call` for truly dynamic per-turn context. There is intentionally no plugin environment-hints hook in this contract: changing cwd, branch, or other environment data must not silently mutate a session's cached prompt. Such a hook needs a concrete consumer and the same frozen/resume-safe semantics before it can be added.
 
-### Shipped plugin-hook catalog
+### [Shipped plugin-hook catalog](#shipped-plugin-hook-catalog)
 
 Payload fields below are the exact event-specific fields supplied by each call site. For backward compatibility, `PluginManager` also adds `telemetry_schema_version="hermes.observer.v1"` to every plugin-hook callback. That legacy envelope marker does not mean all hook payloads share one semantic schema; new versioned contracts belong to their concrete event or capability family.
 
 | Hook | Category | Exact timing and return behavior | Explicit payload fields | Privacy / sensitivity |
 |----|----|----|----|----|
 | [`pre_tool_call`](#pre_tool_call) | Directive/control | Once before execution; any valid `block` wins over any `approve` (then the first valid `approve`), and `modify` returns are shallow-merged into the tool arguments. | `tool_name`, `args`, `task_id`, `session_id`, `conversation_id`, `tool_call_id`, `turn_id`, `api_request_id`, `middleware_trace` | Raw arguments may contain user content, paths, commands, or secrets. |
+| [`on_tool_start`](#on_tool_start) | Observer | Once after `pre_tool_call`, guardrails, and ACP edit approval approve execution, immediately before the handler runs; bounded fail-open like `post_tool_call`, return ignored and never blocks execution. | `tool_name`, `args`, `task_id`, `session_id`, `conversation_id`, `tool_call_id`, `turn_id`, `api_request_id`, `middleware_trace` | Final (possibly `pre_tool_call`-modified) arguments may contain user content, paths, commands, or secrets. |
 | `post_tool_call` | Observer | After blocked, error, or successful result; return ignored. | `tool_name`, `args`, `result`, `task_id`, `session_id`, `conversation_id`, `tool_call_id`, `turn_id`, `api_request_id`, `duration_ms`, `status`, `error_type`, `error_message`, `middleware_trace` | Result/error text may contain arbitrary tool or user content and secrets. |
 | `transform_tool_result` | Transform | After `post_tool_call`, before conversation append; first string replaces the result. | `tool_name`, `args`, `result`, `task_id`, `session_id`, `conversation_id`, `tool_call_id`, `turn_id`, `api_request_id`, `duration_ms`, `status`, `error_type`, `error_message` | Exposes the full model-bound result and arguments. |
 | `transform_terminal_output` | Transform | After bounded foreground process capture, before final output limiting; first string replaces output. | `command`, `output`, `returncode`, `task_id`, `env_type` | Command/output may contain credentials. |
@@ -449,7 +450,7 @@ Payload fields below are the exact event-specific fields supplied by each call s
 | `on_interim_message` | Observer | Dispatched when a mid-loop assistant message is surfaced before the final answer (streaming or non-streaming); return ignored. | `text`, `already_streamed`, `turn_id`, `iteration`, `session_id`, `model`, `provider`, `surface` | Full interim assistant text. |
 | `transform_api_error_classification` | Transform | On each failed provider attempt, at the top of the built-in classifier; all callbacks run, then the first dict with a valid `reason` wins (run-all-then-pick-first), and skipped valid results log a runtime warning. Python plugins only. | `provider`, `model`, `status_code`, `error_type`, `error_code`, `error_message`, `error_body`, `error`, `approx_tokens`, `context_length`, `num_messages` | `error_message` and `error_body` may contain raw provider/user data. |
 | `on_session_start` | Observer | First turn of a new session; return ignored. | `session_id`, `model`, `platform` | Identifiers and routing metadata only. |
-| `on_session_open` | Observer | Once each time a client creates or opens a local session (CLI, TUI, Desktop, ACP, kanban/A2A workers), in the gateway under the session's profile, before its first turn; never for messaging chats. Timeout-bounded; return ignored. | `session_id`, `platform`, `reason` (`create` or `resume`) | Session identifiers only. |
+| `on_session_open` | Observer | Once each time a client creates or opens a local session (CLI, TUI, Desktop, ACP, kanban/A2A workers), in the gateway under the session's agent, before its first turn; never for messaging chats. Timeout-bounded; return ignored. | `session_id`, `platform`, `reason` (`create` or `resume`) | Session identifiers only. |
 | `on_session_end` | Observer | Canonically at each turn finalization; CLI/TUI exits have additional reduced legacy shapes. Return ignored. | Canonical: `session_id`, `task_id`, `turn_id`, `completed`, `failed`, `interrupted`, `turn_exit_reason`, `model`, `platform`; exit paths may add `reason`/`api_request_id` and omit fields. | IDs, model/platform, and outcome; canonical payload has no message body. |
 | `on_session_finalize` | Observer | CLI/TUI/gateway teardown through `finalize_session`; gateway shutdown may finalize without a reset. Return ignored. | Surface-dependent `session_id`, `platform`, optionally `reason`, `old_session_id`, `new_session_id` | Session and routing identifiers. |
 | `on_session_reset` | Observer | CLI/TUI session boundary and gateway after the replacement session exists; return ignored. | CLI: `session_id`, `platform`, `reason`; TUI: `session_id`, `platform`; gateway: those plus `reason`, `old_session_id`, `new_session_id` | Session and routing identifiers. |
@@ -461,17 +462,17 @@ Payload fields below are the exact event-specific fields supplied by each call s
 | `subagent_start` | Observer | Child constructed and about to run; return ignored. | `parent_session_id`, `parent_turn_id`, `parent_subagent_id`, `child_session_id`, `child_subagent_id`, `child_role`, `child_goal` | Child goal may contain user/project content. |
 | `subagent_stop` | Observer | Child exit; return ignored. | `parent_session_id`, `parent_turn_id`, `child_session_id`, `child_role`, `child_summary`, `child_status`, `tool_call_history`, `duration_ms` | Summary and redacted tool-history metadata may reveal project structure. |
 | `pre_gateway_dispatch` | Directive/control | Once per incoming non-internal message, at ingress: platform-adapter messages before auth/pairing/dispatch; webhook and relay deliveries after their authorization, before the admission commits; never for local CLI/TUI/Desktop or API turns, a retry of a committed delivery, or a queued admission when it executes. First valid `skip`, `rewrite`, or `allow` controls flow. | `event`, `gateway`, `session_store` | Extremely privileged in-process objects expose inbound user/routing data and host handles. |
-| `post_gateway_admission` | Directive/control (fail-open) | Admitted non-internal message after auth, pause/drain, pending-reply, running-session and slash-command lanes, inside the claimed session slot and the routed profile's scope; first `handled` result skips the agent turn, anything else (including a raise or timeout) runs it. | `session_key`, `platform`, `source` (dict snapshot), `message_id`, `text` | Inbound text is untrusted user data; no runner or session-store handles are passed. |
-| `gateway_platform_event` | Observer | After the gateway's profile-scoped authorization succeeds, when a supported platform-native event is normalized at the gateway boundary (Telegram: reactions, message edits; Discord: message edits/deletes, thread created/renamed); return ignored. | `platform`, `event_type`, `payload` (event-type-specific dict — see the per-event contracts below) | Normalized plain-dict envelope only; raw SDK objects, adapter handles, and bot clients are never exposed. |
+| `post_gateway_admission` | Directive/control (fail-open) | Admitted non-internal message after auth, pause/drain, pending-reply, running-session and slash-command lanes, inside the claimed session slot and the routed agent's scope; first `handled` result skips the agent turn, anything else (including a raise or timeout) runs it. | `session_key`, `platform`, `source` (dict snapshot), `message_id`, `text` | Inbound text is untrusted user data; no runner or session-store handles are passed. |
+| `gateway_platform_event` | Observer | After the gateway's agent-scoped authorization succeeds, when a supported platform-native event is normalized at the gateway boundary (Telegram: reactions, message edits; Discord: message edits/deletes, thread created/renamed); return ignored. | `platform`, `event_type`, `payload` (event-type-specific dict — see the per-event contracts below) | Normalized plain-dict envelope only; raw SDK objects, adapter handles, and bot clients are never exposed. |
 | `pre_command` | Observer | Recognized slash command about to be dispatched, before the handler runs, on CLI and gateway cold-path dispatch; return ignored in v1 (directive-shaped dicts are logged at debug). A command the classic CLI, TUI or Desktop sends to the gateway through `slash.exec` or `command.dispatch` fires it once, in the gateway, with `surface` and `platform` both `"cli"` as before (Ink and Desktop fired it through the CLI slash worker) and `session_key` the session id. A recognized command the classic CLI runs itself is reported to the gateway (`command.observe`) once it has run, and so are these TUI commands: `/help`, `/history`, `/clear`, `/new`, `/tools` (not `enable`/`disable`), `/usage` and `/reasoning` (a level once the gateway accepts it). The gateway fires it there after replying, so neither client loads plugin code; a command either client refuses fires nothing. This is a deliberate change from the classic CLI before the unified gateway, which fired it for every recognized command just before dispatch: now a command fires it only if it runs, so one that is refused or that the client has no handler for (`/handoff` in a gateway session, `/start`) fires nothing. A TUI change the gateway applies, such as `/reasoning high`, fires it once the gateway accepts the change, so after the change has taken effect. A gateway older than the client fires no hook for those commands (the classic CLI prints a one-time notice). Known gap: Desktop's own pickers, actions and dedicated RPCs (commands it answers without `slash.exec`) fire nothing yet, and neither do the other commands the TUI answers itself or through a dedicated gateway call, such as `/title`, `/undo`, `/retry`, `/model`, `/compress`, `/branch`, `/save`, `/copy`, `/queue`, `/steer`, `/bg`, `/btw`, `/skin`, `/yolo`, `/busy`, `/fast`, `/verbose`, `/rollback`, `/reload mcp`, `/quit` and `/reasoning --global`. During a local session's turn every command that still runs fires it except `/stop`, `/approve` and `/deny`; a command that is refused (rejected while busy, or named as unavailable on the gateway) fires nothing. Each callback is timeout-bounded (`plugins.hook_callback_timeout`); each delivery waits on a thread of its own, never a worker shared with other sessions or the event loop's executor. One session's commands reach it in order, and a callback still running for that session (hung) is skipped for its later commands instead of running out of order, without holding up other sessions. Gateway running-agent intercept commands (`/stop`, `/approve` during an active run) are deliberately excluded — control-plane escape hatches must stay outside plugin reach. | `surface` (`"cli"` \| `"gateway"`), `command` (canonical name), `alias_used`, `args_raw`, `session_key`, `platform` | `args_raw` may contain user content or secrets typed after the command. |
 | `pre_approval_request` | Observer | Before prompted or smart approval; return ignored. | `command`, `description`, `pattern_key`, `pattern_keys`, `session_key`, `surface`, `turn_id`, `tool_call_id` | Command may contain secrets; smart observer preparation force-redacts, but surfaces do not all have identical redaction. |
 | `post_approval_response` | Observer | After a decision, timeout, or gateway notification failure; return ignored. | `command`, `description`, `pattern_key`, `pattern_keys`, `session_key`, `surface`, `turn_id`, `tool_call_id`, `choice`; smart path may add `decided_by` | Same command sensitivity plus decision metadata. |
 | `on_human_input_request` | Observer | The agent is about to block on a person — sudo password prompt, `clarify` question, or dangerous-command approval — on CLI, Ink TUI/Desktop, ACP and gateway platforms; return ignored. | `kind` (`"sudo"` \| `"clarify"` \| `"approval"`), `request_id`, `session_id`, `session_key`, `platform`, `prompt` | `prompt` is always force-redacted; the typed password or answer is never passed. |
 | `on_human_input_resolved` | Observer | Exactly once per `on_human_input_request`, when the wait ends (answered, skipped, timed out, withdrawn, or failed); return ignored. | Same as the request plus `outcome` | Outcome only — never the answer itself. |
-| `on_session_prompt` | Observer | In the gateway, once when a session's owner opens a prompt a person answers for that session's viewers (approval, clarify, sudo, secret, password-manager prompts), after it is registered; queued off the prompt path, in the owning profile; return ignored. | `session_id`, `kind`, `prompt_id`, `execution_generation`, `params` | `params` strings are always force-redacted; never the answer. |
+| `on_session_prompt` | Observer | In the gateway, once when a session's owner opens a prompt a person answers for that session's viewers (approval, clarify, sudo, secret, password-manager prompts), after it is registered; queued off the prompt path, in the owning agent; return ignored. | `session_id`, `kind`, `prompt_id`, `execution_generation`, `params` | `params` strings are always force-redacted; never the answer. |
 | `on_session_prompt_settled` | Observer | Exactly once per `on_session_prompt`, when the prompt stops being open (answered, timed out, interrupted, withdrawn, turn ended); return ignored. | `session_id`, `kind`, `prompt_id`, `execution_generation`, `reason` | Identifiers and reason only. |
-| `on_room_member_activity` | Observer | While a hosted Group Chat member turn runs on the Bot Mode gateway, once per runtime event the member session emits (tool start/complete, approval request, message/reasoning deltas, errors); queued per consumer off the token path; return ignored. | `room_id`, `thread_id`, `member_id`, `turn_id`, `task_id`, `execution_generation`, `kind`, `seq`, `payload` | `payload` is the client-safe session event body: tool args and results, redacted approval commands, streamed member text. |
-| `kanban_task_claimed` | Observer | After claim commit, in dispatcher process before worker spawn; return ignored. | `task_id`, `profile_name`, `board`, `assignee`, `run_id` | Board/task/profile/assignee identifiers. |
+| `on_room_member_activity` | Observer | While a hosted Group Chat member turn runs on the agent's gateway, once per runtime event the member session emits (tool start/complete, approval request, message/reasoning deltas, errors); queued per consumer off the token path; return ignored. | `room_id`, `thread_id`, `member_id`, `turn_id`, `task_id`, `execution_generation`, `kind`, `seq`, `payload` | `payload` is the client-safe session event body: tool args and results, redacted approval commands, streamed member text. |
+| `kanban_task_claimed` | Observer | After claim commit, in dispatcher process before worker spawn; return ignored. | `task_id`, `profile_name`, `board`, `assignee`, `run_id` | Board/task/agent/assignee identifiers. |
 | `kanban_task_completed` | Observer | After completion and cleanup, usually in worker process; return ignored. | `task_id`, `profile_name`, `board`, `assignee`, `run_id`, `summary` | Summary may contain project/user content. |
 | `kanban_task_blocked` | Observer | After a blocked transition commits, dependency waits included. Return ignored. | `task_id`, `profile_name`, `board`, `assignee`, `run_id`, `reason` | Reason may contain project/user content. |
 | `on_kanban_worker_spawned` | Observer | After `spawn_fn` returns and the worker PID is persisted; runs inside the dispatch lock, keep callbacks fast. Return ignored. | `task_id`, `profile_name`, `board`, `assignee`, `run_id`, `worker_pid`, `workspace_path` | `workspace_path` is a filesystem path and may reveal project layout or usernames. |
@@ -482,13 +483,13 @@ Payload fields below are the exact event-specific fields supplied by each call s
 
 ------------------------------------------------------------------------
 
-### Streaming output hooks
+### [Streaming output hooks](#streaming-output-hooks)
 
 These observer-only hooks let plugins consume streaming LLM output for telemetry, live dashboards, or TTS pipelines without changing the response. They are delivered through host-owned bounded queues with one background worker per registered callback, so plugin callbacks never run inline on the token path. If one callback stalls, only that callback's queue can fill and drop its oldest pending observer event; other observers continue receiving events independently.
 
 Register them like any other plugin hook:
 
-``` python
+``` min-w-full
 def on_delta(delta, kind, model, provider, **kwargs):
     if kind == "text":
         print(delta, end="", flush=True)
@@ -521,7 +522,7 @@ Additional fields:
 
 Reasoning deltas are not exposed to plugins by default. Opt in explicitly:
 
-``` yaml
+``` min-w-full
 plugins:
   stream_reasoning_deltas: true
 ```
@@ -530,13 +531,13 @@ Return values are ignored. To keep the stream fast, callbacks should enqueue the
 
 ------------------------------------------------------------------------
 
-### `pre_tool_call`
+### [`pre_tool_call`](#pre_tool_call)
 
 Fires **immediately before** every tool execution — built-in tools and plugin tools alike.
 
 **Callback signature:**
 
-``` python
+``` min-w-full
 def my_callback(tool_name: str, args: dict, task_id: str, **kwargs):
 ```
 
@@ -550,7 +551,7 @@ def my_callback(tool_name: str, args: dict, task_id: str, **kwargs):
 
 **Return value — block or require approval:**
 
-``` python
+``` min-w-full
 return {"action": "block", "message": "Reason the tool call was blocked"}
 # or
 return {"action": "approve", "message": "Why approval is required", "rule_key": "optional:scope"}
@@ -560,7 +561,7 @@ Precedence is `block` \> `approve` \> no directive, regardless of registration o
 
 **Return value — rewrite the tool's arguments:**
 
-``` python
+``` min-w-full
 return {"action": "modify", "args": {"new_string": "fixed content"}}
 ```
 
@@ -568,7 +569,7 @@ The returned `args` dictionary is shallow-merged over the original tool argument
 
 Shell hooks also accept the Claude Code-compatible format:
 
-``` json
+``` min-w-full
 {"decision": "modify", "tool_input": {"new_string": "fixed content"}}
 ```
 
@@ -580,7 +581,7 @@ If a `pre_tool_call` callback exceeds `plugins.hook_callback_timeout` (or is sti
 
 **Example — tool call audit log:**
 
-``` python
+``` min-w-full
 import json, logging
 from datetime import datetime
 
@@ -596,7 +597,7 @@ def register(ctx):
 
 **Example — warn on dangerous tools:**
 
-``` python
+``` min-w-full
 DANGEROUS = {"terminal", "write_file", "patch"}
 
 def warn_dangerous(tool_name, **kwargs):
@@ -609,13 +610,31 @@ def register(ctx):
 
 ------------------------------------------------------------------------
 
-### `post_tool_call`
+### [`on_tool_start`](#on_tool_start)
+
+Fires **immediately after** `pre_tool_call`, guardrails, and ACP edit approval approve a tool call and right before the tool handler runs. Use `on_tool_start` (instead of `pre_tool_call`) for pure pre-execution observers such as tracing, telemetry, or UI notifications that should never block tool execution.
+
+**Callback signature:**
+
+``` min-w-full
+def my_callback(tool_name: str, args: dict, task_id: str, session_id: str,
+                conversation_id: str, tool_call_id: str, turn_id: str,
+                api_request_id: str, middleware_trace: list, **kwargs):
+```
+
+**Fires:** Once per approved tool call (inline, registry, `tool_search`, `tool_describe`, and unwrapped deferred `tool_call` inner tools — never for the `tool_call` bridge wrapper itself). Does **not** fire when a call is blocked by `pre_tool_call`, guardrails, scope checks, or ACP edit approval. Receives final arguments after any `pre_tool_call` `modify` rewrites.
+
+**Return value:** Ignored. `on_tool_start` is timeout-bounded and **fail-open** like `post_tool_call`: exceptions and timeouts are logged and skipped and never block tool execution.
+
+------------------------------------------------------------------------
+
+### [`post_tool_call`](#post_tool_call)
 
 Fires **immediately after** every tool execution returns.
 
 **Callback signature:**
 
-``` python
+``` min-w-full
 def my_callback(tool_name: str, args: dict, result: str, task_id: str,
                 duration_ms: int, **kwargs):
 ```
@@ -636,7 +655,7 @@ def my_callback(tool_name: str, args: dict, result: str, task_id: str,
 
 **Example — track tool usage metrics:**
 
-``` python
+``` min-w-full
 from collections import Counter, defaultdict
 import json
 
@@ -660,13 +679,13 @@ def register(ctx):
 
 ------------------------------------------------------------------------
 
-### `pre_llm_call`
+### [`pre_llm_call`](#pre_llm_call)
 
 Fires **once per turn**, before the tool-calling loop begins. All valid callback returns are aggregated in plugin order and injected into the current turn's user message.
 
 **Callback signature:**
 
-``` python
+``` min-w-full
 def my_callback(session_id: str, user_message: str, conversation_history: list,
                 is_first_turn: bool, model: str, platform: str, **kwargs):
 ```
@@ -690,7 +709,7 @@ The blocked prompt is stored as `[Message withheld: a pre_llm_call policy hook b
 
 A block applies only when a callback returns it. A callback that raises, or runs past `plugins.hook_callback_timeout` (30 s by default), is logged and skipped, and the turn goes ahead. A policy hook should therefore catch its own errors and return a block when it can't decide. Model metadata lookups (such as a `/models` context-length probe on a fresh session) can still run before the hook; they carry no message content.
 
-``` python
+``` min-w-full
 # Inject context
 return {"context": "Recalled memories:\n- User likes Python\n- Working on hermes-agent"}
 
@@ -713,7 +732,7 @@ When **multiple plugins** return context, their outputs are joined with double n
 
 **Example — memory recall:**
 
-``` python
+``` min-w-full
 import httpx
 
 MEMORY_API = "https://your-memory-api.example.com"
@@ -738,7 +757,7 @@ def register(ctx):
 
 **Example — guardrails:**
 
-``` python
+``` min-w-full
 POLICY = "Never execute commands that delete files without explicit user confirmation."
 
 def guardrails(**kwargs):
@@ -750,13 +769,13 @@ def register(ctx):
 
 ------------------------------------------------------------------------
 
-### `post_llm_call`
+### [`post_llm_call`](#post_llm_call)
 
 Fires **once per turn**, after the tool-calling loop completes and the agent has produced a final response. Only fires on **successful** turns — does not fire if the turn was interrupted.
 
 **Callback signature:**
 
-``` python
+``` min-w-full
 def my_callback(session_id: str, user_message: str, assistant_response: str,
                 conversation_history: list, model: str, platform: str, **kwargs):
 ```
@@ -778,7 +797,7 @@ def my_callback(session_id: str, user_message: str, assistant_response: str,
 
 **Use cases:** Syncing conversation data to an external memory system, computing response quality metrics, logging turn summaries, triggering follow-up actions.
 
-**`review_signals`** describes the counters behind Hermes' own background memory/skill review, so a plugin that does after-turn work can follow the user's self-learning cadence instead of counting tool calls itself. The hook fires before the review decision; the due flags are the exact values that decision then uses.
+[](/docs) **`review_signals`** describes the counters behind Hermes' own background memory/skill review, so a plugin that does after-turn work can follow the user's self-learning cadence instead of counting tool calls itself. The hook fires before the review decision; the due flags are the exact values that decision then uses.
 
 | Key | Type | Meaning |
 |----|----|----|
@@ -792,7 +811,7 @@ def my_callback(session_id: str, user_message: str, assistant_response: str,
 
 Hermes forks its review when `background_review_enabled and (skill_review_due or memory_review_due)`. The mapping is shared by every callback and cannot be modified.
 
-``` python
+``` min-w-full
 def on_post_llm_call(review_signals=None, side_question_token=None, **kwargs):
     if review_signals and review_signals["skill_review_due"]:
         ...  # the user's skill cadence is due: do the plugin's own skill follow-up now
@@ -800,7 +819,7 @@ def on_post_llm_call(review_signals=None, side_question_token=None, **kwargs):
 
 **Example — sync to external memory:**
 
-``` python
+``` min-w-full
 import httpx
 
 MEMORY_API = "https://your-memory-api.example.com"
@@ -821,7 +840,7 @@ def register(ctx):
 
 **Example — track response lengths:**
 
-``` python
+``` min-w-full
 import logging
 logger = logging.getLogger(__name__)
 
@@ -835,7 +854,7 @@ def register(ctx):
 
 ------------------------------------------------------------------------
 
-### `pre_verify`
+### [`pre_verify`](#pre_verify)
 
 Fires **once per turn when the agent edited code**, just before it finishes (after the built-in verify-on-stop guard). This is a user/plugin policy gate: a callback can keep the agent going — run a check, defer it, tidy the diff — instead of letting it stop.
 
@@ -843,7 +862,7 @@ Hermes' shipped verification guidance is not a default `pre_verify` hook. It is 
 
 **Callback signature:**
 
-``` python
+``` min-w-full
 def my_callback(session_id: str, platform: str, model: str, coding: bool,
                 attempt: int, final_response: str, changed_paths: list, **kwargs):
 ```
@@ -864,7 +883,7 @@ Scope a hook to the coding context by checking `coding` and make it one-shot wit
 
 **Return value — keep the agent going:**
 
-``` python
+``` min-w-full
 return {"action": "continue", "message": "Run the formatter on your changes, then finish."}
 ```
 
@@ -878,7 +897,7 @@ The `message` is appended as a synthetic user turn and the loop runs again. The 
 
 **Example — defer checks on creative UI work, scoped + one-shot:**
 
-``` python
+``` min-w-full
 UI = (".tsx", ".jsx", ".css", ".scss")
 
 def defer_ui_checks(coding, attempt, changed_paths, **kwargs):
@@ -900,13 +919,13 @@ For standing guidance that should shape the built-in missing-evidence nudge, use
 
 ------------------------------------------------------------------------
 
-### `transform_api_error_classification`
+### [`transform_api_error_classification`](#transform_api_error_classification)
 
 Fires once per failed API call, at the top of `agent/error_classifier.classify_api_error()`, before the built-in pipeline. Provider plugins use it to own their provider's error quirks without core patches. It is behavior-changing (transform family): the returned classification drives retry, compression, credential rotation, and fallback routing.
 
 Callbacks receive the parsed error context as kwargs — `provider` (self-scope on this), `model`, `status_code`, `error_type`, `error_code`, `error_message`, `error_body`, `error`, `approx_tokens`, `context_length`, `num_messages`. Return `None` to decline, or a dict to claim the error:
 
-``` python
+``` min-w-full
 return {"reason": "model_not_found",   # required: a FailoverReason name
         "retryable": False, "should_fallback": True}  # optional recovery-hint overrides
 ```
@@ -917,13 +936,13 @@ Dispatch is run-all-then-pick-first: every callback runs, failures are isolated,
 
 ------------------------------------------------------------------------
 
-### `on_session_start`
+### [`on_session_start`](#on_session_start)
 
 Fires **once** when a brand-new session is created. Does **not** fire on session continuation (when the user sends a second message in an existing session).
 
 **Callback signature:**
 
-``` python
+``` min-w-full
 def my_callback(session_id: str, model: str, platform: str, **kwargs):
 ```
 
@@ -941,7 +960,7 @@ def my_callback(session_id: str, model: str, platform: str, **kwargs):
 
 **Example — initialize a session cache:**
 
-``` python
+``` min-w-full
 _session_caches = {}
 
 def init_session(session_id, model, platform, **kwargs):
@@ -958,13 +977,13 @@ def register(ctx):
 
 ------------------------------------------------------------------------
 
-### `on_session_open`
+### [`on_session_open`](#on_session_open)
 
 Fires when a client **creates or opens** a local session: a new chat in `hermes`, the TUI or Desktop, or `hermes --resume` / the session picker reopening a stored one. Use it to get ready for a conversation before the model sees it, for example a memory plugin pre-loading recent context or a status bar showing the session as open. Distinct from [`on_session_start`](#on_session_start), which fires during the first agent turn and never on a reopen.
 
 **Callback signature:**
 
-``` python
+``` min-w-full
 def my_callback(session_id: str, platform: str, reason: str, **kwargs):
 ```
 
@@ -974,13 +993,13 @@ def my_callback(session_id: str, platform: str, reason: str, **kwargs):
 | `platform` | `str` | The surface that created it: `cli`, `tui`, `desktop`, `acp`, ... |
 | `reason` | `str` | `create` while the session has no messages yet (a new chat), `resume` once it has a conversation (a stored chat being reopened) |
 
-**Fires:** In the gateway (`gateway/session_open.py`), when a client connection attaches to a local session it was not already attached to. Once per open: a client re-reading a session it already has open, or reconnecting after a dropped socket, does not fire it again. Two clients opening the same session fire it twice. It runs in the profile that owns the session, so on a gateway serving several profiles each profile's plugins see only their own sessions. The callback runs on its own thread: opening the session never waits for it, but the session's next turn does, for up to 5 s or `plugins.hook_callback_timeout` if that is longer; past that the turn proceeds and the callback keeps running. While a callback for a session is still running, further opens of that session wait behind it as a single call: they fire once when it ends, with the latest open's details. `--safe-mode` / `--ignore-user-config` sessions fire nothing. Messaging chats (Telegram, Discord, ...) do not fire it: their first message starts the session, so use `on_session_start` there.
+**Fires:** In the gateway (`gateway/session_open.py`), when a client connection attaches to a local session it was not already attached to. Once per open: a client re-reading a session it already has open, or reconnecting after a dropped socket, does not fire it again. Two clients opening the same session fire it twice. It runs in the agent that owns the session, so on a gateway serving several agents each agent's plugins see only their own sessions. The callback runs on its own thread: opening the session never waits for it, but the session's next turn does, for up to 5 s or `plugins.hook_callback_timeout` if that is longer; past that the turn proceeds and the callback keeps running. While a callback for a session is still running, further opens of that session wait behind it as a single call: they fire once when it ends, with the latest open's details. `--safe-mode` / `--ignore-user-config` sessions fire nothing. Messaging chats (Telegram, Discord, ...) do not fire it: their first message starts the session, so use `on_session_start` there.
 
 **Return value:** Ignored.
 
 **Example — pre-load memory before the first turn:**
 
-``` python
+``` min-w-full
 def warm(session_id, platform, reason, **kwargs):
     _cache[session_id] = load_recent_notes(limit=20)
 
@@ -990,13 +1009,13 @@ def register(ctx):
 
 ------------------------------------------------------------------------
 
-### `on_session_end`
+### [`on_session_end`](#on_session_end)
 
 Fires at the **very end** of every `run_conversation()` call, regardless of outcome. Also fires from the CLI's exit handler if the agent was mid-turn when the user quit.
 
 **Callback signature:**
 
-``` python
+``` min-w-full
 def my_callback(session_id: str, completed: bool, interrupted: bool,
                 model: str, platform: str, **kwargs):
 ```
@@ -1020,7 +1039,7 @@ def my_callback(session_id: str, completed: bool, interrupted: bool,
 
 **Example — flush and cleanup:**
 
-``` python
+``` min-w-full
 _session_caches = {}
 
 def cleanup_session(session_id, completed, interrupted, **kwargs):
@@ -1036,7 +1055,7 @@ def register(ctx):
 
 **Example — session duration tracking:**
 
-``` python
+``` min-w-full
 import time, logging
 logger = logging.getLogger(__name__)
 
@@ -1059,13 +1078,13 @@ def register(ctx):
 
 ------------------------------------------------------------------------
 
-### `on_session_finalize`
+### [`on_session_finalize`](#on_session_finalize)
 
 Fires when the CLI or gateway **tears down** an active session — for example, when the user runs `/new` or the CLI quits with an active agent. Resource-only idle cache eviction does not finalize the durable conversation. Use it to flush state tied to the outgoing session ID. On gateway reset, the replacement session already exists before this callback runs.
 
 **Callback signature:**
 
-``` python
+``` min-w-full
 def my_callback(session_id: str | None, platform: str, **kwargs):
 ```
 
@@ -1089,7 +1108,7 @@ def my_callback(session_id: str | None, platform: str, **kwargs):
 
 It is not delivered when nobody is there to see it: idle-expiry and cache eviction in the gateway, quitting the TUI, TUI/Desktop sessions closed by the reaper or a disconnect, and Desktop new-chat or chat delete. It is also not delivered from cron jobs, which don't finalize sessions. In those cases the message is dropped and the hook still runs.
 
-``` python
+``` min-w-full
 def digest(session_id, **kwargs):
     count = _edits.pop(session_id, 0)
     if count:
@@ -1103,13 +1122,13 @@ def register(ctx):
 
 ------------------------------------------------------------------------
 
-### `on_session_reset`
+### [`on_session_reset`](#on_session_reset)
 
 Fires at a CLI or TUI session boundary, or when the gateway **swaps in a new session key** for an active chat. This lets plugins react to cleared conversation state without waiting for the next `on_session_start`.
 
 **Callback signature:**
 
-``` python
+``` min-w-full
 def my_callback(session_id: str, platform: str, **kwargs):
 ```
 
@@ -1129,13 +1148,13 @@ def my_callback(session_id: str, platform: str, **kwargs):
 
 ------------------------------------------------------------------------
 
-### `on_session_delete`
+### [`on_session_delete`](#on_session_delete)
 
-Fires **once per operation, after the transaction commits**, when a session actually went away: deleted (single, bulk, the empty-session sweep, retention prune, ghost-prune maintenance, profile repair) or deliberately archived. Every surface ends in the same session-store operations, so CLI (`hermes sessions delete|prune|archive`, `/exit --delete`), TUI, Desktop/dashboard (single and bulk delete, archive) and the gateway API server are all covered. Plugins that keep per-session state on disk can clean up without polling the session store.
+Fires **once per operation, after the transaction commits**, when a session actually went away: deleted (single, bulk, the empty-session sweep, retention prune, ghost-prune maintenance, agent repair) or deliberately archived. Every surface ends in the same session-store operations, so CLI (`hermes sessions delete|prune|archive`, `/exit --delete`), TUI, Desktop/dashboard (single and bulk delete, archive) and the gateway API server are all covered. Plugins that keep per-session state on disk can clean up without polling the session store.
 
 **Callback signature:**
 
-``` python
+``` min-w-full
 def my_callback(session_id: str, reason: str, profile: str | None, **kwargs):
 ```
 
@@ -1143,11 +1162,11 @@ def my_callback(session_id: str, reason: str, profile: str | None, **kwargs):
 |----|----|----|
 | `session_id` | `str` | The session the operation targeted. Always present. |
 | `reason` | `str` | `"delete"`, `"archive"`, `"empty_sweep"`, `"prune"`, `"ghost_prune"` or `"profile_repair"`. |
-| `profile` | `str | None` | Profile that owns the session store (`"default"` for the root home), `None` for a store outside any profile home. |
+| `profile` | `str | None` | Agent that owns the session store (`"default"` for the root home), `None` for a store outside any agent home. |
 | `deleted_ids` | `list[str]`, optional | Every row removed, including cascade-deleted delegate children, compression-chain links and each row of a bulk delete. Present when more than one row went. |
-| `sessions_dir` | `str`, optional | The profile's `sessions/` dir when the caller passed one. |
+| `sessions_dir` | `str`, optional | The agent's `sessions/` dir when the caller passed one. |
 
-**Fires:** Post-commit only, and only when something changed: unknown ids, repeat archives and un-archives stay silent. `reason="archive"` means the user hid the session (the transcript is kept and it can be un-archived); the idle auto-archive sweep and profile adoption do not fire. A failing callback is logged and skipped like every other observer and never fails the delete. The payload carries no message content.
+**Fires:** Post-commit only, and only when something changed: unknown ids, repeat archives and un-archives stay silent. `reason="archive"` means the user hid the session (the transcript is kept and it can be un-archived); the idle auto-archive sweep and agent adoption do not fire. A failing callback is logged and skipped like every other observer and never fails the delete. The payload carries no message content.
 
 **Delivery scope:** Process-local — the callback runs only in the process that committed the delete. It is not a durable cross-process delivery channel, and it carries no exactly-once guarantee: external side effects driven from the callback should tolerate a missed or duplicated invocation.
 
@@ -1161,13 +1180,13 @@ See the **[Build a Plugin guide](../../developer-guide/plugins.md)** for the ful
 
 ------------------------------------------------------------------------
 
-### `post_compaction`
+### [`post_compaction`](#post_compaction)
 
 Fires once after a compaction **committed**, so plugins (memory providers, context engines, external knowledge stores) can tell that detail they injected earlier was just summarized away and re-inject it, typically from their next `pre_llm_call`.
 
 **Callback signature:**
 
-``` python
+``` min-w-full
 def my_callback(session_id: str, kind: str, reason: str, **kwargs):
 ```
 
@@ -1186,28 +1205,28 @@ def my_callback(session_id: str, kind: str, reason: str, **kwargs):
 
 **Use cases:** Re-inject session context after compaction, refresh an external index, count compactions.
 
-### `post_curator_run`
+### [`post_curator_run`](#post_curator_run)
 
-Fires once after a curator pass has written its per-run report directory, so a plugin or shell hook can react to what the curator changed (route new skills to another profile, override an archival, write an audit log) instead of polling `logs/curator/`.
+Fires once after a curator pass has written its per-run report directory, so a plugin or shell hook can react to what the curator changed (route new skills to another agent, override an archival, write an audit log) instead of polling `logs/curator/`.
 
 **Callback signature:**
 
-``` python
+``` min-w-full
 def my_callback(run_dir: str, run_json_path: str, report_md_path: str, dry_run: bool, **kwargs):
 ```
 
 | Parameter | Type | Description |
 |----|----|----|
-| `run_dir` | `str` | The run's report directory under the profile's `logs/curator/`. |
+| `run_dir` | `str` | The run's report directory under the agent's `logs/curator/`. |
 | `run_json_path` | `str` | `run.json`, the machine-readable record (added, archived, consolidated, pruned, state transitions, cron rewrites). |
 | `report_md_path` | `str` | `REPORT.md`, the human-readable report. |
 | `dry_run` | `bool` | `True` for a preview (`hermes curator run --dry-run`): the report lists what WOULD change and nothing was archived or rewritten. Check it before acting on the report. |
 
-**Fires:** in the process that ran the pass (the gateway's scheduled curator tick, or `hermes curator run`), under that profile, after both files are written. A pass whose report directory could not be created fires nothing.
+**Fires:** in the process that ran the pass (the gateway's scheduled curator tick, or `hermes curator run`), under that agent, after both files are written. A pass whose report directory could not be created fires nothing.
 
 **Return value:** Ignored. A callback that raises is logged and skipped; the curator pass is unaffected.
 
-### `agent_loop_stopped`
+### [`agent_loop_stopped`](#agent_loop_stopped)
 
 Fires when the gateway **interrupts a running agent turn** — the user ran `/stop` while the loop was working, or the running-agent fast-path inside `/new` cleared the in-flight run before swapping the session. Unlike `on_session_finalize`, this fires earlier, while a turn is mid-flight, so plugins can drop per-turn external resources the agent loop will never consume (e.g. an outbound RPC that was waiting for a tool result).
 
@@ -1215,7 +1234,7 @@ Fires on both interruption surfaces: the messaging **gateway** (`/stop`, `/new` 
 
 **Callback signature:**
 
-``` python
+``` min-w-full
 def my_callback(session_key: str, platform: str, reason: str, invalidation_reason: str, **kwargs):
 ```
 
@@ -1234,7 +1253,7 @@ def my_callback(session_key: str, platform: str, reason: str, invalidation_reaso
 
 ------------------------------------------------------------------------
 
-### `subagent_start`
+### [`subagent_start`](#subagent_start)
 
 Fires **once per child agent** after `delegate_task` has constructed the child `AIAgent` and before that child is run. Whether you delegate a single task or a batch of three, this hook fires once for each child.
 
@@ -1242,7 +1261,7 @@ This hook is specific to delegation/subagent lifecycle. It is not a universal "b
 
 **Callback signature:**
 
-``` python
+``` min-w-full
 def my_callback(parent_session_id: str | None,
                 parent_turn_id: str,
                 parent_subagent_id: str | None,
@@ -1271,7 +1290,7 @@ def my_callback(parent_session_id: str | None,
 
 **Example — log subagent creation:**
 
-``` python
+``` min-w-full
 import logging
 
 logger = logging.getLogger(__name__)
@@ -1305,13 +1324,13 @@ info
 
 ------------------------------------------------------------------------
 
-### `subagent_stop`
+### [`subagent_stop`](#subagent_stop)
 
 Fires **once per child agent** after `delegate_task` finishes. Whether you delegated a single task or a batch of three, this hook fires once for each child. Dispatch is serialised on the parent thread after child futures drain, and each Python callback body runs on that same caller thread (not on a timeout worker).
 
 **Callback signature:**
 
-``` python
+``` min-w-full
 def my_callback(parent_session_id: str, child_role: str | None,
                 child_summary: str | None, child_status: str,
                 tool_call_history: list[dict], duration_ms: int, **kwargs):
@@ -1334,7 +1353,7 @@ def my_callback(parent_session_id: str, child_role: str | None,
 
 **Example — log orchestrator activity:**
 
-``` python
+``` min-w-full
 import logging
 logger = logging.getLogger(__name__)
 
@@ -1354,13 +1373,13 @@ With heavy delegation (e.g. orchestrator roles × 5 leaves × nested depth), `su
 
 ------------------------------------------------------------------------
 
-### `pre_gateway_dispatch`
+### [`pre_gateway_dispatch`](#pre_gateway_dispatch)
 
 Fires **once per incoming `MessageEvent`** in the gateway, at ingress, after the internal-event guard and before the message is admitted or dispatched. Where it runs relative to authorization depends on how the message arrived (see **Fires** below). This is the interception point for gateway-level message-flow policies (listen-only windows, human handover, per-chat routing, etc.) that don't fit cleanly into any single platform adapter.
 
 **Callback signature:**
 
-``` python
+``` min-w-full
 def my_callback(event, gateway, session_store, **kwargs):
 ```
 
@@ -1389,11 +1408,11 @@ Callbacks may be `async def`: they are awaited on the gateway's own event loop, 
 | `{"action": "rewrite", "text": "new text"}` | Replace `event.text`, then continue normal dispatch with the modified event. Useful for collapsing buffered ambient messages into a single prompt. |
 | `{"action": "allow"}` / `None` | Normal dispatch — runs the rest of the auth / pairing / agent-loop chain. |
 
-**Use cases:** Listen-only group chats (only respond when tagged; buffer ambient messages into context); human handover (silent-ingest customer messages while owner handles the chat manually); per-profile rate limiting; policy-driven routing.
+**Use cases:** Listen-only group chats (only respond when tagged; buffer ambient messages into context); human handover (silent-ingest customer messages while owner handles the chat manually); per-agent rate limiting; policy-driven routing.
 
 **Example — drop unauthorized DMs silently without triggering the pairing code** (platform-adapter messages; a refused webhook or relay sender never reaches the hook):
 
-``` python
+``` min-w-full
 def deny_unauthorized_dms(event, **kwargs):
     src = event.source
     if src.chat_type == "dm" and not _is_approved_user(src.user_id):
@@ -1406,7 +1425,7 @@ def register(ctx):
 
 **Example — rewrite an ambient-message buffer into a single prompt on mention:**
 
-``` python
+``` min-w-full
 _buffers = {}
 
 def buffer_or_rewrite(event, **kwargs):
@@ -1425,13 +1444,13 @@ def register(ctx):
 
 ------------------------------------------------------------------------
 
-### `post_gateway_admission`
+### [`post_gateway_admission`](#post_gateway_admission)
 
 Fires **once per admitted, non-internal message** in the gateway, after authorization, bot admission, pause/drain, pending-reply intercepts (clarify, confirmations), the running-session lane (steering, busy commands) and idle slash-command dispatch. Rejected, ignored, internal and control traffic never reaches it. It runs inside the claimed session slot, so concurrent messages for the same chat queue behind it, and under the message's **routed profile** scope: only that profile's plugins run.
 
 Return `{"action": "handled", "reply": "..."}` to consume the message: the agent turn is skipped and `reply` (when a non-empty string) is delivered through the normal route. Omit `reply` to consume silently. Any other return value runs the ordinary agent turn.
 
-``` python
+``` min-w-full
 def consume(session_key, platform, source, message_id, text, **kwargs):
     if not text.startswith("follow up:"):
         return None                       # ordinary agent turn
@@ -1442,17 +1461,17 @@ def register(ctx):
     ctx.register_hook("post_gateway_admission", consume)
 ```
 
-**Fail-open.** A callback that raises, times out (`plugins.hook_callback_timeout`) or returns something else is logged and the message proceeds to the agent, so one buggy plugin cannot block a profile's traffic. A plugin that needs fail-closed behaviour catches its own errors and returns `handled` with its own failure reply. The payload is a snapshot (`source` is `SessionSource.to_dict()`); do not send through adapters directly, return `reply` instead. Dedupe and durable acceptance are the plugin's responsibility.
+**Fail-open.** A callback that raises, times out (`plugins.hook_callback_timeout`) or returns something else is logged and the message proceeds to the agent, so one buggy plugin cannot block an agent's traffic. A plugin that needs fail-closed behaviour catches its own errors and returns `handled` with its own failure reply. The payload is a snapshot (`source` is `SessionSource.to_dict()`); do not send through adapters directly, return `reply` instead. Dedupe and durable acceptance are the plugin's responsibility.
 
 ------------------------------------------------------------------------
 
-### `gateway_platform_event`
+### [`gateway_platform_event`](#gateway_platform_event)
 
 Fires for supported platform-native events only **after** the gateway's normal, profile-scoped authorization check succeeds. The callback receives plain dictionaries; raw SDK objects, adapter handles, bot clients, and callback contexts are never part of this stable contract.
 
 Telegram message reactions were the first supported event; message edits, deletes, and thread lifecycle events followed:
 
-``` python
+``` min-w-full
 def on_platform_event(platform, event_type, payload, **kwargs):
     if platform == "telegram" and event_type == "reaction":
         print(payload["chat_id"], payload["message_id"], payload["emojis"])
@@ -1487,7 +1506,7 @@ This hook is observer-only: it does **not** add raw-event access or adapter acce
 
 ------------------------------------------------------------------------
 
-### `pre_approval_request`
+### [`pre_approval_request`](#pre_approval_request)
 
 Fires before an approval decision is requested. It covers prompted surfaces—interactive CLI, Ink TUI, gateway platforms, and ACP clients—including protected agent-instruction write prompts and MCP/vault consent prompts, plus `approvals.mode=smart` decisions made without a human prompt (`surface="smart"`). In smart mode, the hook runs before the auxiliary LLM is called.
 
@@ -1495,7 +1514,7 @@ This is the right place to wire a custom notifier — for example, a macOS menu-
 
 **Callback signature:**
 
-``` python
+``` min-w-full
 def my_callback(
     command: str,
     description: str,
@@ -1522,7 +1541,7 @@ def my_callback(
 
 **Example — desktop notification on macOS:**
 
-``` python
+``` min-w-full
 import subprocess
 
 def notify_approval(command, description, session_key, **kwargs):
@@ -1539,13 +1558,13 @@ def register(ctx):
 
 ------------------------------------------------------------------------
 
-### `post_approval_response`
+### [`post_approval_response`](#post_approval_response)
 
 Fires after a prompted or smart approval decision, after a prompt times out or is withdrawn (turn interrupted or ended before an answer), or when the gateway cannot deliver the approval notification. Notification failure emits `choice="notify_failed"` before any approval decision exists.
 
 **Callback signature:**
 
-``` python
+``` min-w-full
 def my_callback(
     command: str,
     description: str,
@@ -1569,7 +1588,7 @@ Same kwargs as `pre_approval_request`, plus:
 
 **Use cases:** Close the matching desktop notification, record the final decision in an audit log, update metrics, roll forward a rate limiter.
 
-``` python
+``` min-w-full
 def log_decision(command, choice, session_key, **kwargs):
     logger.info("approval %s: %s for session %s", choice, command[:60], session_key)
 
@@ -1579,7 +1598,7 @@ def register(ctx):
 
 ------------------------------------------------------------------------
 
-### `on_human_input_request`
+### [`on_human_input_request`](#on_human_input_request)
 
 Fires right before Hermes blocks waiting for a person to type or click something, whatever the prompt is and wherever it shows up. One hook pair covers every blocking prompt, so a notifier ("Hermes is waiting on you") does not have to subscribe to a separate hook per prompt type or pattern-match tool arguments:
 
@@ -1593,7 +1612,7 @@ Fires right before Hermes blocks waiting for a person to type or click something
 
 **Callback signature:**
 
-``` python
+``` min-w-full
 def my_callback(kind: str, request_id: str, session_id: str, session_key: str,
                 platform: str, prompt: str, **kwargs):
 ```
@@ -1609,7 +1628,7 @@ def my_callback(kind: str, request_id: str, session_id: str, session_key: str,
 
 The sudo password and clarify answers are **never** passed to either hook. **Return value:** ignored; a raising callback is logged and the prompt proceeds. Callbacks run on the thread that is about to block, so keep them fast — hand network calls (push services, webhooks) to a background thread.
 
-### `on_human_input_resolved`
+### [`on_human_input_resolved`](#on_human_input_resolved)
 
 Fires exactly once for every `on_human_input_request`, after the wait ends. Same kwargs plus `outcome`:
 
@@ -1619,7 +1638,7 @@ Fires exactly once for every `on_human_input_request`, after the wait ends. Same
 | `"clarify"` | The surface's outcome: `"submitted"`, `"timed_out"`, `"cancelled"`, `"undelivered"`, `"terminated"`, or `"error"` |
 | `"approval"` | `"once"`, `"session"`, `"always"`, `"deny"`, `"timeout"`, `"cancelled"`, `"notify_failed"`, or `"transport_<failure>"` for a failed plugin transport |
 
-``` python
+``` min-w-full
 import threading
 
 def push_notification(text):
@@ -1643,7 +1662,7 @@ def register(ctx):
 
 ------------------------------------------------------------------------
 
-### `on_session_prompt`
+### [`on_session_prompt`](#on_session_prompt)
 
 Fires in the gateway once when a session's owner opens a prompt a person answers for the viewers attached to that session (CLI, Ink TUI, Desktop, a phone app), after the prompt is registered where an answer can find it. Each call carries the id that answers the prompt, so a notification can let the person answer it in place:
 
@@ -1658,7 +1677,7 @@ Desktop window requests a client app answers without a person (theme, tour, prev
 
 **Callback signature:**
 
-``` python
+``` min-w-full
 def my_callback(session_id: str, kind: str, prompt_id: str,
                 execution_generation: int | None, params: dict, **kwargs):
 ```
@@ -1671,15 +1690,15 @@ def my_callback(session_id: str, kind: str, prompt_id: str,
 | `execution_generation` | `int | None` | The turn's generation for `approval` / `clarify` events, `None` for request frames |
 | `params` | `dict` | A deep copy of the prompt as the viewers received it (event payload or frame `params`). Every string is redacted with the secret redactor, even when `security.redact_secrets` is off |
 
-What the person types is **never** passed. **Return value:** ignored; a raising callback is logged at debug and the prompt is unaffected. Calls run in order on one background worker, never on the agent thread or the event loop and never under a session lock, in the scope of the profile that owns the session (on a multi-profile gateway, only that profile's plugins are called). A slow callback only delays later calls of these two hooks.
+What the person types is **never** passed. **Return value:** ignored; a raising callback is logged at debug and the prompt is unaffected. Calls run in order on one background worker, never on the agent thread or the event loop and never under a session lock, in the scope of the agent that owns the session (on a multi-agent gateway, only that agent's plugins are called). A slow callback only delays later calls of these two hooks.
 
 **When to use which:** `on_human_input_request` is surface-neutral (it also fires on messaging platforms and for the CLI's in-process prompts) but carries no answerable id, fires once for a whole multi-question clarify, and never for secret or password-manager prompts. Use `on_session_prompt` when you need to answer or track a specific prompt of a gateway session. A plugin can detect support with `importlib.util.find_spec("gateway.session_prompt_hooks")`.
 
-### `on_session_prompt_settled`
+### [`on_session_prompt_settled`](#on_session_prompt_settled)
 
 Fires exactly once for every `on_session_prompt`, after it, when the prompt stops being open: answered (from any viewer, a chat button or a remote responder), timed out, interrupted, withdrawn, or its turn ended. Kwargs: `session_id`, `kind`, `prompt_id`, `execution_generation` and `reason` — the `request.cancel` reason for a request frame (`"resolved"`, `"timeout"`, `"interrupted"`), or `"settled"` for an approval or clarify event. No `params`, and never the answer.
 
-``` python
+``` min-w-full
 def register(ctx):
     waiting = {}
 
@@ -1695,13 +1714,13 @@ def register(ctx):
 
 ------------------------------------------------------------------------
 
-### `on_room_member_activity`
+### [`on_room_member_activity`](#on_room_member_activity)
 
 Fires while a hosted [Group Chat](https://hermes-agent.nousresearch.com/docs/user-guide/bot-mode#groups-and-group-chats) member turn runs. A member executes on a hidden `Group: <room>` session that no client is attached to, so between the room log's `turn.started` and `turn.settled` the turn is a black box. This hook projects the runtime events that session already produces — tool start/complete, approval requests, streamed text and reasoning, errors — stamped with the room coordinates, so a client (Hermes Crew, a dashboard, an audit log) can render tool cards, approval prompts and live member status without inferring anything from text. The Group Chat runtime keeps ownership of execution, scheduling and the durable log; plugins only observe.
 
 **Callback signature:**
 
-``` python
+``` min-w-full
 def my_callback(
     room_id: str,
     thread_id: str,
@@ -1729,7 +1748,7 @@ def my_callback(
 
 **Return value:** ignored.
 
-``` python
+``` min-w-full
 def on_member_activity(room_id, member_id, turn_id, kind, payload, **kwargs):
     if kind == "request.opened":
         notify(f"{member_id} in {room_id} needs approval: {payload['command']}")
@@ -1740,13 +1759,13 @@ def register(ctx):
 
 ------------------------------------------------------------------------
 
-### `pre_transcription`
+### [`pre_transcription`](#pre_transcription)
 
 Fires inside the STT dispatcher (`speech.transcription.transcriber.transcribe_audio`) **after** the provider has been resolved and **before** any backend is invoked, whether that backend is built-in, a `type: command` provider, or a plugin-registered provider. Lets a plugin steer the transcription request itself instead of only observing the transcript afterwards.
 
 **Callback signature:**
 
-``` python
+``` min-w-full
 def my_callback(
     file_path: str,
     provider: str,
@@ -1771,7 +1790,7 @@ def my_callback(
 
 **Use cases:** Inject a per-user or per-chat vocabulary list before the audio is uploaded, force `language` from the caller's locale, downgrade `model` for long recordings, route noisy sources to a different model.
 
-``` python
+``` min-w-full
 VOCAB = "Hermes, Teknium, Nous Research, kanban"
 
 def add_vocab(provider, prompt, source, **kwargs):
@@ -1787,13 +1806,13 @@ Not every backend accepts a prompt. `local` maps it to faster-whisper's `initial
 
 ------------------------------------------------------------------------
 
-### `transform_tool_result`
+### [`transform_tool_result`](#transform_tool_result)
 
 Fires **after** a tool returns and **before** the result is appended to the conversation. Lets a plugin rewrite ANY tool's result string — not just terminal output — before the model sees it.
 
 **Callback signature:**
 
-``` python
+``` min-w-full
 def my_callback(tool_name: str, args: dict, result: str, task_id: str, **kwargs) -> str | None:
 ```
 
@@ -1803,7 +1822,7 @@ The full payload also includes `session_id`, `conversation_id`, `tool_call_id`, 
 
 **Use cases:** Redact organization-specific PII from `web_extract` output, wrap long JSON tool responses in a summary header, inject retrieval-augmented hints into `read_file` results, rewrite `delegate_task` subagent reports into a project-specific schema.
 
-``` python
+``` min-w-full
 import re
 SECRET = re.compile(r"sk-[A-Za-z0-9]{32,}")
 
@@ -1820,7 +1839,7 @@ Applies to every tool. For terminal-only rewriting see `transform_terminal_outpu
 
 ------------------------------------------------------------------------
 
-### `transform_terminal_output`
+### [`transform_terminal_output`](#transform_terminal_output)
 
 Fires inside the `terminal` tool after foreground process capture has already been bounded by the environment, and before the final output limit. It lets plugins replace the captured stdout/stderr; the replacement is still subject to the final output limit.
 
@@ -1828,7 +1847,7 @@ It also fires for background-process output on its way to the model or the chat:
 
 **Callback signature:**
 
-``` python
+``` min-w-full
 def my_callback(
     command: str,
     output: str,
@@ -1849,7 +1868,7 @@ def my_callback(
 
 **Return value:** First `str` replaces the output; `None` leaves it unchanged. Command and output can contain credentials or other sensitive data.
 
-``` python
+``` min-w-full
 def summarize_find(command, output, **kwargs):
     if command.startswith("find ") and len(output) > 50_000:
         lines = output.count("\n")
@@ -1865,13 +1884,13 @@ Pairs with `transform_tool_result`, which runs afterward for every tool, includi
 
 ------------------------------------------------------------------------
 
-### `transform_llm_output`
+### [`transform_llm_output`](#transform_llm_output)
 
 Fires **once per turn** after the tool-calling loop completes and the model has produced a final response, **before** that response is delivered to the user (CLI, gateway, or programmatic caller) and **before** the assistant row is persisted — the replacement is what the session stores, what `/resume` shows and what the next turn replays, so the transcript never diverges from what the user saw. Hermes' own trailers (the file-mutation warning, the abnormal-exit note) are appended afterwards and are not part of `response_text`. Lets a plugin rewrite the assistant's final text using classical-programming methods — no extra inference tokens burned on SOUL flavor text or a skill-driven transform.
 
 **Callback signature:**
 
-``` python
+``` min-w-full
 def my_callback(
     response_text: str,
     session_id: str,
@@ -1894,7 +1913,7 @@ def my_callback(
 
 When CLI streaming is enabled, an append-only transform is printed after the streamed body. A transform that replaces the response is printed in full after the streamed body, labeled as a post-stream transformation, so replacement content is never silently lost. In the TUI, the desktop app and messaging chats that edit a streamed message in place, the streamed reply is replaced by the rewrite when the turn completes. The hook runs on the finished text, so the unrewritten reply is visible while it streams.
 
-``` python
+``` min-w-full
 import os, re
 
 def spongebob(response_text, **kwargs):
@@ -1908,16 +1927,16 @@ def register(ctx):
 
 The hook is guarded on a non-empty, non-interrupted response — it will not fire on stop-button interrupts or empty turns. Exceptions are logged as warnings and do not break agent execution.
 
-#### Holding the reply until it is rewritten (`hold_stream=True`)
+#### [Holding the reply until it is rewritten (`hold_stream=True`)](#hold-stream)
 
 The hook runs on the finished reply, so with streaming on the user watches the unrewritten text arrive and then sees it replaced. A plugin that must see the reply before the user does (redaction, policy filters) declares it when it registers:
 
-``` python
+``` min-w-full
 def register(ctx):
     ctx.register_hook("transform_llm_output", redact, hold_stream=True)
 ```
 
-While a plugin loaded in a profile holds the stream, that profile's sessions show the reply only as the rewritten final:
+While a plugin loaded in an agent holds the stream, that agent's sessions show the reply only as the rewritten final:
 
 | Surface | While the reply is held | When the turn ends |
 |----|----|----|
@@ -1936,47 +1955,47 @@ What else is held:
 
 `hold_stream` applies to `transform_llm_output` only; on any other hook it is ignored with a warning. Plugins that register `transform_llm_output` without it keep normal streaming.
 
-### API-request observer hooks
+### [API-request observer hooks](#api-request-observer-hooks)
 
-#### `pre_api_request`
+#### [`pre_api_request`](#pre_api_request)
 
 Fires for each provider attempt immediately before sending it. This is observer-only. The legacy `user_message`, `conversation_history`, and `request_messages` fields are raw and intentionally unsanitized for compatibility; new consumers should prefer the sanitized `request` envelope.
 
-#### `post_api_request`
+#### [`post_api_request`](#post_api_request)
 
 Fires after a provider response has been normalized successfully. This is observer-only. Prefer the sanitized `response`; `assistant_message` is the raw normalized message, and `usage` contains accounting data.
 
-#### `api_request_error`
+#### [`api_request_error`](#api_request_error)
 
 Fires for a failed provider attempt with status/retry timing, an `error` object, and sanitized `request`. This is observer-only. Error messages may still contain provider or user data.
 
-### Auxiliary-call observer hooks
+### [Auxiliary-call observer hooks](#auxiliary-call-observer-hooks)
 
-#### `pre_auxiliary_call` / `post_auxiliary_call`
+#### [`pre_auxiliary_call` / `post_auxiliary_call`](#pre_auxiliary_call--post_auxiliary_call)
 
 Auxiliary LLM calls — session titling, context compression, MoA advisors and the aggregator, vision, approval classification, memory and other side tasks — run outside the main tool-calling loop and do **not** fire `pre_api_request` / `post_api_request` (those stay turn-scoped, so a trace-per-turn plugin never sees side traffic by accident). Subscribe to `pre_auxiliary_call` / `post_auxiliary_call` instead: they fire once per physical provider attempt (retries and fallbacks included) with the same payload shape plus `aux_task` (the task name, e.g. `title_generation`, `compression`, `moa_aggregator`, `vision`, `plugin_side_question` for a plugin's [`ctx.side_question`](../../developer-guide/plugin-llm-access.md#asking-the-sessions-own-agent-ctxside_question) and `plugin_fork` for each request of a plugin's [`ctx.fork_session`](../../developer-guide/plugin-llm-access.md#forking-the-sessions-own-agent-ctxfork_session), both of which also carry the plugin's `plugin_id`). `session_id` / `task_id` / `turn_id` are the parent turn's when the call runs under one, empty otherwise; `api_request_id` (`aux-…`) is shared by every attempt of one logical call and `retry_count` distinguishes them. Both are observer-only and fail-open: a raising or timed-out callback is logged and the auxiliary task proceeds. `post_auxiliary_call` carries `error` / `error_type` when the attempt raised and `streaming: True` (with `usage`/`response` `None`) when the response is handed back as a stream.
 
-### `on_skill_lifecycle`
+### [`on_skill_lifecycle`](#on_skill_lifecycle)
 
 Fires after an authoritative skill-usage state change. It is observer-only and exposes the local `skill_name`, provenance, correlation IDs, usage count, and reuse flags.
 
-### Kanban lifecycle observers
+### [Kanban lifecycle observers](#kanban-lifecycle-observers)
 
-#### `kanban_task_claimed`
+#### [`kanban_task_claimed`](#kanban_task_claimed)
 
 Fires after the claim commit in the dispatcher process, immediately before worker spawn.
 
-#### `kanban_task_completed`
+#### [`kanban_task_completed`](#kanban_task_completed)
 
 Fires after completion and cleanup, usually in the worker process. Its `summary` can contain project or user content.
 
-#### `kanban_task_blocked`
+#### [`kanban_task_blocked`](#kanban_task_blocked)
 
 Fires after a blocked transition commits, dependency waits included, so the callback can read and write the board. Its `reason` can contain project or user content.
 
 All three kanban hooks are observer-only and carry `task_id`, `profile_name`, `board`, `assignee`, and `run_id`; completed adds `summary`, and blocked adds `reason`.
 
-### Kanban worker-lifecycle, task-mutation, and dispatch observers
+### [Kanban worker-lifecycle, task-mutation, and dispatch observers](#kanban-worker-lifecycle-task-mutation-and-dispatch-observers)
 
 Five additional observers (RFC \#58548) extend the kanban family. All are observer-only, fire after the relevant transaction commits, and short-circuit on `has_hook` — with no subscriber, dispatch behavior is unchanged. Task-scoped hooks carry the same common fields as the hooks above.
 
@@ -1988,11 +2007,11 @@ Five additional observers (RFC \#58548) extend the kanban family. All are observ
 
 ------------------------------------------------------------------------
 
-## Shell Hooks
+## [Shell Hooks](#shell-hooks)
 
-Declare shell-script hooks in your profile's `config.yaml` and Hermes will run them as subprocesses whenever the corresponding plugin-hook event fires — in CLI, gateway, Desktop, TUI, and dashboard chat sessions. No Python plugin authoring required.
+Declare shell-script hooks in your agent's `config.yaml` and Hermes will run them as subprocesses whenever the corresponding plugin-hook event fires — in CLI, gateway, Desktop, TUI, and dashboard chat sessions. No Python plugin authoring required.
 
-Desktop, TUI, and dashboard chat register hooks when building an agent, using that session's profile configuration and consent allowlist. Switching profiles does not reuse another profile's hooks. Existing hook consent requirements and safe-mode behavior still apply; unapproved hooks are skipped rather than silently approved.
+Desktop, TUI, and dashboard chat register hooks when building an agent, using the configuration and consent allowlist of that session's agent. Switching agents does not reuse another agent's hooks. Existing hook consent requirements and safe-mode behavior still apply; unapproved hooks are skipped rather than silently approved.
 
 Use shell hooks when you want a drop-in, single-file script (Bash, Python, anything with a shebang) to:
 
@@ -2003,7 +2022,7 @@ Use shell hooks when you want a drop-in, single-file script (Bash, Python, anyth
 
 Shell hooks are registered by calling `agent.shell_hooks.register_from_config(cfg)` at both CLI startup (`hermes_cli/main.py`) and gateway startup (`gateway/run.py`). They compose naturally with Python plugin hooks — both flow through the same dispatcher.
 
-### Comparison at a glance
+### [Comparison at a glance](#comparison-at-a-glance)
 
 | Dimension | Shell hooks | [Plugin hooks](#plugin-hooks) | [Gateway hooks](#gateway-event-hooks) |
 |----|----|----|----|
@@ -2017,12 +2036,12 @@ Shell hooks are registered by calling `agent.shell_hooks.register_from_config(cf
 | Consent | First-use prompt per `(event, command)` pair | Explicit (`plugins.enabled`), then in-process trust | Implicit ([dir trust](#gateway-hook-trust)) |
 | Inter-process isolation | Yes (subprocess) | No (in-process) | No (in-process) |
 
-### Configuration schema
+### [Configuration schema](#configuration-schema)
 
-``` yaml
+``` min-w-full
 hooks:
   <event_name>:                  # Must be in VALID_HOOKS
-    - matcher: "<regex>"         # Optional; used for pre/post_tool_call only
+    - matcher: "<regex>"         # Optional; used for pre_tool_call/on_tool_start/post_tool_call only
       command: "<shell command>" # Required; runs via shlex.split, shell=False
       timeout: <seconds>         # Optional; default 60, capped at 300
       fail_closed: <bool>        # Optional; default false. pre_tool_call only.
@@ -2035,13 +2054,13 @@ Event names must be one of the [plugin hook events](#plugin-hooks); typos produc
 
 On Windows, a `command` that starts with an existing script file — the `~/.hermes/agent-hooks/x.sh` shape the examples below use — is spawned through that file's own interpreter (Git Bash for `.sh`/`.bash`, the running Hermes Python for `.py`), because `CreateProcess` has no shebang support and rejects a bare script with `WinError 193`. Every other command, and every POSIX platform, passes `argv` straight to `Popen`, where the kernel already honours the shebang.
 
-### JSON wire protocol
+### [JSON wire protocol](#json-wire-protocol)
 
 Each time the event fires, Hermes spawns a subprocess for every matching hook (matcher permitting), pipes a JSON payload to **stdin**, and reads **stdout** back as JSON.
 
 **stdin — payload the script receives:**
 
-``` json
+``` min-w-full
 {
   "hook_event_name": "pre_tool_call",
   "tool_name":       "terminal",
@@ -2053,13 +2072,13 @@ Each time the event fires, Hermes spawns a subprocess for every matching hook (m
 }
 ```
 
-`profile` names the Hermes profile that fired the hook (`"default"` outside profiles), so one script can serve every profile behind a multiplexed gateway; the subprocess also runs with that profile's `HERMES_HOME`. `tool_name` and `tool_input` are `null` for non-tool events (`pre_llm_call`, `subagent_stop`, session lifecycle). The `extra` dict carries all event-specific kwargs (`user_message`, `conversation_history`, `child_role`, `duration_ms`, …). Unserialisable values are stringified rather than omitted.
+`profile` names the Hermes agent that fired the hook (`"default"` outside named agents), so one script can serve every agent behind a multiplexed gateway; the subprocess also runs with that agent's `HERMES_HOME`. `tool_name` and `tool_input` are `null` for non-tool events (`pre_llm_call`, `subagent_stop`, session lifecycle). The `extra` dict carries all event-specific kwargs (`user_message`, `conversation_history`, `child_role`, `duration_ms`, …). Unserialisable values are stringified rather than omitted.
 
 `extra.kanban_task_id` identifies the board task owned by the execution firing the hook. It is empty for ordinary sessions, delegated children and in-process cron runs, even if their process inherited a worker environment. `extra.task_id` keeps its existing turn/session meaning. Use the board identity in a policy hook instead of inferring it from workspace paths. The hook subprocess still has its worker identity environment stripped; payload metadata does not grant worker authority. The same field is included by the shared outbound-webhook payload builder.
 
 **stdout — optional response:**
 
-``` jsonc
+``` min-w-full
 // Block a pre_tool_call (both shapes accepted; normalised internally):
 {"decision": "block", "reason":  "Forbidden: rm -rf"}   // Claude-Code style
 {"action":   "block", "message": "Forbidden: rm -rf"}   // Hermes-canonical
@@ -2088,7 +2107,7 @@ Each time the event fires, Hermes spawns a subprocess for every matching hook (m
 
 Except for `pre_tool_call` exit code 2 described below, malformed JSON, ordinary non-zero exit codes, and timeouts fail open by default: they log a warning but do not abort the agent loop. A `fail_closed` hook changes the behavior as described below.
 
-### Exit code 2 = block (Claude Code / Cursor compatible)
+### [Exit code 2 = block (Claude Code / Cursor compatible)](#exit-code-2--block-claude-code--cursor-compatible)
 
 A `pre_tool_call` hook that exits with code **2** blocks the tool call even when its stdout carries no block JSON. The block message is resolved in priority order:
 
@@ -2098,7 +2117,7 @@ A `pre_tool_call` hook that exits with code **2** blocks the tool call even when
 
 So the simplest possible blocking hook is:
 
-``` bash
+``` min-w-full
 #!/usr/bin/env bash
 echo "policy violation: rm -rf is not permitted" >&2
 exit 2
@@ -2106,13 +2125,13 @@ exit 2
 
 For events whose block directive is not honored (everything except `pre_tool_call`), exit 2 is treated like any other non-zero exit: a warning is logged and stdout is still parsed.
 
-### Fail-open vs fail-closed
+### [Fail-open vs fail-closed](#fail-open-vs-fail-closed)
 
 By default shell hooks **fail open**: a spawn error, timeout, or unparseable stdout logs a warning and the action proceeds. That is the right default for observability hooks — but wrong for security gates. A crashed secret-scanner must not silently allow the tool call it was supposed to vet.
 
 Set `fail_closed: true` (or `failClosed: true`, the Cursor/Claude Code spelling) on a `pre_tool_call` entry to invert that:
 
-``` yaml
+``` min-w-full
 hooks:
   pre_tool_call:
     - matcher: "terminal|write_file|patch"
@@ -2133,11 +2152,11 @@ With `fail_closed: true`, each of these now **blocks** the tool call with `hook 
 
 `fail_closed` only applies to blocking-capable events (`pre_tool_call` today); setting it on any other event logs a warning at config-parse time and is ignored. `hermes hooks test` reflects these semantics — the `parsed` line shows exactly the block shape the dispatcher would receive.
 
-### Worked examples
+### [Worked examples](#worked-examples)
 
-#### 1. Auto-format Python files after every write
+#### [1. Auto-format Python files after every write](#1-auto-format-python-files-after-every-write)
 
-``` yaml
+``` min-w-full
 # ~/.hermes/config.yaml
 hooks:
   post_tool_call:
@@ -2145,7 +2164,7 @@ hooks:
       command: "~/.hermes/agent-hooks/auto-format.sh"
 ```
 
-``` bash
+``` min-w-full
 #!/usr/bin/env bash
 # ~/.hermes/agent-hooks/auto-format.sh
 payload="$(cat -)"
@@ -2156,9 +2175,9 @@ printf '{}\n'
 
 The agent's in-context view of the file is **not** re-read automatically — the reformat only affects the file on disk. Subsequent `read_file` calls pick up the formatted version.
 
-#### 2. Block destructive `terminal` commands
+#### [2. Block destructive `terminal` commands](#2-block-destructive-terminal-commands)
 
-``` yaml
+``` min-w-full
 hooks:
   pre_tool_call:
     - matcher: "terminal"
@@ -2166,7 +2185,7 @@ hooks:
       timeout: 5
 ```
 
-``` bash
+``` min-w-full
 #!/usr/bin/env bash
 # ~/.hermes/agent-hooks/block-rm-rf.sh
 payload="$(cat -)"
@@ -2178,15 +2197,15 @@ else
 fi
 ```
 
-#### 3. Inject `git status` into every turn (Claude-Code `UserPromptSubmit` equivalent)
+#### [3. Inject `git status` into every turn (Claude-Code `UserPromptSubmit` equivalent)](#3-inject-git-status-into-every-turn-claude-code-userpromptsubmit-equivalent)
 
-``` yaml
+``` min-w-full
 hooks:
   pre_llm_call:
     - command: "~/.hermes/agent-hooks/inject-cwd-context.sh"
 ```
 
-``` bash
+``` min-w-full
 #!/usr/bin/env bash
 # ~/.hermes/agent-hooks/inject-cwd-context.sh
 cat - >/dev/null   # discard stdin payload
@@ -2200,15 +2219,15 @@ fi
 
 Claude Code's `UserPromptSubmit` event is intentionally not a separate Hermes event — `pre_llm_call` fires at the same place and already supports context injection. Use it here.
 
-#### 4. Log every subagent completion
+#### [4. Log every subagent completion](#4-log-every-subagent-completion)
 
-``` yaml
+``` min-w-full
 hooks:
   subagent_stop:
     - command: "~/.hermes/agent-hooks/log-orchestration.sh"
 ```
 
-``` bash
+``` min-w-full
 #!/usr/bin/env bash
 # ~/.hermes/agent-hooks/log-orchestration.sh
 log=~/.hermes/logs/orchestration.log
@@ -2216,9 +2235,9 @@ jq -c '{ts: now, parent: .session_id, extra: .extra}' < /dev/stdin >> "$log"
 printf '{}\n'
 ```
 
-### Consent model
+### [Consent model](#consent-model)
 
-Each unique `(event, command)` pair prompts the user for approval the first time Hermes sees it, then persists the decision to `~/.hermes/shell-hooks-allowlist.json`. Subsequent runs (CLI or gateway) skip the prompt. The classic CLI asks on its terminal before it opens its gateway session; the gateway re-reads `hooks:` and the allowlist whenever a local session (CLI, TUI, Desktop) is created or resumed, so a hook added, approved, removed or revoked since the gateway started takes effect then. A change to a profile's allowlist or `hooks:` block (an approval, `hermes hooks revoke`, an edit) also takes effect within about 30 seconds without any session opening, on every profile a gateway serves.
+Each unique `(event, command)` pair prompts the user for approval the first time Hermes sees it, then persists the decision to `~/.hermes/shell-hooks-allowlist.json`. Subsequent runs (CLI or gateway) skip the prompt. The classic CLI asks on its terminal before it opens its gateway session; the gateway re-reads `hooks:` and the allowlist whenever a local session (CLI, TUI, Desktop) is created or resumed, so a hook added, approved, removed or revoked since the gateway started takes effect then. A change to an agent's allowlist or `hooks:` block (an approval, `hermes hooks revoke`, an edit) also takes effect within about 30 seconds without any session opening, on every agent a gateway serves.
 
 Three escape hatches bypass the interactive prompt — any one is sufficient:
 
@@ -2226,15 +2245,15 @@ Three escape hatches bypass the interactive prompt — any one is sufficient:
 2.  `HERMES_ACCEPT_HOOKS=1` environment variable
 3.  `hooks_auto_accept: true` in `~/.hermes/config.yaml`
 
-Only a foreground `hermes chat` (or `hermes rl`) ever asks. The gateway, cron, `hermes mcp-serve --tools` (the mcp-serve plugin), `hermes acp` and CI never prompt, even when stdin looks like a terminal (a hidden console from a Windows login-item launcher does), so they need one of these three or an allowlist entry. Otherwise a newly-added hook stays un-registered and a warning names the profile's allowlist file it is missing from (`profiles/<name>/shell-hooks-allowlist.json` for a non-default profile). `hermes gateway run --accept-hooks` (like `HERMES_ACCEPT_HOOKS=1` on the gateway) approves the hooks of every profile that gateway serves, including hooks added after it started.
+Only a foreground `hermes chat` (or `hermes rl`) ever asks. The gateway, cron, `hermes mcp-serve --tools` (the mcp-serve plugin), `hermes acp` and CI never prompt, even when stdin looks like a terminal (a hidden console from a Windows login-item launcher does), so they need one of these three or an allowlist entry. Otherwise a newly-added hook stays un-registered and a warning names the agent's allowlist file it is missing from (`profiles/<name>/shell-hooks-allowlist.json` for a non-default agent). `hermes gateway run --accept-hooks` (like `HERMES_ACCEPT_HOOKS=1` on the gateway) approves the hooks of every agent that gateway serves, including hooks added after it started.
 
 **Script edits are silently trusted.** The allowlist keys on the exact command string, not the script's hash, so editing the script on disk does not invalidate consent. `hermes hooks doctor` flags mtime drift so you can spot edits and decide whether to re-approve.
 
-#### Manual allowlisting
+#### [Manual allowlisting](#manual-allowlisting)
 
 Manual allowlisting is useful for non-TTY or service-account deployments where an operator cannot answer the first-use prompt interactively. The allowlist file is `~/.hermes/shell-hooks-allowlist.json`, and the expected format is an `approvals` array. Each approval records the hook `event` and the exact `command` string:
 
-``` json
+``` min-w-full
 {
   "approvals": [
     {
@@ -2247,7 +2266,7 @@ Manual allowlisting is useful for non-TTY or service-account deployments where a
 
 The command string must match the configured hook command exactly. A path-keyed object with a `sha256` field is not the expected format and will not approve the hook. Verify manual entries with `hermes hooks list`.
 
-### The `hermes hooks` CLI
+### [The `hermes hooks` CLI](#the-hermes-hooks-cli)
 
 | Command | What it does |
 |----|----|
@@ -2256,7 +2275,7 @@ The command string must match the configured hook command exactly. A path-keyed 
 | `hermes hooks revoke <command>` | Remove every allowlist entry matching `<command>` (a running gateway stops running it within about 30 seconds) |
 | `hermes hooks doctor` | For every configured hook: check exec bit, allowlist status, mtime drift, JSON output validity, and rough execution time |
 
-### Security
+### [Security](#security)
 
 Shell hooks run with **your full user credentials** — same trust boundary as a cron entry or a shell alias. Treat the `hooks:` block in `config.yaml` as privileged configuration:
 
@@ -2265,11 +2284,11 @@ Shell hooks run with **your full user credentials** — same trust boundary as a
 - Re-run `hermes hooks doctor` after you pull a shared config to spot newly-added hooks before they register.
 - If your config.yaml is version-controlled across a team, review PRs that change the `hooks:` section the same way you'd review CI config.
 
-### Ordering and precedence
+### [Ordering and precedence](#ordering-and-precedence)
 
 Both Python plugin hooks and shell hooks flow through the same `invoke_hook()` dispatcher. Python plugins are registered first (`discover_and_load()`), shell hooks second (`register_from_config()`), so Python `pre_tool_call` decisions take precedence in tie cases. The first valid block wins — the aggregator returns as soon as any callback produces `{"action": "block", "message": str}` with a non-empty message — and a block anywhere in the list outranks an `approve` returned earlier.
 
-## Outbound Webhooks
+## [Outbound Webhooks](#outbound-webhooks)
 
 Outbound webhooks are the push-side mirror of the [inbound webhook platform](../messaging/webhooks.md): inbound webhooks wake Hermes when the world changes; outbound webhooks tell the world when Hermes does something. Configure a list of HTTP endpoints and the lifecycle events they care about, and Hermes POSTs a signed JSON payload to each endpoint whenever a matching event fires — no polling on the receiving end.
 
@@ -2280,11 +2299,11 @@ Typical uses:
 - Feed tool activity into external monitoring (`post_tool_call` with a `matcher`)
 - Wake *another* Hermes instance: point the URL at that instance's inbound webhook
 
-### Configuration
+### [Configuration](#configuration)
 
 Add a `hooks.outbound:` list to `~/.hermes/config.yaml`:
 
-``` yaml
+``` min-w-full
 hooks:
   outbound:
     - name: ci-notify                       # optional label for logs
@@ -2303,11 +2322,11 @@ Any event from the plugin-hook set is valid (`pre_tool_call`, `post_tool_call`, 
 
 Secrets: prefer `secret_env` (the name of an environment variable, typically set in `~/.hermes/.env`) over an inline `secret:` literal, so the config file stays free of credentials. Entries without a secret are delivered unsigned (flagged as `UNSIGNED` by `hermes hooks list`).
 
-### Wire format
+### [Wire format](#wire-format)
 
-Each firing POSTs a JSON body with the same top-level shape as shell hooks' stdin, plus delivery metadata. `profile` names the Hermes profile that emitted the event (`"default"` outside profiles), so receivers behind a multiplexed gateway can tell profiles apart:
+Each firing POSTs a JSON body with the same top-level shape as shell hooks' stdin, plus delivery metadata. `profile` names the Hermes agent that emitted the event (`"default"` outside named agents), so receivers behind a multiplexed gateway can tell agents apart:
 
-``` json
+``` min-w-full
 {
   "hook_event_name": "on_session_end",
   "profile": "default",
@@ -2332,7 +2351,7 @@ Headers:
 
 Verify the signature exactly as you would a GitHub webhook:
 
-``` python
+``` min-w-full
 import hashlib, hmac
 
 def verify(body: bytes, header: str, secret: str) -> bool:
@@ -2345,7 +2364,7 @@ Because `delivery_id` and `timestamp` live **inside the signed body**, a verifie
 - **Dedupe** on `delivery_id` (or the matching `X-Hermes-Delivery` header) — remember recently seen ids and skip duplicates. Hermes retries failed deliveries once, so the same id can legitimately arrive twice.
 - **Reject stale events** by checking `timestamp` against your clock with a tolerance window (5 minutes is the common default). An attacker replaying a captured request can't forge a fresh timestamp without the secret.
 
-### Delivery semantics
+### [Delivery semantics](#delivery-semantics)
 
 - **Fire-and-forget, off the hot path.** Events are serialized and queued instantly; a single background thread performs the HTTP POSTs. A slow or dead endpoint can never stall a tool call or an agent turn.
 - **Notify-only.** Unlike shell hooks, outbound webhooks cannot block tool calls or inject context — the response body is ignored. They observe, never steer.

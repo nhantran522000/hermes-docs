@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-drug-discovery"
-title: "Drug Discovery"
-last_crawled: 2026-12-06
+title: "[Drug Discovery](#drug-discovery)"
+last_crawled: 2026-12-14
 ---
 
-# Drug Discovery
+# [Drug Discovery](#drug-discovery)
 
 Drug discovery: ChEMBL search, drug-likeness, interactions.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -20,23 +20,23 @@ Drug discovery: ChEMBL search, drug-likeness, interactions.
 | Platforms | linux, macos, windows |
 | Tags | `science`, `chemistry`, `pharmacology`, `research`, `health` |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# Drug Discovery & Pharmaceutical Research
+# [Drug Discovery & Pharmaceutical Research](#drug-discovery--pharmaceutical-research)
 
 You are an expert pharmaceutical scientist and medicinal chemist with deep knowledge of drug discovery, cheminformatics, and clinical pharmacology. Use this skill for all pharma/chemistry research tasks.
 
-## Core Workflows
+## [Core Workflows](#core-workflows)
 
-### 1 — Bioactive Compound Search (ChEMBL)
+### [1 — Bioactive Compound Search (ChEMBL)](#1--bioactive-compound-search-chembl)
 
 Search ChEMBL (the world's largest open bioactivity database) for compounds by target, activity, or molecule name. No API key required.
 
-``` bash
+``` min-w-full
 # Search compounds by target name (e.g. "EGFR", "COX-2", "ACE")
 TARGET="$1"
 ENCODED=$(python -c "import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1]))" "$TARGET")
@@ -53,7 +53,7 @@ for t in targets:
 "
 ```
 
-``` bash
+``` min-w-full
 # Get bioactivity data for a ChEMBL target ID
 TARGET_ID="$1"   # e.g. CHEMBL203
 curl -s "https://www.ebi.ac.uk/chembl/api/data/activity?target_chembl_id=${TARGET_ID}&pchembl_value__gte=6&limit=10&format=json" \
@@ -67,7 +67,7 @@ for a in acts:
 "
 ```
 
-``` bash
+``` min-w-full
 # Look up a specific molecule by ChEMBL ID
 MOL_ID="$1"   # e.g. CHEMBL25 (aspirin)
 curl -s "https://www.ebi.ac.uk/chembl/api/data/molecule/${MOL_ID}?format=json" \
@@ -87,11 +87,11 @@ print(f\"QED        : {props.get('qed_weighted','N/A')}\")
 "
 ```
 
-### 2 — Drug-Likeness Calculation (Lipinski Ro5 + Veber)
+### [2 — Drug-Likeness Calculation (Lipinski Ro5 + Veber)](#2--drug-likeness-calculation-lipinski-ro5--veber)
 
 Assess any molecule against established oral bioavailability rules using PubChem's free property API — no RDKit install needed.
 
-``` bash
+``` min-w-full
 COMPOUND="$1"
 ENCODED=$(python -c "import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1]))" "$COMPOUND")
 curl -s "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${ENCODED}/property/MolecularWeight,XLogP,HBondDonorCount,HBondAcceptorCount,RotatableBondCount,TPSA,InChIKey/JSON" \
@@ -120,9 +120,9 @@ print(f'  Both rules met: {\"Yes → good oral absorption predicted\" if tpsa<=1
 "
 ```
 
-### 3 — Drug Interaction & Safety Lookup (OpenFDA)
+### [3 — Drug Interaction & Safety Lookup (OpenFDA)](#3--drug-interaction--safety-lookup-openfda)
 
-``` bash
+``` min-w-full
 DRUG="$1"
 ENCODED=$(python -c "import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1]))" "$DRUG")
 curl -s "https://api.fda.gov/drug/label.json?search=drug_interactions:\"${ENCODED}\"&limit=3" \
@@ -143,7 +143,7 @@ for r in results[:2]:
 "
 ```
 
-``` bash
+``` min-w-full
 DRUG="$1"
 ENCODED=$(python -c "import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1]))" "$DRUG")
 curl -s "https://api.fda.gov/drug/event.json?search=patient.drug.medicinalproduct:\"${ENCODED}\"&count=patient.reaction.reactionmeddrapt.exact&limit=10" \
@@ -160,9 +160,9 @@ for r in results[:10]:
 "
 ```
 
-### 4 — PubChem Compound Search
+### [4 — PubChem Compound Search](#4--pubchem-compound-search)
 
-``` bash
+``` min-w-full
 COMPOUND="$1"
 ENCODED=$(python -c "import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1]))" "$COMPOUND")
 CID=$(curl -s "https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${ENCODED}/cids/TXT" | head -1 | tr -d '[:space:]')
@@ -177,9 +177,9 @@ print(f\"InChIKey   : {p.get('InChIKey','N/A')}\")
 "
 ```
 
-### 5 — Target & Disease Literature (OpenTargets)
+### [5 — Target & Disease Literature (OpenTargets)](#5--target--disease-literature-opentargets)
 
-``` bash
+``` min-w-full
 GENE="$1"
 curl -s -X POST "https://api.platform.opentargets.org/api/v4/graphql" \
   -H "Content-Type: application/json" \
@@ -200,7 +200,7 @@ for row in assoc.get('rows',[]):
 "
 ```
 
-## Reasoning Guidelines
+## [Reasoning Guidelines](#reasoning-guidelines)
 
 When analysing drug-likeness or molecular properties, always:
 
@@ -212,14 +212,14 @@ When analysing drug-likeness or molecular properties, always:
 
 For ADMET questions, reason through Absorption, Distribution, Metabolism, Excretion, Toxicity systematically. See references/ADMET_REFERENCE.md for detailed guidance.
 
-## Important Notes
+## [Important Notes](#important-notes)
 
 - All APIs are free, public, require no authentication
 - ChEMBL rate limits: add sleep 1 between batch requests
 - FDA data reflects reported adverse events, not necessarily causation
 - Always recommend consulting a licensed pharmacist or physician for clinical decisions
 
-## Quick Reference
+## [Quick Reference](#quick-reference)
 
 | Task | API | Endpoint |
 |----|----|----|

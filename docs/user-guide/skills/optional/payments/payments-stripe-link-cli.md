@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/payments/payments-stripe-link-cli"
-title: "Stripe Link Cli"
-last_crawled: 2026-12-06
+title: "[Stripe Link Cli](#stripe-link-cli)"
+last_crawled: 2026-12-14
 ---
 
-# Stripe Link Cli
+# [Stripe Link Cli](#stripe-link-cli)
 
 Agent payments via Stripe Link — cards, SPT, approvals.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -21,19 +21,19 @@ Agent payments via Stripe Link — cards, SPT, approvals.
 | Tags | `Payments`, `Stripe`, `Link`, `Checkout`, `MPP` |
 | Related skills | [`stripe-projects`](payments-stripe-projects.md) |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# Stripe Link CLI Skill
+# [Stripe Link CLI Skill](#stripe-link-cli-skill)
 
 Wraps [@stripe/link-cli](https://github.com/stripe/link-cli) so Hermes can complete purchases on the user's behalf using one-time-use virtual cards or Shared Payment Tokens (SPT). Every spend is gated by an in-app approval in the Link mobile/web app — Hermes cannot self-approve.
 
 US-only at the moment (Link account requirement). Windows is not supported by the upstream CLI — this skill is gated `[linux, macos]`.
 
-## When to Use
+## [When to Use](#when-to-use)
 
 Trigger phrases:
 
@@ -44,7 +44,7 @@ Trigger phrases:
 
 If the user wants a paid API call (HTTP 402, no checkout form), the `card` path is wrong — use SPT via this same skill, or install the `pay` plugin (`hermes plugins install pay`) for x402/MPP payments.
 
-## Prerequisites
+## [Prerequisites](#prerequisites)
 
 - Node.js 20+ available on `PATH` (`node --version`)
 - US-based (Link account requirement)
@@ -57,33 +57,33 @@ The Link account, payment method, and spend-approval app do NOT need to be set u
 
 No env vars required — auth state is stored locally by the CLI under its own config directory.
 
-## Install
+## [Install](#install)
 
 Install once, globally:
 
-``` text
+``` min-w-full
 npm install -g @stripe/link-cli
 ```
 
 Or invoke ad-hoc via `npx @stripe/link-cli`. The skill below uses the installed `link-cli` form.
 
-## How to Run
+## [How to Run](#how-to-run)
 
 All commands run through the `terminal` tool. The CLI auto-detects non-TTY callers and emits compact `toon` output by default — fine for the model. Pass `--format json` if a step needs structured fields.
 
 Discover commands: `link-cli --llms-full`. Get a command's schema before invoking: `link-cli <command> --schema`.
 
-## Procedure
+## [Procedure](#procedure)
 
-### 1. Check / establish auth
+### [1. Check / establish auth](#1-check--establish-auth)
 
-``` text
+``` min-w-full
 link-cli auth status
 ```
 
 If not authenticated, log in with a clear client name (this label shows in the user's Link app):
 
-``` text
+``` min-w-full
 link-cli auth login --client-name "Hermes" --interval 5 --timeout 300
 ```
 
@@ -91,7 +91,7 @@ The `--interval`/`--timeout` form polls inline so the agent doesn't need to mana
 
 **Do not proceed past this step until `auth status` confirms login.**
 
-### 2. Evaluate the merchant before creating a spend request
+### [2. Evaluate the merchant before creating a spend request](#2-evaluate-the-merchant-before-creating-a-spend-request)
 
 Decide the credential type:
 
@@ -103,26 +103,26 @@ Decide the credential type:
 
 For 402 responses, do NOT decode the challenge manually. Pass the raw header:
 
-``` text
+``` min-w-full
 link-cli mpp decode --challenge '<full WWW-Authenticate header>'
 ```
 
 This validates the challenge and extracts the network ID + decoded request body.
 
-### 3. List payment methods + shipping
+### [3. List payment methods + shipping](#3-list-payment-methods--shipping)
 
-``` text
+``` min-w-full
 link-cli payment-methods list
 link-cli shipping-address list
 ```
 
 Use the first entry unless the user specifies otherwise. The `id` from `payment-methods list` is the `--payment-method-id` in the next step.
 
-### 4. Create the spend request
+### [4. Create the spend request](#4-create-the-spend-request)
 
 Confirm the final total with the user before issuing this command. Amounts are in cents.
 
-``` text
+``` min-w-full
 link-cli spend-request create \
   --payment-method-id <pm_id> \
   --merchant-name "<name>" \
@@ -138,11 +138,11 @@ For MPP merchants add `--credential-type shared_payment_token`.
 
 `--request-approval` pings the user's Link app and polls until they approve or deny. The CLI exits non-zero on deny / timeout.
 
-### 5. Retrieve the credential — SECURELY
+### [5. Retrieve the credential — SECURELY](#5-retrieve-the-credential--securely)
 
 **Do not print card details to stdout.** Use `--output-file` so the PAN never enters the agent's transcript or logs:
 
-``` text
+``` min-w-full
 link-cli spend-request retrieve <lsrq_id> \
   --include card \
   --output-file ~/.hermes/cache/scratch/link-card.json \
@@ -151,38 +151,38 @@ link-cli spend-request retrieve <lsrq_id> \
 
 The file is written with `0600` perms; stdout shows only redacted fields (brand, last4, expiry) plus a `card_output_file` path.
 
-### 6. Use the credential
+### [6. Use the credential](#6-use-the-credential)
 
 - For web checkout: hand the file path to the user, OR pass it to a browser-driving tool that fills the form directly from disk. Never `read_file` or `cat` the card file into the agent's reasoning context.
 
 - For MPP merchants:
 
-  ``` text
+  ``` min-w-full
   link-cli mpp pay <merchant-url> \
     --spend-request-id <lsrq_id> \
     --method POST \
     --data '<json body>'
   ```
 
-### 7. Clean up
+### [7. Clean up](#7-clean-up)
 
 Delete the card file as soon as the purchase is done:
 
-``` text
+``` min-w-full
 rm -f ~/.hermes/cache/scratch/link-card.json
 ```
 
-## Optional: run as an MCP server instead
+## [Optional: run as an MCP server instead](#optional-run-as-an-mcp-server-instead)
 
 `@stripe/link-cli --mcp` exposes the same commands as MCP tools over stdio. To register it with Hermes' native MCP:
 
-``` text
+``` min-w-full
 hermes mcp add stripe-link --command "npx" --args "@stripe/link-cli --mcp"
 ```
 
 Then `hermes mcp list` should show `stripe-link`. The same approval rules apply — MCP doesn't bypass the Link app approval step.
 
-## Pitfalls
+## [Pitfalls](#pitfalls)
 
 - **US-only.** Outside the US, `auth login` will fail. Tell the user, don't keep retrying.
 - **Card PAN must never enter agent context.** Use `--output-file` every time. If you've already retrieved without it, immediately `link-cli auth logout` is not enough — the card is one-time-use but rotate hygiene matters.
@@ -191,9 +191,9 @@ Then `hermes mcp list` should show `stripe-link`. The same approval rules apply 
 - **Output format defaults to `toon`** in non-TTY mode. Fine for prose, but if a downstream step needs to parse a specific field, pass `--format json`.
 - **Don't default to `card`.** The merchant-evaluation step (Section 2) exists because picking the wrong credential type fails the purchase silently or leaks more data than needed.
 
-## Verification
+## [Verification](#verification)
 
-``` text
+``` min-w-full
 link-cli --version && link-cli auth status
 ```
 

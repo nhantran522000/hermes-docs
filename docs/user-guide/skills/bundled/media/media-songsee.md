@@ -1,14 +1,14 @@
 ---
-source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/media/media-songsee"
-title: "Songsee"
-last_crawled: 2026-12-06
+source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/media/media-songsee"
+title: "[Songsee](#songsee)"
+last_crawled: 2026-12-14
 ---
 
-# Songsee
+# [Songsee](#songsee)
 
 Audio spectrograms/features (mel, chroma, MFCC) via CLI.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -20,29 +20,29 @@ Audio spectrograms/features (mel, chroma, MFCC) via CLI.
 | Platforms | linux, macos, windows |
 | Tags | `Audio`, `Visualization`, `Spectrogram`, `Music`, `Analysis` |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# songsee
+# [songsee](#songsee-1)
 
 Generate spectrograms and multi-panel audio feature visualizations from audio files.
 
-## Prerequisites
+## [Prerequisites](#prerequisites)
 
 Requires [Go](https://go.dev/doc/install):
 
-``` bash
+``` min-w-full
 go install github.com/steipete/songsee/cmd/songsee@latest
 ```
 
 Optional: `ffmpeg` for formats beyond WAV/MP3.
 
-## Quick Start
+## [Quick Start](#quick-start)
 
-``` bash
+``` min-w-full
 # Basic spectrogram
 songsee track.mp3
 
@@ -59,7 +59,7 @@ songsee track.mp3 --start 12.5 --duration 8 -o slice.jpg
 cat track.mp3 | songsee - --format png -o out.png
 ```
 
-## Visualization Types
+## [Visualization Types](#visualization-types)
 
 Use `--viz` with comma-separated values:
 
@@ -77,7 +77,7 @@ Use `--viz` with comma-separated values:
 
 Multiple `--viz` types render as a grid in a single image.
 
-## Common Flags
+## [Common Flags](#common-flags)
 
 | Flag | Description |
 |----|----|
@@ -90,7 +90,7 @@ Multiple `--viz` types render as a grid in a single image.
 | `--format` | Output format: `jpg` or `png` |
 | `-o` | Output file path |
 
-## Notes
+## [Notes](#notes)
 
 - WAV and MP3 are decoded natively; other formats require `ffmpeg`
 - Output images can be inspected with `vision_analyze` for automated audio analysis

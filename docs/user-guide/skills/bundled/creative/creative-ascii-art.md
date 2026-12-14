@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/creative/creative-ascii-art"
-title: "Ascii Art"
-last_crawled: 2026-12-06
+title: "[Ascii Art](#ascii-art)"
+last_crawled: 2026-12-14
 ---
 
-# Ascii Art
+# [Ascii Art](#ascii-art)
 
 ASCII art: pyfiglet, cowsay, boxes, image-to-ascii.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -21,35 +21,35 @@ ASCII art: pyfiglet, cowsay, boxes, image-to-ascii.
 | Tags | `ASCII`, `Art`, `Banners`, `Creative`, `Unicode`, `Text-Art`, `pyfiglet`, `figlet`, `cowsay`, `boxes` |
 | Related skills | [`excalidraw`](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-excalidraw) |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# ASCII Art Skill
+# [ASCII Art Skill](#ascii-art-skill)
 
 Multiple tools for different ASCII art needs. All tools are local CLI programs or free REST APIs — no API keys required.
 
-## Tool 1: Text Banners (pyfiglet — local)
+## [Tool 1: Text Banners (pyfiglet — local)](#tool-1-text-banners-pyfiglet--local)
 
 Render text as large ASCII art banners. 571 built-in fonts.
 
-### Setup
+### [Setup](#setup)
 
-``` bash
+``` min-w-full
 pip install pyfiglet --break-system-packages -q
 ```
 
-### Usage
+### [Usage](#usage)
 
-``` bash
+``` min-w-full
 python -m pyfiglet "YOUR TEXT" -f slant
 python -m pyfiglet "TEXT" -f doom -w 80    # Set width
 python -m pyfiglet --list_fonts             # List all 571 fonts
 ```
 
-### Recommended fonts
+### [Recommended fonts](#recommended-fonts)
 
 | Style          | Font         | Best for               |
 |----------------|--------------|------------------------|
@@ -62,19 +62,19 @@ python -m pyfiglet --list_fonts             # List all 571 fonts
 | 3D effect      | `3-d`        | Splash screens         |
 | Gothic         | `gothic`     | Dramatic text          |
 
-### Tips
+### [Tips](#tips)
 
 - Preview 2-3 fonts and let the user pick their favorite
 - Short text (1-8 chars) works best with detailed fonts like `doom` or `block`
 - Long text works better with compact fonts like `small` or `mini`
 
-## Tool 2: Text Banners (asciified API — remote, no install)
+## [Tool 2: Text Banners (asciified API — remote, no install)](#tool-2-text-banners-asciified-api--remote-no-install)
 
 Free REST API that converts text to ASCII art. 250+ FIGlet fonts. Returns plain text directly — no parsing needed. Use this when pyfiglet is not installed or as a quick alternative.
 
-### Usage (via terminal curl)
+### [Usage (via terminal curl)](#usage-via-terminal-curl)
 
-``` bash
+``` min-w-full
 # Basic text banner (default font)
 curl -s "https://asciified.thelicato.io/api/v2/ascii?text=Hello+World"
 
@@ -89,27 +89,27 @@ curl -s "https://asciified.thelicato.io/api/v2/ascii?text=Hello&font=Banner3"
 curl -s "https://asciified.thelicato.io/api/v2/fonts"
 ```
 
-### Tips
+### [Tips](#tips-1)
 
 - URL-encode spaces as `+` in the text parameter
 - The response is plain text ASCII art — no JSON wrapping, ready to display
 - Font names are case-sensitive; use the fonts endpoint to get exact names
 - Works from any terminal with curl — no Python or pip needed
 
-## Tool 3: Cowsay (Message Art)
+## [Tool 3: Cowsay (Message Art)](#tool-3-cowsay-message-art)
 
 Classic tool that wraps text in a speech bubble with an ASCII character.
 
-### Setup
+### [Setup](#setup-1)
 
-``` bash
+``` min-w-full
 sudo apt install cowsay -y    # Debian/Ubuntu
 # brew install cowsay         # macOS
 ```
 
-### Usage
+### [Usage](#usage-1)
 
-``` bash
+``` min-w-full
 cowsay "Hello World"
 cowsay -f tux "Linux rules"       # Tux the penguin
 cowsay -f dragon "Rawr!"          # Dragon
@@ -118,13 +118,13 @@ cowthink "Hmm..."                  # Thought bubble
 cowsay -l                          # List all characters
 ```
 
-### Available characters (50+)
+### [Available characters (50+)](#available-characters-50)
 
 `beavis.zen`, `bong`, `bunny`, `cheese`, `daemon`, `default`, `dragon`, `dragon-and-cow`, `elephant`, `eyes`, `flaming-skull`, `ghostbusters`, `hellokitty`, `kiss`, `kitty`, `koala`, `luke-koala`, `mech-and-cow`, `meow`, `moofasa`, `moose`, `ren`, `sheep`, `skeleton`, `small`, `stegosaurus`, `stimpy`, `supermilker`, `surgery`, `three-eyes`, `turkey`, `turtle`, `tux`, `udder`, `vader`, `vader-koala`, `www`
 
-### Eye/tongue modifiers
+### [Eye/tongue modifiers](#eyetongue-modifiers)
 
-``` bash
+``` min-w-full
 cowsay -b "Borg"       # =_= eyes
 cowsay -d "Dead"       # x_x eyes
 cowsay -g "Greedy"     # $_$ eyes
@@ -135,20 +135,20 @@ cowsay -e "OO" "Msg"   # Custom eyes
 cowsay -T "U " "Msg"   # Custom tongue
 ```
 
-## Tool 4: Boxes (Decorative Borders)
+## [Tool 4: Boxes (Decorative Borders)](#tool-4-boxes-decorative-borders)
 
 Draw decorative ASCII art borders/frames around any text. 70+ built-in designs.
 
-### Setup
+### [Setup](#setup-2)
 
-``` bash
+``` min-w-full
 sudo apt install boxes -y    # Debian/Ubuntu
 # brew install boxes         # macOS
 ```
 
-### Usage
+### [Usage](#usage-2)
 
-``` bash
+``` min-w-full
 echo "Hello World" | boxes                    # Default box
 echo "Hello World" | boxes -d stone           # Stone border
 echo "Hello World" | boxes -d parchment       # Parchment scroll
@@ -162,28 +162,28 @@ echo "Hello World" | boxes -a c               # Center text
 boxes -l                                       # List all 70+ designs
 ```
 
-### Combine with pyfiglet or asciified
+### [Combine with pyfiglet or asciified](#combine-with-pyfiglet-or-asciified)
 
-``` bash
+``` min-w-full
 python -m pyfiglet "HERMES" -f slant | boxes -d stone
 # Or without pyfiglet installed:
 curl -s "https://asciified.thelicato.io/api/v2/ascii?text=HERMES&font=Slant" | boxes -d stone
 ```
 
-## Tool 5: TOIlet (Colored Text Art)
+## [Tool 5: TOIlet (Colored Text Art)](#tool-5-toilet-colored-text-art)
 
 Like pyfiglet but with ANSI color effects and visual filters. Great for terminal eye candy.
 
-### Setup
+### [Setup](#setup-3)
 
-``` bash
+``` min-w-full
 sudo apt install toilet toilet-fonts -y    # Debian/Ubuntu
 # brew install toilet                      # macOS
 ```
 
-### Usage
+### [Usage](#usage-3)
 
-``` bash
+``` min-w-full
 toilet "Hello World"                    # Basic text art
 toilet -f bigmono12 "Hello"            # Specific font
 toilet --gay "Rainbow!"                 # Rainbow coloring
@@ -194,25 +194,25 @@ toilet -f pagga "Block"                 # Block-style font (unique to toilet)
 toilet -F list                          # List available filters
 ```
 
-### Filters
+### [Filters](#filters)
 
 `crop`, `gay` (rainbow), `metal`, `flip`, `flop`, `180`, `left`, `right`, `border`
 
 **Note**: toilet outputs ANSI escape codes for colors — works in terminals but may not render in all contexts (e.g., plain text files, some chat platforms).
 
-## Tool 6: Image to ASCII Art
+## [Tool 6: Image to ASCII Art](#tool-6-image-to-ascii-art)
 
 Convert images (PNG, JPEG, GIF, WEBP) to ASCII art.
 
-### Option A: ascii-image-converter (recommended, modern)
+### [Option A: ascii-image-converter (recommended, modern)](#option-a-ascii-image-converter-recommended-modern)
 
-``` bash
+``` min-w-full
 # Install
 sudo snap install ascii-image-converter
 # OR: go install github.com/TheZoraiz/ascii-image-converter@latest
 ```
 
-``` bash
+``` min-w-full
 ascii-image-converter image.png                  # Basic
 ascii-image-converter image.png -C               # Color output
 ascii-image-converter image.png -d 60,30         # Set dimensions
@@ -222,19 +222,19 @@ ascii-image-converter https://url/image.jpg      # Direct URL
 ascii-image-converter image.png --save-txt out   # Save as text
 ```
 
-### Option B: jp2a (lightweight, JPEG only)
+### [Option B: jp2a (lightweight, JPEG only)](#option-b-jp2a-lightweight-jpeg-only)
 
-``` bash
+``` min-w-full
 sudo apt install jp2a -y
 jp2a --width=80 image.jpg
 jp2a --colors image.jpg              # Colorized
 ```
 
-## Tool 7: Search Pre-Made ASCII Art
+## [Tool 7: Search Pre-Made ASCII Art](#tool-7-search-pre-made-ascii-art)
 
 Search curated ASCII art from the web. Use `terminal` with `curl`.
 
-### Source A: ascii.co.uk (recommended for pre-made art)
+### [Source A: ascii.co.uk (recommended for pre-made art)](#source-a-asciicouk-recommended-for-pre-made-art)
 
 Large collection of classic ASCII art organized by subject. Art is inside HTML `<pre>` tags. Fetch the page with curl, then extract art with a small Python snippet.
 
@@ -242,13 +242,13 @@ Large collection of classic ASCII art organized by subject. Art is inside HTML `
 
 **Step 1 — Fetch the page:**
 
-``` bash
+``` min-w-full
 curl -s 'https://ascii.co.uk/art/cat' -o ~/.hermes/cache/scratch/ascii_art.html
 ```
 
 **Step 2 — Extract art from pre tags:**
 
-``` python
+``` min-w-full
 import os, re, html
 with open(os.path.expanduser('~/.hermes/cache/scratch/ascii_art.html')) as f:
     text = f.read()
@@ -275,38 +275,38 @@ for art in arts:
 - Multiple art pieces per page — pick the best one for the user
 - Works reliably via curl, no JavaScript needed
 
-### Source B: GitHub Octocat API (fun easter egg)
+### [Source B: GitHub Octocat API (fun easter egg)](#source-b-github-octocat-api-fun-easter-egg)
 
 Returns a random GitHub Octocat with a wise quote. No auth needed.
 
-``` bash
+``` min-w-full
 curl -s https://api.github.com/octocat
 ```
 
-## Tool 8: Fun ASCII Utilities (via curl)
+## [Tool 8: Fun ASCII Utilities (via curl)](#tool-8-fun-ascii-utilities-via-curl)
 
 These free services return ASCII art directly — great for fun extras.
 
-### QR Codes as ASCII Art
+### [QR Codes as ASCII Art](#qr-codes-as-ascii-art)
 
-``` bash
+``` min-w-full
 curl -s "qrenco.de/Hello+World"
 curl -s "qrenco.de/https://example.com"
 ```
 
-### Weather as ASCII Art
+### [Weather as ASCII Art](#weather-as-ascii-art)
 
-``` bash
+``` min-w-full
 curl -s "wttr.in/London"          # Full weather report with ASCII graphics
 curl -s "wttr.in/Moon"            # Moon phase in ASCII art
 curl -s "v2.wttr.in/London"       # Detailed version
 ```
 
-## Tool 9: LLM-Generated Custom Art (Fallback)
+## [Tool 9: LLM-Generated Custom Art (Fallback)](#tool-9-llm-generated-custom-art-fallback)
 
 When tools above don't have what's needed, generate ASCII art directly using these Unicode characters:
 
-### Character Palette
+### [Character Palette](#character-palette)
 
 **Box Drawing:** `╔ ╗ ╚ ╝ ║ ═ ╠ ╣ ╦ ╩ ╬ ┌ ┐ └ ┘ │ ─ ├ ┤ ┬ ┴ ┼ ╭ ╮ ╰ ╯`
 
@@ -314,13 +314,13 @@ When tools above don't have what's needed, generate ASCII art directly using the
 
 **Geometric & Symbols:** `◆ ◇ ◈ ● ○ ◉ ■ □ ▲ △ ▼ ▽ ★ ☆ ✦ ✧ ◀ ▶ ◁ ▷ ⬡ ⬢ ⌂`
 
-### Rules
+### [Rules](#rules)
 
 - Max width: 60 characters per line (terminal-safe)
 - Max height: 15 lines for banners, 25 for scenes
 - Monospace only: output must render correctly in fixed-width fonts
 
-## Decision Flow
+## [Decision Flow](#decision-flow)
 
 1.  **Text as a banner** → pyfiglet if installed, otherwise asciified API via curl
 2.  **Wrap a message in fun character art** → cowsay

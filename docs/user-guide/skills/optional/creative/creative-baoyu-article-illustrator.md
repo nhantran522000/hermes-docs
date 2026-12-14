@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-baoyu-article-illustrator"
-title: "Baoyu Article Illustrator"
-last_crawled: 2026-12-06
+title: "[Baoyu Article Illustrator](#baoyu-article-illustrator)"
+last_crawled: 2026-12-14
 ---
 
-# Baoyu Article Illustrator
+# [Baoyu Article Illustrator](#baoyu-article-illustrator)
 
 Article illustrations: type × style × palette consistency.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -20,23 +20,23 @@ Article illustrations: type × style × palette consistency.
 | Platforms | linux, macos, windows |
 | Tags | `article-illustration`, `creative`, `image-generation` |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# Article Illustrator
+# [Article Illustrator](#article-illustrator)
 
 Adapted from [baoyu-article-illustrator](https://github.com/JimLiu/baoyu-skills) for Hermes Agent's tool ecosystem.
 
 Analyze articles, identify illustration positions, generate images with **Type × Style × Palette** consistency.
 
-## When to Use
+## [When to Use](#when-to-use)
 
 Trigger this skill when the user asks to illustrate an article, add images to an article, generate illustrations for content, or uses phrases like "为文章配图", "illustrate article", or "add images". The user provides an article (file path or pasted content) and optionally specifies type, style, palette, or density.
 
-## Three Dimensions
+## [Three Dimensions](#three-dimensions)
 
 | Dimension | Controls | Examples |
 |----|----|----|
@@ -48,7 +48,7 @@ Combine freely: `type=infographic, style=vector-illustration, palette=macaron`.
 
 Or use presets: `edu-visual` → type + style + palette in one shot. See [style-presets.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/creative/baoyu-article-illustrator/references/style-presets.md).
 
-## Types
+## [Types](#types)
 
 | Type          | Best For                 |
 |---------------|--------------------------|
@@ -59,13 +59,13 @@ Or use presets: `edu-visual` → type + style + palette in one shot. See [style-
 | `framework`   | Models, architecture     |
 | `timeline`    | History, evolution       |
 
-## Styles
+## [Styles](#styles)
 
 See [references/styles.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/creative/baoyu-article-illustrator/references/styles.md) for Core Styles, the full gallery, and Type × Style compatibility.
 
-## Output Structure
+## [Output Structure](#output-structure)
 
-``` text
+``` min-w-full
 {output-dir}/
 ├── source-{slug}.{ext}    # Only for pasted content
 ├── outline.md
@@ -85,16 +85,16 @@ If the user asks for a different layout (e.g., images alongside the article, or 
 
 **Slug**: 2-4 words, kebab-case. **Conflict**: append `-YYYYMMDD-HHMMSS`.
 
-## Core Principles
+## [Core Principles](#core-principles)
 
 - **Visualize concepts, not metaphors** — if the article uses a metaphor (e.g., "电锯切西瓜"), illustrate the underlying concept, not the literal image.
 - **Labels use article data** — actual numbers, terms, and quotes from the article, not generic placeholders.
 - **Prompt files are reproducibility records** — every illustration must have a saved prompt file under `prompts/` before any image is generated.
 - **Strip secrets** — scan source content for API keys, tokens, or credentials before writing anything to disk.
 
-## Workflow
+## [Workflow](#workflow)
 
-``` text
+``` min-w-full
 - [ ] Step 1: Detect reference images (if provided)
 - [ ] Step 2: Analyze content
 - [ ] Step 3: Confirm settings (clarify tool)
@@ -104,7 +104,7 @@ If the user asks for a different layout (e.g., images alongside the article, or 
 - [ ] Step 7: Finalize
 ```
 
-### Step 1: Detect Reference Images
+### [Step 1: Detect Reference Images](#step-1-detect-reference-images)
 
 If the user supplies reference images (paths pasted inline, attachments, or a URL):
 
@@ -114,7 +114,7 @@ If the user supplies reference images (paths pasted inline, attachments, or a UR
 
 Full procedures: [references/workflow.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/creative/baoyu-article-illustrator/references/workflow.md#step-1-detect-reference-images).
 
-### Step 2: Analyze
+### [Step 2: Analyze](#step-2-analyze)
 
 | Analysis       | Output                                         |
 |----------------|------------------------------------------------|
@@ -127,7 +127,7 @@ Read source (file path → `read_file`, or pasted text) and write the analysis t
 
 Full procedures: [references/workflow.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/creative/baoyu-article-illustrator/references/workflow.md#step-2-analyze).
 
-### Step 3: Confirm Settings
+### [Step 3: Confirm Settings](#step-3-confirm-settings)
 
 Use the `clarify` tool. Put the independent questions in one `questions` array (up to 5). Skip any question whose answer is already present in the user's request.
 
@@ -143,11 +143,11 @@ Don't ask more than 2-3 `clarify` questions in a row. If the user already specif
 
 Full procedures: [references/workflow.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/creative/baoyu-article-illustrator/references/workflow.md#step-3-confirm-settings).
 
-### Step 4: Generate Outline → `outline.md`
+### [Step 4: Generate Outline → `outline.md`](#step-4-generate-outline--outlinemd)
 
 Save `{output-dir}/outline.md` using `write_file` with frontmatter (type, density, style, palette, image_count) and one entry per illustration:
 
-``` yaml
+``` min-w-full
 ## Illustration 1
 **Position**: [section/paragraph]
 **Purpose**: [why]
@@ -157,7 +157,7 @@ Save `{output-dir}/outline.md` using `write_file` with frontmatter (type, densit
 
 Full template: [references/workflow.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/creative/baoyu-article-illustrator/references/workflow.md#step-4-generate-outline).
 
-### Step 5: Generate Prompts
+### [Step 5: Generate Prompts](#step-5-generate-prompts)
 
 **BLOCKING**: Every illustration must have a saved prompt file before any image is generated — the prompt file is the reproducibility record.
 
@@ -169,7 +169,7 @@ For each illustration:
 4.  LABELS MUST include article-specific data: actual numbers, terms, metrics, quotes.
 5.  Process references (`direct`/`style`/`palette`) per prompt frontmatter — for `direct` usage, embed a textual description of the reference in the prompt (since `image_generate` doesn't take reference-image inputs).
 
-### Step 6: Generate Images
+### [Step 6: Generate Images](#step-6-generate-images)
 
 For each prompt file:
 
@@ -180,19 +180,19 @@ For each prompt file:
 
 Note: the underlying image-generation backend is user-configured (default: FAL FLUX 2 Klein 9B) and is NOT agent-selectable via `image_generate`. Do not write model names into prompts expecting them to route.
 
-### Step 7: Finalize
+### [Step 7: Finalize](#step-7-finalize)
 
 Insert `![description](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/creative/baoyu-article-illustrator/{relative-path}/NN-{type}-{slug}.png)` after the corresponding paragraph. Alt text: concise description in the article's language.
 
 Report:
 
-``` text
+``` min-w-full
 Article Illustration Complete!
 Article: [path] | Type: [type] | Density: [level] | Style: [style] | Palette: [palette or default]
 Images: X/N generated
 ```
 
-## Modification
+## [Modification](#modification)
 
 | Action | Steps                                                  |
 |--------|--------------------------------------------------------|
@@ -200,7 +200,7 @@ Images: X/N generated
 | Add    | Position → Prompt → Generate → Update outline → Insert |
 | Delete | Delete files → Remove reference → Update outline       |
 
-## References
+## [References](#references)
 
 | File | Content |
 |----|----|
@@ -210,7 +210,7 @@ Images: X/N generated
 | [references/style-presets.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/creative/baoyu-article-illustrator/references/style-presets.md) | Preset shortcuts (type + style + palette) |
 | [references/prompt-construction.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/creative/baoyu-article-illustrator/references/prompt-construction.md) | Prompt templates |
 
-## Pitfalls
+## [Pitfalls](#pitfalls)
 
 1.  **Data integrity is paramount** — never summarize, paraphrase, or alter source statistics. "73% increase" stays "73% increase".
 2.  **Strip secrets** — scan source content for API keys, tokens, or credentials before including in any output file.

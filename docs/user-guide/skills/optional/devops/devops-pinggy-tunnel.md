@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/devops/devops-pinggy-tunnel"
-title: "Pinggy Tunnel"
-last_crawled: 2026-12-06
+title: "[Pinggy Tunnel](#pinggy-tunnel)"
+last_crawled: 2026-12-14
 ---
 
-# Pinggy Tunnel
+# [Pinggy Tunnel](#pinggy-tunnel)
 
 Zero-install localhost tunnels over SSH via Pinggy.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -20,19 +20,19 @@ Zero-install localhost tunnels over SSH via Pinggy.
 | Platforms | linux, macos, windows |
 | Tags | `Pinggy`, `Tunnel`, `Networking`, `SSH`, `Webhook`, `Localhost` |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# Pinggy Tunnel Skill
+# [Pinggy Tunnel Skill](#pinggy-tunnel-skill)
 
 Expose a local service (dev server, webhook receiver, MCP endpoint, demo) to the public internet using a Pinggy SSH reverse tunnel. No daemon to install — the user's stock SSH client connects to `a.pinggy.io:443` and Pinggy hands back a public HTTP/HTTPS URL.
 
 Free tier: 60-minute tunnels, random subdomain, no signup. Pro tier (\$3/mo) is an opt-in with a token.
 
-## When to Use
+## [When to Use](#when-to-use)
 
 - User asks to "expose this locally", "share my dev server", "make this URL public", "tunnel port N", "get a public URL for a webhook"
 - Need to receive a webhook callback during a local task (Stripe, GitHub, Discord, AgentMail)
@@ -41,7 +41,7 @@ Free tier: 60-minute tunnels, random subdomain, no signup. Pro tier (\$3/mo) is 
 
 If the host already has `cloudflared` configured, prefer the `cloudflared-quick-tunnel` skill — Cloudflare quick tunnels don't expire after 60 minutes.
 
-## Prerequisites
+## [Prerequisites](#prerequisites)
 
 - `ssh` on PATH (`ssh -V`). Default on Linux, macOS, and Windows 10+. No other install.
 - A local service listening on `127.0.0.1:<port>` before the tunnel starts. Pinggy will return URLs but they'll 502 until the local origin is up.
@@ -50,9 +50,9 @@ Optional:
 
 - `PINGGY_TOKEN` env var for paid Pro features (persistent subdomain, custom domain, multiple tunnels, no 60-minute cap). Free tier needs no credentials.
 
-## Quick Reference
+## [Quick Reference](#quick-reference)
 
-``` bash
+``` min-w-full
 # Plain HTTP/HTTPS tunnel for port 8000 (free tier)
 ssh -p 443 -o StrictHostKeyChecking=no -o ServerAliveInterval=30 \
     -R0:localhost:8000 free@a.pinggy.io
@@ -83,24 +83,24 @@ ssh -p 443 -o StrictHostKeyChecking=no -R0:localhost:8000 \
 ssh -p 443 -o StrictHostKeyChecking=no -R0:localhost:8000 "$PINGGY_TOKEN+a.pinggy.io"
 ```
 
-## Procedure — Start a Tunnel and Get the URL
+## [Procedure — Start a Tunnel and Get the URL](#procedure--start-a-tunnel-and-get-the-url)
 
 The model SHOULD use the `terminal` tool. The tunnel must stay alive for the duration of the share, so run it as a background process and parse the public URL from stdout.
 
-### 1. Confirm a local origin is up
+### [1. Confirm a local origin is up](#1-confirm-a-local-origin-is-up)
 
-``` bash
+``` min-w-full
 curl -sI http://127.0.0.1:8000/ | head -1
 # expect HTTP/1.x 200 (or any non-connection-refused response)
 ```
 
 If nothing is listening yet, start it first (e.g. `python -m http.server 8000 --bind 127.0.0.1`). Pinggy will happily return a URL pointed at nothing — the user will see 502 until the origin comes up.
 
-### 2. Launch the tunnel as a background process
+### [2. Launch the tunnel as a background process](#2-launch-the-tunnel-as-a-background-process)
 
 Use `terminal(background=True)` and capture output to a logfile (Pinggy prints the URLs on stdout, then keeps the connection open):
 
-``` bash
+``` min-w-full
 LOG=~/.hermes/cache/scratch/pinggy-8000.log
 nohup ssh -p 443 \
     -o StrictHostKeyChecking=no \
@@ -114,13 +114,13 @@ echo $! > ~/.hermes/cache/scratch/pinggy-8000.pid
 
 `StrictHostKeyChecking=no` + `UserKnownHostsFile=/dev/null` skips the first-run host-key prompt. `ServerAliveInterval=30` keeps the SSH session from getting torn down by an idle NAT.
 
-### 3. Parse the URL out of the log
+### [3. Parse the URL out of the log](#3-parse-the-url-out-of-the-log)
 
 Wait ~4 seconds, then `search_files` for `https://[a-z0-9-]+\.[a-z]+\.pinggy\.link` in `~/.hermes/cache/scratch/pinggy-8000.log`.
 
 Expected output looks like:
 
-``` text
+``` min-w-full
 You are not authenticated.
 Your tunnel will expire in 60 minutes.
 http://yqycl-98-162-69-48.a.free.pinggy.link
@@ -129,18 +129,18 @@ https://yqycl-98-162-69-48.a.free.pinggy.link
 
 Hand the `https://...pinggy.link` URL to the user.
 
-### 4. Verify
+### [4. Verify](#4-verify)
 
-``` bash
+``` min-w-full
 curl -sI https://<the-url>/ | head -3
 # expect 200/302/whatever the local origin actually returns
 ```
 
 If you get `502 Bad Gateway`, the SSH session is up but the local origin isn't listening — fix step 1 first.
 
-### 5. Teardown
+### [5. Teardown](#5-teardown)
 
-``` bash
+``` min-w-full
 kill "$(cat ~/.hermes/cache/scratch/pinggy-8000.pid)"
 # or, if the pid file got lost:
 pkill -f 'ssh -p 443 .* free@a\.pinggy\.io'
@@ -148,7 +148,7 @@ pkill -f 'ssh -p 443 .* free@a\.pinggy\.io'
 
 If you have a session_id from `terminal(background=True)`, prefer `process(action='kill', session_id=...)`.
 
-## Access Control via Username Keywords
+## [Access Control via Username Keywords](#access-control-via-username-keywords)
 
 Pinggy stacks control flags into the SSH username separated by `+`. Always quote the whole `user@host` argument when it contains a `+`:
 
@@ -166,17 +166,17 @@ Pinggy stacks control flags into the SSH username separated by `+`. Always quote
 
 Combine freely: `"b:admin:secret+co+x:https+free@a.pinggy.io"`.
 
-## Web Debugger (optional)
+## [Web Debugger (optional)](#web-debugger-optional)
 
 Pinggy can mirror the inbound traffic to `localhost:4300` for inspection. Add a local forward to the SSH command:
 
-``` bash
+``` min-w-full
 ssh -p 443 -L4300:localhost:4300 -R0:localhost:8000 free@a.pinggy.io
 ```
 
 Then open `http://localhost:4300` in a browser to see live request/response pairs.
 
-## Pitfalls
+## [Pitfalls](#pitfalls)
 
 - **60-minute hard cap on the free tier.** The SSH session terminates at the 60-minute mark; the URL goes dead. For longer shares, either use `PINGGY_TOKEN` (Pro) or auto-restart with a shell loop (note that the URL changes on every restart for free-tier).
 - **Free-tier URL is random and changes on restart.** Don't bookmark it, don't paste it into a config file. Re-parse from the log each time.
@@ -188,15 +188,15 @@ Then open `http://localhost:4300` in a browser to see live request/response pair
 - **TCP and TLS tunnels return a `<subdomain>.a.pinggy.online:<port>` pair, not an https URL.** Parse with a different regex (`tcp://` and a port). Don't assume every Pinggy tunnel is HTTP.
 - **Pro mode requires the token as the username, not a flag.** Use `"$PINGGY_TOKEN+a.pinggy.io"` (no `free@`). With a token you can also add `:persistent` for a stable subdomain — see `pinggy.io/docs/`.
 
-## Recipes
+## [Recipes](#recipes)
 
 Composite patterns combining a local origin with a Pinggy tunnel. Each recipe is self-contained — start the origin, start the tunnel, parse the URL, hand it back to the user.
 
-### Recipe 1 — Receive a webhook callback
+### [Recipe 1 — Receive a webhook callback](#recipe-1--receive-a-webhook-callback)
 
 Use this when an external service (Stripe, GitHub, Discord, AgentMail, etc.) needs to POST to a publicly reachable URL during a local task.
 
-``` python
+``` min-w-full
 # 1. Tiny capturing server: write_file ~/.hermes/cache/scratch/webhook-server.py with this,
 #    so every request gets appended to ~/.hermes/cache/scratch/webhook-hits.log
 import http.server, json, datetime, pathlib
@@ -216,7 +216,7 @@ class H(http.server.BaseHTTPRequestHandler):
 http.server.HTTPServer(("127.0.0.1", 18080), H).serve_forever()
 ```
 
-``` bash
+``` min-w-full
 nohup python ~/.hermes/cache/scratch/webhook-server.py >~/.hermes/cache/scratch/webhook-server.log 2>&1 &
 echo $! >~/.hermes/cache/scratch/webhook-server.pid
 
@@ -236,11 +236,11 @@ tail -f ~/.hermes/cache/scratch/webhook-hits.log
 
 Hand `$URL` to the service that needs to call you. Teardown: `kill $(cat ~/.hermes/cache/scratch/webhook-server.pid) $(cat ~/.hermes/cache/scratch/webhook-pinggy.pid)`.
 
-### Recipe 2 — Expose an MCP server over HTTP/SSE
+### [Recipe 2 — Expose an MCP server over HTTP/SSE](#recipe-2--expose-an-mcp-server-over-httpsse)
 
 Use when a remote MCP client (Claude Desktop on another machine, a teammate's editor, etc.) needs to reach an MCP server running on the local box. Only works for MCP servers that speak HTTP transport — stdio-mode servers can't be tunneled.
 
-``` bash
+``` min-w-full
 # 1. Start the MCP server in HTTP mode (example: a FastMCP server on port 8765)
 nohup python my_mcp_server.py --transport http --port 8765 \
     >~/.hermes/cache/scratch/mcp-server.log 2>&1 &
@@ -261,11 +261,11 @@ echo "Bearer token: $TOKEN"
 
 The remote client connects to `$URL` with `Authorization: Bearer $TOKEN`. Hermes' own native MCP client config: `{"transport": "http", "url": "<URL>", "headers": {"Authorization": "Bearer <TOKEN>"}}`.
 
-### Recipe 3 — Expose a local LLM endpoint (Ollama / vLLM / llama.cpp)
+### [Recipe 3 — Expose a local LLM endpoint (Ollama / vLLM / llama.cpp)](#recipe-3--expose-a-local-llm-endpoint-ollama--vllm--llamacpp)
 
 Share a local model with a remote caller (another agent, a phone, a teammate). Ollama listens on `:11434`, vLLM and llama.cpp typically on `:8000`.
 
-``` bash
+``` min-w-full
 # Pre-req: the model server is already running on 127.0.0.1:11434 (Ollama default)
 TOKEN=$(openssl rand -hex 16)
 nohup ssh -p 443 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
@@ -284,11 +284,11 @@ curl -s "$URL/api/tags" -H "Authorization: Bearer $TOKEN" | head
 
 `co` enables CORS so a browser caller can hit the endpoint. Drop `co` for backend-only callers. For an OpenAI-compatible vLLM/llama.cpp endpoint, callers use base URL `$URL/v1` with `Authorization: Bearer $TOKEN` — but note Pinggy strips/replaces nothing in the body, so the model server itself sees Pinggy's token; the local server should be configured to ignore auth (it's already on `127.0.0.1`) and let Pinggy do the gating.
 
-### Recipe 4 — Share a dev server with a one-shot password
+### [Recipe 4 — Share a dev server with a one-shot password](#recipe-4--share-a-dev-server-with-a-one-shot-password)
 
 The fastest "let a teammate poke at my running app" pattern. Random password, prints once, dies when you Ctrl-C.
 
-``` bash
+``` min-w-full
 PASS=$(openssl rand -base64 12 | tr -d '+/=' | head -c 12)
 echo "Dev server password: $PASS"
 ssh -p 443 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
@@ -299,9 +299,9 @@ ssh -p 443 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
 
 `b:dev:$PASS` gates the URL with HTTP Basic auth. `x:https` forces TLS. `co` adds CORS for SPA frontends.
 
-## Verification
+## [Verification](#verification)
 
-``` bash
+``` min-w-full
 # End-to-end: spin up a trivial origin, tunnel it, hit it, tear down
 python -m http.server 18000 --bind 127.0.0.1 >~/.hermes/cache/scratch/origin.log 2>&1 &
 ORIGIN_PID=$!

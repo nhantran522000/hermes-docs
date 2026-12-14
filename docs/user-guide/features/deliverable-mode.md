@@ -1,16 +1,16 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/deliverable-mode"
-title: "Deliverable Mode"
-last_crawled: 2026-12-06
+title: "[Deliverable Mode](#deliverable-mode)"
+last_crawled: 2026-12-14
 ---
 
-# Deliverable Mode
+# [Deliverable Mode](#deliverable-mode)
 
 When Hermes Agent runs inside a messaging gateway (Slack, Discord, Telegram, WhatsApp, Signal, etc.), it can deliver generated files directly into the chat — not as paths the user has to copy, but as native attachments.
 
 A chart shows up as an inline image. A PDF report shows up as a file download. A spreadsheet uploads as `.xlsx`. The agent does not need to write a `MEDIA:` tag or do anything special — it just generates the file and mentions its absolute path in the response. The gateway picks the path out of the text, removes it from the visible message, and uploads the file natively.
 
-## How it works
+## [How it works](#how-it-works)
 
 Three pieces fit together:
 
@@ -20,7 +20,7 @@ Three pieces fit together:
 
 3.  **The gateway dispatches by file type.** Images embed inline where the platform supports it; videos embed inline; audio routes to voice/audio attachments; everything else uploads as a file attachment.
 
-## Supported file extensions
+## [Supported file extensions](#supported-file-extensions)
 
 | Category | Extensions | Delivery |
 |----|----|----|
@@ -36,7 +36,7 @@ Three pieces fit together:
 
 `.py`, `.log`, and other source-file extensions are intentionally excluded so the agent doesn't auto-ship arbitrary source files; if you want to send code to the user, use a code block.
 
-## Encouraging the agent to produce artifacts
+## [Encouraging the agent to produce artifacts](#encouraging-the-agent-to-produce-artifacts)
 
 The agent doesn't reach for artifacts by default — it has to know to. Two ways to nudge it:
 
@@ -46,11 +46,11 @@ The agent doesn't reach for artifacts by default — it has to know to. Two ways
 
 The mechanic the agent has to use is simple: render the file to an absolute path (e.g. `~/.hermes/cache/scratch/q3-revenue.png`) and mention that path as plain text in the reply. The gateway does the rest. Paths inside fenced code blocks or backticks are ignored so code samples are never mutilated.
 
-## Kanban: artifacts ride completion notifications
+## [Kanban: artifacts ride completion notifications](#kanban-artifacts-ride-completion-notifications)
 
 If you use Hermes' kanban multi-agent workflow, workers can attach deliverable files to their `kanban_complete` call:
 
-``` python
+``` min-w-full
 kanban_complete(
     summary="rendered Q3 revenue chart and report",
     artifacts=[
@@ -64,7 +64,7 @@ When the gateway notifier delivers the "task completed" message to whoever subsc
 
 Files that don't exist on disk when the notifier runs are silently skipped.
 
-## Connecting more services with MCP
+## [Connecting more services with MCP](#connecting-more-services-with-mcp)
 
 Beyond the artifact-delivery pipeline, the agent can reach into other services via MCP (Model Context Protocol). The MCP ecosystem ships community servers for most popular tools — install whichever you need:
 
@@ -81,7 +81,7 @@ Beyond the artifact-delivery pipeline, the agent can reach into other services v
 
 Install MCP servers via `~/.hermes/config.yaml` under the `mcp_servers` section. See [MCP integration](mcp.md) for the full setup guide.
 
-## Comparison to Perplexity Computer in Slack
+## [Comparison to Perplexity Computer in Slack](#comparison-to-perplexity-computer-in-slack)
 
 Perplexity Computer's Slack integration is built around the same idea: the agent generates a deliverable (chart, PDF, slide deck) and posts it back into the thread as a native attachment. Hermes Agent's deliverable mode provides the same user-facing pattern locally:
 

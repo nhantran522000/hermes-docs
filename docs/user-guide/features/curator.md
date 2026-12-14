@@ -1,10 +1,10 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/curator"
-title: "Curator"
-last_crawled: 2026-12-06
+title: "[Curator](#curator)"
+last_crawled: 2026-12-14
 ---
 
-# Curator
+# [Curator](#curator)
 
 The curator is a background maintenance pass for **agent-created skills**. It tracks how often each skill is viewed, used, and patched, moves long-unused skills through `active → stale → archived` states, and periodically spawns a short auxiliary-model review that proposes consolidations or patches drift.
 
@@ -14,16 +14,16 @@ By default the curator manages only agent-created skills. With `curator.prune_bu
 
 Tracks [issue \#7816](https://github.com/NousResearch/hermes-agent/issues/7816).
 
-## How it runs
+## [How it runs](#how-it-runs)
 
 The curator is triggered by an inactivity check, not a cron job. On CLI session start, during gateway housekeeping (which also covers a local Desktop, since it attaches to the gateway), and on the `hermes serve` maintenance timer, Hermes checks whether:
 
 1.  Enough time has passed since the last curator run (`interval_hours`, default **7 days**), and
 2.  The agent has been idle long enough (`min_idle_hours`, default **2 hours**).
 
-`hermes serve` / `hermes dashboard` backends (for example a remote Desktop connection) share the existing hourly maintenance timer (first poll after 90 seconds), independently of cron jobs. They measure inactivity from process startup and the most recent chat activity in the same profile, retaining that activity timestamp after a session closes or is reaped, and skip curator while a turn in that profile is running. A connected but inactive window does not block maintenance. A running messaging gateway for the same profile owns these chores instead.
+`hermes serve` / `hermes dashboard` backends (for example a remote Desktop connection) share the existing hourly maintenance timer (first poll after 90 seconds), independently of cron jobs. They measure inactivity from process startup and the most recent chat activity in the same agent, retaining that activity timestamp after a session closes or is reaped, and skip curator while a turn in that agent is running. A connected but inactive window does not block maintenance. A running messaging gateway for the same agent owns these chores instead.
 
-The timer services its backend's profile. In-flight maintenance runs in a worker thread; closing the backend does not cooperatively interrupt that pass. Starting multiple independent serve processes for the same profile can still race the curator's interval check.
+The timer services its backend's agent. In-flight maintenance runs in a worker thread; closing the backend does not cooperatively interrupt that pass. Starting multiple independent serve processes for the same agent can still race the curator's interval check.
 
 If both are true, it spawns a background fork of `AIAgent` — the same pattern used by the memory/skill self-improvement nudges. The fork runs in its own prompt cache and never touches the active conversation.
 
@@ -46,11 +46,11 @@ By default the curator only **prunes** — the deterministic inactivity pass mar
 
 Pinned skills are skipped by the curator's auto-transitions, and the agent's `skill_manage` tool refuses to **delete** them; edits and patches still go through. To stop the agent from changing a skill at all, lock it instead. See [Pinning a skill](#pinning-a-skill) and [Locking a skill](#locking-a-skill) below.
 
-## Configuration
+## [Configuration](#configuration)
 
 All settings live in `config.yaml` under `curator:` (not `.env` — this isn't a secret). Defaults:
 
-``` yaml
+``` min-w-full
 curator:
   enabled: true
   interval_hours: 168          # 7 days
@@ -63,13 +63,13 @@ curator:
 
 To disable entirely, set `curator.enabled: false`. To keep the always-on pruning but opt into LLM consolidation, set `curator.consolidate: true`.
 
-### Running the review on a cheaper aux model
+### [Running the review on a cheaper aux model](#running-the-review-on-a-cheaper-aux-model)
 
 The curator's LLM review pass is a regular auxiliary task slot — `auxiliary.curator` — alongside Vision, Compression, Session Search, etc. "Auto" means "use my main chat model"; override the slot to pin a specific provider + model for the review pass instead.
 
 **Easiest — `hermes model`:**
 
-``` bash
+``` min-w-full
 hermes model                   # → "Auxiliary models — side-task routing"
                                # → pick "Curator" → pick provider → pick model
 ```
@@ -78,7 +78,7 @@ The same picker is available in the web dashboard under the **Models** tab.
 
 **Direct config.yaml (equivalent):**
 
-``` yaml
+``` min-w-full
 auxiliary:
   curator:
     provider: openrouter
@@ -92,9 +92,9 @@ Legacy config
 
 Earlier releases used a one-off `curator.auxiliary.{provider,model}` block. That path still works but emits a deprecation log line — please migrate to `auxiliary.curator` above so the curator shares the same plumbing (`hermes model`, dashboard Models tab, `base_url`, `api_key`, `timeout`, `extra_body`) as every other aux task.
 
-## CLI
+## [CLI](#cli)
 
-``` bash
+``` min-w-full
 hermes curator status         # last run, counts, pinned list, LRU top 5
 hermes curator run            # trigger a run now (blocks until done). Prune-only unless curator.consolidate: true
 hermes curator run --consolidate # force the LLM consolidation pass on for this run, overriding the config default
@@ -124,11 +124,11 @@ hermes curator rollback <entry-id>  # undo a single mutation from the ledger
 hermes curator purge [--days N] [--dry-run]  # delete archived skills older than the TTL (explicit only)
 ```
 
-## Backups and rollback
+## [Backups and rollback](#backups-and-rollback)
 
 Before a consolidation pass (`consolidate: true`, the only pass that rewrites skill content in place), Hermes takes a tar.gz snapshot of `~/.hermes/skills/` at `~/.hermes/skills/.curator_backups/<utc-iso>/skills.tar.gz`. The snapshot covers the live skill tree only: `.archive/`, the audit ledger, `.hub/`, and the backups themselves are never rolled in, and a rollback never rewinds them (an older copy would lose archived skills or ledger entries). If a pass archives or consolidates something you didn't want touched, you can undo the whole run with one command:
 
-``` bash
+``` min-w-full
 hermes curator rollback        # restore newest snapshot (with confirmation)
 hermes curator rollback -y     # skip the prompt
 hermes curator rollback --list # see all snapshots with reason + size
@@ -140,7 +140,7 @@ You can also take manual snapshots at any time with `hermes curator backup --rea
 
 The default prune-only pass takes no snapshot: it only moves whole directories into `.archive/`, which is its own undo (`hermes curator restore`), and every mutation is in the ledger below. Snapshots are pruned to `curator.backup.keep` (default 2) on every pass to keep disk usage bounded:
 
-``` yaml
+``` min-w-full
 curator:
   backup:
     enabled: true
@@ -153,7 +153,7 @@ Set `curator.backup.enabled: false` to disable automatic snapshotting. The manua
 
 The same subcommands are available as the `/curator` slash command inside a running session (CLI or gateway platforms).
 
-## Audit ledger and single-edit rollback
+## [Audit ledger and single-edit rollback](#audit-ledger-and-single-edit-rollback)
 
 Whole-run snapshots answer "undo everything the last curator pass did" — but sometimes you want to know *who changed what* and undo exactly one mutation. Every skill mutation — curator auto-transitions, agent `skill_manage` calls, and your own CLI archive/restore/purge — appends one entry to the append-only JSONL ledger at `~/.hermes/skills/.curator_ledger.jsonl`:
 
@@ -162,7 +162,7 @@ Whole-run snapshots answer "undo everything the last curator pass did" — but s
 - **evidence** — delete intent (`absorbed_into` for consolidations, empty for prunes, and whether the recoverable-archive path handled it), triggering session id when available
 - **before/after** — per-file `{path, sha256}` manifests. File contents are stored content-addressed (deduped by hash) under `~/.hermes/.curator_backups/blobs/`, so a hundred entries touching the same unchanged file cost one blob.
 
-``` bash
+``` min-w-full
 hermes curator ledger                  # newest 20 entries
 hermes curator ledger --skill my-skill --limit 50
 hermes curator rollback <entry-id>     # restore that one mutation's before-state
@@ -172,34 +172,34 @@ Single-entry rollback restores exactly the files that mutation touched (and remo
 
 The ledger is telemetry, never a gate — if writing an entry fails, the mutation still goes through. Disable it with:
 
-``` yaml
+``` min-w-full
 skills:
   ledger: false
 ```
 
 The file is also size-bounded: once it grows past `skills.ledger_max_bytes` (default 5 MB), the next mutation first rewrites it through the unchanged-file dedup (exactly what `hermes curator ledger --compact` does) and, if genuinely-divergent entries still exceed the cap, drops the oldest ones regardless of shape — the newest entry always survives, lines in the retained tail are never rewritten or parsed (a malformed line there survives verbatim), and the sweep frees blobs nothing references anymore and older than an hour (a fresh unreferenced blob may belong to a capture another process has not yet recorded). Set it to `0` to keep the ledger append-only forever.
 
-``` yaml
+``` min-w-full
 skills:
   ledger_max_bytes: 5242880   # 0 = never auto-maintain
 ```
 
-## Archive TTL purge
+## [Archive TTL purge](#archive-ttl-purge)
 
 Archived skills are kept forever by default. If you want `~/.hermes/skills/.archive/` bounded, set a TTL and purge explicitly — purging never runs automatically, and every purged skill is captured into the ledger (with blobs) first, so even a purge leaves an auditable, recoverable trail:
 
-``` yaml
+``` min-w-full
 curator:
   archive_ttl_days: 180   # 0 (default) = never purge
 ```
 
-``` bash
+``` min-w-full
 hermes curator purge --dry-run   # preview what would be deleted
 hermes curator purge             # delete archives older than the TTL (with confirmation)
 hermes curator purge --days 90   # one-off TTL override
 ```
 
-## What "agent-created" means
+## [What "agent-created" means](#what-agent-created-means)
 
 The curator only manages skills explicitly marked as **agent-created** in `~/.hermes/skills/.usage.json`. A skill qualifies when ALL of the following are true:
 
@@ -217,11 +217,11 @@ If you manually created a `SKILL.md` or pointed Hermes at an external skill dire
 
 **To see which skills the curator actually manages**, run `hermes curator status`. If the agent-created count is 0, no skills are currently in the curator's jurisdiction — the LLM review pass is skipped and the report will show `Model: (not resolved) via (not resolved)` with `Duration: 0s`.
 
-### Adopting unmanaged skills
+### [Adopting unmanaged skills](#adopting-unmanaged-skills)
 
 `hermes curator status` reports an **unmanaged** count alongside the managed one:
 
-``` text
+``` min-w-full
 curator-managed skills: 43 total  (agent-created=43  bundled=0)
   active     41
   stale       2
@@ -240,7 +240,7 @@ Those 112 are curation-*eligible* but permanently invisible to the lifecycle, fo
 
 A large library can therefore look fully curated while most of it is untouchable. `adopt` closes that gap by **declaration**:
 
-``` bash
+``` min-w-full
 hermes curator list-unmanaged                    # itemize them, with reasons
 hermes curator adopt <name> [<name> ...]         # hand specific skills over
 hermes curator adopt --all-unmanaged --dry-run   # preview the full list
@@ -268,7 +268,7 @@ Skills that ARE agent-created follow the full lifecycle:
 
 If you want to protect an agent-created skill from archival, use `hermes curator pin <name>`. If you want the agent to stop changing a skill at all — for example a hand-authored skill you rely on — use `hermes curator lock <name>`. Both are described below.
 
-## Pinning a skill
+## [Pinning a skill](#pinning-a-skill)
 
 Pinning protects a skill from deletion — both the curator's automated archive passes and the agent's `skill_manage(action="delete")` tool call. Once a skill is pinned:
 
@@ -277,7 +277,7 @@ Pinning protects a skill from deletion — both the curator's automated archive 
 
 Pin and unpin with:
 
-``` bash
+``` min-w-full
 hermes curator pin <skill>
 hermes curator unpin <skill>
 ```
@@ -292,11 +292,11 @@ A small set of **protected built-ins** can be hardcoded as never-archivable and 
 
 If you want a stronger guarantee than "no deletion" — freezing a skill's content while the agent still reads and uses it — lock it (next section). Neither pin nor lock guards your own edits: your editor and the Desktop skill editor always work.
 
-## Locking a skill
+## [Locking a skill](#locking-a-skill)
 
 Pinning stops archival. Locking stops **the agent from changing a skill at all**, while the skill stays readable, listed in the skill index, auto-loadable and usable exactly as before.
 
-``` bash
+``` min-w-full
 hermes curator lock <skill>
 hermes curator unlock <skill>
 hermes curator status          # lists locked skills
@@ -314,7 +314,7 @@ Once a skill is locked, every way the agent can write refuses it, in normal turn
 
 Your own edits are not gated: editing the files in your editor or in the Desktop skill editor always works. To let the agent change it again, run `hermes curator unlock <skill>` or flip the switch.
 
-The flag is stored as `"locked": true` on the skill's entry in `~/.hermes/skills/.usage.json`, the same sidecar as `pinned`, so it is **per profile**: `hermes -p work curator lock deploy-runbook` locks that profile's copy only. Any skill that resolves in the profile can be locked (hand-written, agent-created, bundled or hub-installed); `lock` refuses a name it cannot resolve.
+The flag is stored as `"locked": true` on the skill's entry in `~/.hermes/skills/.usage.json`, the same sidecar as `pinned`, so it is **per agent**: `hermes -p work curator lock deploy-runbook` locks that agent's copy only. Any skill that resolves in the agent can be locked (hand-written, agent-created, bundled or hub-installed); `lock` refuses a name it cannot resolve.
 
 What a lock is not:
 
@@ -322,11 +322,11 @@ What a lock is not:
 - If `.usage.json` is damaged (unparsable, or not a JSON object), the agent can't tell which skills are locked: `write_file`, `patch` and `terminal` refuse writes into every skill and into the record, and the background passes refuse every `skill_manage` change, while a normal turn's `skill_manage` still proceeds so one broken file does not freeze every skill edit. `hermes curator lock`/`unlock` and the Desktop switch refuse to rewrite it as well, so the locks it may still hold are not lost: repair the JSON, or move the file aside (that drops every lock, pin and usage count in the profile).
 - It does **not** stop `hermes update` / `hermes skills update` from refreshing a bundled or hub skill you have not modified; those are your commands, not agent writes.
 
-## Usage telemetry
+## [Usage telemetry](#usage-telemetry)
 
 The curator maintains a sidecar at `~/.hermes/skills/.usage.json` with one entry per skill:
 
-``` json
+``` min-w-full
 {
   "my-skill": {
     "use_count": 12,
@@ -351,11 +351,11 @@ Counters increment when:
 
 Bundled and hub-installed skills are explicitly excluded from telemetry writes.
 
-## Per-run reports
+## [Per-run reports](#per-run-reports)
 
 Every curator run writes a timestamped directory under `~/.hermes/logs/curator/`:
 
-``` text
+``` min-w-full
 ~/.hermes/logs/curator/
 └── 20260429-111512/
     ├── run.json      # machine-readable: full fidelity, stats, LLM output
@@ -368,30 +368,30 @@ No candidates? Report shows `(not resolved)`
 
 When the curator has **no agent-created skills** to review, the LLM review pass is skipped entirely. The report header will show `Model: (not resolved) via (not resolved)` with `Duration: 0s` — this does **not** indicate a configuration error or model resolution failure. It simply means there were no candidates, so no model was ever invoked. The auto-transition phase still runs and reports its counts normally.
 
-### Rename map in the summary
+### [Rename map in the summary](#rename-map-in-the-summary)
 
 If a run consolidated multiple skills under an umbrella (or merged near-duplicates), the user-visible summary printed at the end of the run includes an explicit rename map showing every `old-name → new-name` pair the curator applied. This is in addition to per-skill transition lines, so when a wave of renames lands you can spot them at a glance without diffing the JSON report. The hint also surfaces under `hermes curator pin` so you can pin the umbrella name immediately if you want to lock the new label in.
 
-## Restoring an archived skill
+## [Restoring an archived skill](#restoring-an-archived-skill)
 
 If the curator archived something you still want:
 
-``` bash
+``` min-w-full
 hermes curator restore <skill-name>
 ```
 
 This moves the skill back from `~/.hermes/skills/.archive/` to the active tree and resets its state to `active`. The restore refuses if a bundled or hub-installed skill has since been installed under the same name (would shadow upstream).
 
-## Disabling per environment
+## [Disabling per environment](#disabling-per-environment)
 
 The curator is on by default. To turn it off:
 
-- **For one profile only:** edit `~/.hermes/config.yaml` (or the active profile's config) and set `curator.enabled: false`.
+- **For one agent only:** edit `~/.hermes/config.yaml` (or the active agent's config) and set `curator.enabled: false`.
 - **For just one run:** `hermes curator pause` — the pause persists across sessions; use `resume` to re-enable.
 
 The curator also refuses to run if `min_idle_hours` hasn't elapsed, so on an active dev machine it naturally only runs during quiet stretches.
 
-## See also
+## [See also](#see-also)
 
 - [Skills System](skills.md) — how skills work in general and the self-improvement loop that creates them
 - [Memory](memory.md) — a parallel background review that maintains long-term memory

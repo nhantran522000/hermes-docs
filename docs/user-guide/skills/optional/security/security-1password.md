@@ -1,45 +1,45 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/security/security-1password"
-title: "1Password"
-last_crawled: 2026-12-06
+title: "[1Password](#1password)"
+last_crawled: 2026-12-14
 ---
 
-# 1Password
+# [1Password](#1password)
 
 Set up op CLI, sign in, and read or inject secrets.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
 | Source | Optional — install with `hermes skills install official/security/1password` |
 | Path | `optional-skills/security/1password` |
-| Version | `1.1.0` |
+| Version | `1.2.0` |
 | Author | arceus77-7, enhanced by Hermes Agent |
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `security`, `secrets`, `1password`, `op`, `cli` |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# 1Password CLI
+# [1Password CLI](#1password-cli)
 
 Use this skill when the user wants secrets managed through 1Password instead of plaintext env vars or files.
 
-## Requirements
+## [Requirements](#requirements)
 
 - 1Password account
 - 1Password CLI (`op`) installed
-- One of: desktop app integration or a Connect server for `op` in the Hermes terminal
-- `tmux` available for stable authenticated sessions during Hermes terminal calls (desktop app flow only)
+- For `op` in the Hermes terminal: desktop app integration (you approve access in the app)
+- `tmux` available for stable authenticated sessions during Hermes terminal calls
 
-Hermes never passes `OP_SERVICE_ACCOUNT_TOKEN` to the terminal or `execute_code`, even when it is in `.env` or `terminal.env_passthrough`: it unlocks every secret the service account can read. A service account is still the right way to feed provider keys to Hermes itself (`hermes secrets onepassword setup`).
+Commands the model runs (terminal, `execute_code`, MCP servers) do not inherit 1Password credentials: not `OP_SERVICE_ACCOUNT_TOKEN`, not the Connect settings (`OP_CONNECT_HOST`, `OP_CONNECT_TOKEN`) and not the `op signin` session variables (`OP_SESSION`, `OP_SESSION_<account>`), even when they are in `.env`, the environment Hermes was started from, or `terminal.env_passthrough`. A token or session reads whatever its account is granted. Hermes' own 1Password lookups (`op://` references for its provider keys, `hermes secrets onepassword setup`) keep them; to run `op` with them yourself, use your own shell.
 
-## When to Use
+## [When to Use](#when-to-use)
 
 - Install or configure 1Password CLI
 - Sign in with `op signin`
@@ -47,35 +47,37 @@ Hermes never passes `OP_SERVICE_ACCOUNT_TOKEN` to the terminal or `execute_code`
 - Inject secrets into config/templates using `op inject`
 - Run commands with secret env vars via `op run`
 
-## Authentication Methods
+## [Authentication Methods](#authentication-methods)
 
-### Service Account (Hermes's own secret resolution, or your own shell)
+### [Desktop App Integration (the Hermes terminal)](#desktop-app-integration-the-hermes-terminal)
+
+1.  Enable in 1Password desktop app: Settings → Developer → Integrate with 1Password CLI
+2.  Ensure app is unlocked
+3.  Run `op signin` and approve the prompt in the app; it asks again once that approval expires
+
+### [Service Account (Hermes's own secret resolution, or your own shell)](#service-account-hermess-own-secret-resolution-or-your-own-shell)
 
 A service-account token in `${HERMES_HOME:-~/.hermes}/.env` lets Hermes resolve `op://` references for its own provider keys at startup (`hermes secrets onepassword setup`). It is stripped from the processes the agent spawns, so `op` run through the Hermes terminal does not see it. To use the token with `op` directly, run those commands in your own shell, outside Hermes:
 
-``` bash
+``` min-w-full
 export OP_SERVICE_ACCOUNT_TOKEN="your-token-here"
 op whoami  # verify — should show Type: SERVICE_ACCOUNT
 ```
 
-### Desktop App Integration (interactive)
+### [Connect Server (self-hosted; your own shell)](#connect-server-self-hosted-your-own-shell)
 
-1.  Enable in 1Password desktop app: Settings → Developer → Integrate with 1Password CLI
-2.  Ensure app is unlocked
-3.  Run `op signin` and approve the biometric prompt
+Like the service-account token, the Connect settings are not passed to the Hermes terminal. Set them in your own shell, outside Hermes:
 
-### Connect Server (self-hosted)
-
-``` bash
+``` min-w-full
 export OP_CONNECT_HOST="http://localhost:8080"
 export OP_CONNECT_TOKEN="your-connect-token"
 ```
 
-## Setup
+## [Setup](#setup)
 
 1.  Install CLI:
 
-``` bash
+``` min-w-full
 # macOS
 brew install 1password-cli
 
@@ -88,19 +90,19 @@ winget install AgileBits.1Password.CLI
 
 2.  Verify:
 
-``` bash
+``` min-w-full
 op --version
 ```
 
 3.  Choose an auth method above and configure it.
 
-## Hermes Execution Pattern (desktop app flow)
+## [Hermes Execution Pattern (desktop app flow)](#hermes-execution-pattern-desktop-app-flow)
 
 Hermes terminal commands are non-interactive by default and can lose auth context between calls. For reliable `op` use with desktop app integration, run sign-in and secret operations inside a dedicated tmux session.
 
-Note: a service-account token is never available here (see Requirements), so headless `op` use from the Hermes terminal needs a Connect server instead.
+Note: session variables from an `op signin` run before Hermes started, a service-account token and the Connect settings are never available here (see Requirements). Sign in inside the tmux session.
 
-``` bash
+``` min-w-full
 SOCKET_DIR="${TMPDIR:-${HERMES_HOME:-$HOME/.hermes}/cache/scratch}/hermes-tmux-sockets"
 mkdir -p "$SOCKET_DIR"
 SOCKET="$SOCKET_DIR/hermes-op.sock"
@@ -124,45 +126,45 @@ tmux -S "$SOCKET" capture-pane -p -J -t "$SESSION":0.0 -S -200
 tmux -S "$SOCKET" kill-session -t "$SESSION"
 ```
 
-## Common Operations
+## [Common Operations](#common-operations)
 
-### Read a secret
+### [Read a secret](#read-a-secret)
 
-``` bash
+``` min-w-full
 op read "op://app-prod/db/password"
 ```
 
-### Get OTP
+### [Get OTP](#get-otp)
 
-``` bash
+``` min-w-full
 op read "op://app-prod/npm/one-time password?attribute=otp"
 ```
 
-### Inject into template
+### [Inject into template](#inject-into-template)
 
-``` bash
+``` min-w-full
 echo "db_password: {{ op://app-prod/db/password }}" | op inject
 ```
 
-### Run a command with secret env var
+### [Run a command with secret env var](#run-a-command-with-secret-env-var)
 
-``` bash
+``` min-w-full
 export DB_PASSWORD="op://app-prod/db/password"  # example op:// reference, resolved by `op run`
 op run -- sh -c '[ -n "$DB_PASSWORD" ] && echo "DB_PASSWORD is set" || echo "DB_PASSWORD missing"'
 ```
 
-## Guardrails
+## [Guardrails](#guardrails)
 
 - Never print raw secrets back to user unless they explicitly request the value.
 - Prefer `op run` / `op inject` instead of writing secrets into files.
 - If command fails with "account is not signed in", run `op signin` again in the same tmux session.
-- If desktop app integration is unavailable (headless/CI), use a Connect server from the Hermes terminal; a service-account token only works in the user's own shell or for Hermes's own `op://` resolution.
+- If desktop app integration is unavailable (headless/CI), `op` cannot run from the Hermes terminal: run it in the user's own shell (service account or Connect), or let Hermes resolve `op://` references itself.
 
-## CI / Headless note
+## [CI / Headless note](#ci--headless-note)
 
-For non-interactive use outside Hermes, authenticate with `OP_SERVICE_ACCOUNT_TOKEN` and avoid interactive `op signin`. Service accounts require CLI v2.18.0+. Inside the Hermes terminal, use a Connect server.
+For non-interactive use outside Hermes, authenticate with `OP_SERVICE_ACCOUNT_TOKEN` or a Connect server and avoid interactive `op signin`. Service accounts require CLI v2.18.0+. Neither reaches the Hermes terminal.
 
-## References
+## [References](#references)
 
 - `references/get-started.md`
 - `references/cli-examples.md`

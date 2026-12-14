@@ -1,29 +1,29 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/getting-started/platform-support"
-title: "Platform Support"
-last_crawled: 2026-12-06
+title: "[Platform Support](#platform-support)"
+last_crawled: 2026-12-14
 ---
 
-# Platform Support
+# [Platform Support](#platform-support)
 
 Hermes Agent maintains support for many platforms and distribution methods, but we can't support every possible install method.
 
 ------------------------------------------------------------------------
 
-## Tier 1
+## [Tier 1](#tier-1)
 
 We strive to never break installations and updates for these. Issues & regressions in Tier 1 are our first priority and take precedence over other platforms.
 
 | OS / Architecture | Installation methods | Notes |
 |----|----|----|
-| **macOS** (Apple Silicon) | [Hermes Desktop](https://hermes-agent.nousresearch.com/), [`install.sh`](installation.md) | The macOS desktop bundle (`Hermes Agent.app`) requires **macOS 13 Ventura or later** on Apple Silicon (`arm64`). Intel Macs and macOS 12 or earlier use [`install.sh`](installation.md#linux--macos--wsl2). |
+| **macOS** (Apple Silicon) | [Hermes Desktop](https://hermesagent.com/), [`install.sh`](installation.md) | The macOS desktop bundle (`Hermes Agent.app`) requires **macOS 13 Ventura or later** on Apple Silicon (`arm64`). Intel Macs and macOS 12 or earlier use [`install.sh`](installation.md#linux--macos--wsl2). |
 | [**Windows 10 / 11**](../user-guide/windows-native.md) (x86_64, aarch64) | [Microsoft Store / MSIX desktop](../user-guide/windows-native.md), [`install.ps1`](installation.md) | Desktop bundles (Microsoft Store and `.appinstaller` MSIX, x64 or ARM64) require **Windows 11 22H2 or later (`10.0.22621.0`)**. Windows 10 and Windows 11 earlier than 22H2 use [`install.ps1`](installation.md#windows-native) or [WSL2](../user-guide/windows-wsl-quickstart.md). Optional dependencies have [architecture limits](../user-guide/windows-native.md). |
 | **Linux / [WSL2](../user-guide/windows-wsl-quickstart.md)** (x86_64, aarch64) | [`install.sh`](installation.md) | We test on the latest Ubuntu and WSL2. If your distro has glibc, systemd, and follows the Filesystem Hierarchy Standard, `install.sh` works broadly. Desktop AppImages require **Ubuntu 22.04 / Debian 12 (`glibc 2.35`)** on `x86_64` (CUDA/ROCm local engines require `glibc 2.38`) or **Ubuntu 24.04 / Debian 13 (`glibc 2.39`)** on `arm64`; no download page lists them yet ([details](installation.md#desktop-packages-on-macos-windows-and-linux)). |
 | [**Docker Container**](../user-guide/docker.md) (x86_64, aarch64) | [`docker pull`](../user-guide/docker.md) | Docker installs do not support `hermes update`. Updating is done by running a new image. |
 
 ------------------------------------------------------------------------
 
-## Tier 2
+## [Tier 2](#tier-2)
 
 These platforms are maintained in-tree only as a best effort. Releases may break them, and we can't promise we'll fix them promptly when they break.
 
@@ -34,7 +34,7 @@ PRs will be accepted to fix issues with them, but they will take precedence belo
 | **Nix** (macOS, Linux, NixOS) | [Nix flake and modules](nix-setup.md) | Nix owns runtime installation and updates. |
 | **Android / [Termux](termux.md)** (aarch64) | [Signed APT repository](termux.md), then `pkg install hermes-agent` | Prerelease package with Python, Node, and TUI. Not built by default: only releases cut with `--with termux` (and `windows` and `macos-arm64`) update the APT channel. Run the gateway in a Termux session; Android can terminate background processes. |
 
-### Build targets and support priority
+### [Build targets and support priority](#build-targets-and-support-priority)
 
 Releases build the macOS desktop bundle (`Hermes Agent.app`) for **Apple Silicon (`arm64`) on macOS 13 Ventura or later** (`LSMinimumSystemVersion` `13.0`, matching Electron 44's OS floor); no release or CI workflow builds or tests an Intel macOS (`x64`) bundle. The macOS update feed is arm64-only, so Intel Macs installed from an older desktop bundle get no update. Intel Macs and macOS 12 Monterey or earlier should use the [CLI / source installer (`install.sh`)](installation.md#linux--macos--wsl2).
 
@@ -42,7 +42,7 @@ Windows desktop bundles (both the Microsoft Store package and the signed `.appin
 
 The Termux APT package is **not built by default**: a release includes it only when it is cut with `release.py release --with termux`. A release without Termux leaves the Termux APT channel on its previous release. The legacy `Hermes-Setup.dmg` bootstrap installer is built for Apple Silicon only, so on an Intel Mac it reports "not supported on this Mac". Linux desktop AppImages (`x86_64` on Ubuntu 22.04 / Debian 12 `glibc 2.35+` with optional CUDA/ROCm engines on `glibc 2.38+`; `arm64` on Ubuntu 24.04 / Debian 13 `glibc 2.39+`) are built and install-smoked on canary tags. A canary updates the in-app updater feeds (`releases/linux/canary/canary-linux{,-arm64}.yml`) only when both architectures build and pass that smoke; otherwise the feeds keep the previous canary. A stable release cut with `release.py release --with linux` updates `releases/linux/stable/stable-linux{,-arm64}.yml` only after the release publishes, and only when the stable sequencer's reconcile finds the receipt recording that both architectures passed; otherwise the stable feeds stay where they were. Until Linux joins default release gating, default stable cuts leave Linux feeds unchanged. No release download page lists Linux AppImages yet, so [`install.sh`](installation.md#linux--macos--wsl2) remains the Linux installer.
 
-## Unsupported
+## [Unsupported](#unsupported)
 
 These platforms and distribution methods are **not** supported. We suggest that you migrate to a supported distribution method or platform. They may be broken right now, they may break more in the future. PRs to fix them will *not* be accepted, and any code that keeps compatibility with them may be removed at any point.
 

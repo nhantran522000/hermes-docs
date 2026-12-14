@@ -1,10 +1,10 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/adding-tools"
-title: "Adding Tools"
-last_crawled: 2026-12-06
+title: "[Adding Tools](#adding-tools)"
+last_crawled: 2026-12-14
 ---
 
-# Adding Tools
+# [Adding Tools](#adding-tools)
 
 Before writing a tool, ask yourself: **should this be a [skill](creating-skills.md) instead?**
 
@@ -21,7 +21,7 @@ Make it a **Skill** when the capability can be expressed as instructions + shell
 
 Make it a **Tool** when it requires end-to-end integration with API keys, custom processing logic, binary data handling, or streaming (browser automation, TTS, vision analysis).
 
-## Overview
+## [Overview](#overview)
 
 Adding a tool touches **3 files**:
 
@@ -31,11 +31,11 @@ Adding a tool touches **3 files**:
 
 `just check` fails when a file under `tools/` calls `registry.register()` at its top level and is not in `_TOOL_MODULES`.
 
-## Step 1: Create the Built-in Tool File
+## [Step 1: Create the Built-in Tool File](#step-1-create-the-built-in-tool-file)
 
 Every tool file follows the same structure:
 
-``` python
+``` min-w-full
 # tools/weather_tool.py
 """Weather Tool -- look up current weather for a location."""
 
@@ -103,7 +103,7 @@ registry.register(
 )
 ```
 
-### Key Rules
+### [Key Rules](#key-rules)
 
 Important
 
@@ -112,11 +112,11 @@ Important
 - The `check_fn` is called when building tool definitions — if it returns `False`, the tool is silently excluded
 - The `handler` receives `(args: dict, **kwargs)` where `args` is the LLM's tool call arguments
 
-## Step 2: Add the Built-in Tool to a Toolset
+## [Step 2: Add the Built-in Tool to a Toolset](#step-2-add-the-built-in-tool-to-a-toolset)
 
 In `tools/toolsets.py`, add the tool name:
 
-``` python
+``` min-w-full
 # If it should be available on all platforms (CLI + messaging):
 _HERMES_CORE_TOOLS = [
     ...
@@ -131,11 +131,11 @@ _HERMES_CORE_TOOLS = [
 },
 ```
 
-## Step 3: List the Module
+## [Step 3: List the Module](#step-3-list-the-module)
 
 Add the module name to `_TOOL_MODULES` in `tools/registry.py`:
 
-``` python
+``` min-w-full
 _TOOL_MODULES: tuple[str, ...] = (
     ...
     "tools.your_tool",
@@ -144,11 +144,11 @@ _TOOL_MODULES: tuple[str, ...] = (
 
 `discover_builtin_tools()` imports exactly the modules in this list at startup, in this order. `scripts/check_tool_discovery.py` (part of `just check`) fails when a module that registers a tool is missing from it. A tool that is a package registers from `tools/<pkg>/tool.py` and is listed as `tools.<pkg>.tool`.
 
-## Async Handlers
+## [Async Handlers](#async-handlers)
 
 If your handler needs async code, mark it with `is_async=True`:
 
-``` python
+``` min-w-full
 async def weather_tool_async(location: str) -> str:
     async with aiohttp.ClientSession() as session:
         ...
@@ -166,11 +166,11 @@ registry.register(
 
 The registry handles async bridging transparently — you never call `asyncio.run()` yourself.
 
-## Handlers That Need task_id
+## [Handlers That Need task_id](#handlers-that-need-task_id)
 
 Tools that manage per-session state receive `task_id` via `**kwargs`:
 
-``` python
+``` min-w-full
 def _handle_weather(args, **kw):
     task_id = kw.get("task_id")
     return weather_tool(args.get("location", ""), task_id=task_id)
@@ -182,15 +182,15 @@ registry.register(
 )
 ```
 
-## Agent-Loop Intercepted Tools
+## [Agent-Loop Intercepted Tools](#agent-loop-intercepted-tools)
 
 Some tools (`todo_list`, `memory`, `session_search`, `delegate_task`) need access to per-session agent state. These are intercepted by the agent loop (`agent/tool_executor.py`, called from `agent/conversation_loop.py`) before reaching the registry. The registry still holds their schemas, but `dispatch()` returns a fallback error if the intercept is bypassed.
 
-## Optional: Setup Wizard Integration
+## [Optional: Setup Wizard Integration](#optional-setup-wizard-integration)
 
 If your tool requires an API key, add it to `hermes_cli/config.py`:
 
-``` python
+``` min-w-full
 OPTIONAL_ENV_VARS = {
     ...
     "WEATHER_API_KEY": {
@@ -203,7 +203,7 @@ OPTIONAL_ENV_VARS = {
 }
 ```
 
-## Checklist
+## [Checklist](#checklist)
 
 - [ ] Tool file created with handler, schema, check function, and registration
 - [ ] Added to appropriate toolset in `tools/toolsets.py`

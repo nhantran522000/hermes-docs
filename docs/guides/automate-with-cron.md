@@ -1,10 +1,10 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/automate-with-cron"
-title: "Automate Anything with Cron"
-last_crawled: 2026-12-06
+title: "[Automate Anything with Cron](#automate-anything-with-cron)"
+last_crawled: 2026-12-14
 ---
 
-# Automate Anything with Cron
+# [Automate Anything with Cron](#automate-anything-with-cron)
 
 The [daily briefing bot tutorial](daily-briefing-bot.md) covers the basics. This guide goes further — five real-world automation patterns you can adapt for your own workflows.
 
@@ -21,7 +21,7 @@ Don't need the LLM? You have two zero-token options.
 
 ------------------------------------------------------------------------
 
-## Pattern 1: Website Change Monitor
+## [Pattern 1: Website Change Monitor](#pattern-1-website-change-monitor)
 
 Watch a URL for changes and get notified only when something is different.
 
@@ -29,13 +29,13 @@ The `script` parameter is the secret weapon here. A Python script runs before ea
 
 Create the monitoring script:
 
-``` bash
+``` min-w-full
 mkdir -p ~/.hermes/scripts
 ```
 
 ~/.hermes/scripts/watch-site.py
 
-``` python
+``` min-w-full
 import hashlib, json, os, urllib.request
 
 URL = "https://example.com/pricing"
@@ -68,7 +68,7 @@ else:
 
 Set up the cron job:
 
-``` bash
+``` min-w-full
 /cron add "every 1h" "If the script output says CHANGE DETECTED, summarize what changed on the page and why it might matter. If it says NO_CHANGE, respond with just [SILENT]." --script ~/.hermes/scripts/watch-site.py --name "Pricing monitor" --deliver telegram
 ```
 
@@ -82,11 +82,11 @@ Keeping failure notices out of shared channels
 
 ------------------------------------------------------------------------
 
-## Pattern 2: Weekly Report
+## [Pattern 2: Weekly Report](#pattern-2-weekly-report)
 
 Compile information from multiple sources into a formatted summary. This runs once a week and delivers to your home channel.
 
-``` bash
+``` min-w-full
 /cron add "0 9 * * 1" "Generate a weekly report covering:
 
 1. Search the web for the top 5 AI news stories from the past week
@@ -99,7 +99,7 @@ Keep it under 500 words — highlight only what matters." --name "Weekly AI dige
 
 From the CLI:
 
-``` bash
+``` min-w-full
 hermes cron create "0 9 * * 1" \
   "Generate a weekly report covering the top AI news, trending ML GitHub repos, and most-discussed HN posts. Format with sections, include links, keep under 500 words." \
   --name "Weekly AI digest" \
@@ -110,11 +110,11 @@ The `0 9 * * 1` is a standard cron expression: 9:00 AM every Monday.
 
 ------------------------------------------------------------------------
 
-## Pattern 3: GitHub Repository Watcher
+## [Pattern 3: GitHub Repository Watcher](#pattern-3-github-repository-watcher)
 
 Monitor a repository for new issues, PRs, or releases.
 
-``` bash
+``` min-w-full
 /cron add "every 6h" "Check the GitHub repository NousResearch/hermes-agent for:
 - New issues opened in the last 6 hours
 - New PRs opened or merged in the last 6 hours
@@ -134,13 +134,13 @@ Notice how the prompt includes the exact `gh` commands. The cron agent has no co
 
 ------------------------------------------------------------------------
 
-## Pattern 4: Data Collection Pipeline
+## [Pattern 4: Data Collection Pipeline](#pattern-4-data-collection-pipeline)
 
 Scrape data at regular intervals, save to files, and detect trends over time. This pattern combines a script (for collection) with the agent (for analysis).
 
 ~/.hermes/scripts/collect-prices.py
 
-``` python
+``` min-w-full
 import json, os, urllib.request
 from datetime import datetime
 
@@ -169,7 +169,7 @@ for r in recent[-6:]:
     print(f"  {r['timestamp']}: BTC=${r['prices']['bitcoin']['usd']}, ETH=${r['prices']['ethereum']['usd']}")
 ```
 
-``` bash
+``` min-w-full
 /cron add "every 1h" "Analyze the price data from the script output. Report:
 1. Current prices
 2. Trend direction over the last 6 data points (up/down/flat)
@@ -186,11 +186,11 @@ The script does the mechanical collection; the agent adds the reasoning layer.
 
 ------------------------------------------------------------------------
 
-## Pattern 5: Multi-Skill Workflow
+## [Pattern 5: Multi-Skill Workflow](#pattern-5-multi-skill-workflow)
 
 Chain skills together for complex scheduled tasks. Skills are loaded in order before the prompt executes.
 
-``` bash
+``` min-w-full
 # Use the arxiv skill to find papers, then the obsidian skill to save notes
 /cron add "0 8 * * *" "Search arXiv for the 3 most interesting papers on 'language model reasoning' from the past day. For each paper, create an Obsidian note with the title, authors, abstract summary, and key contribution." \
   --skill arxiv \
@@ -200,7 +200,7 @@ Chain skills together for complex scheduled tasks. Skills are loaded in order be
 
 From the tool directly:
 
-``` python
+``` min-w-full
 cronjob(
     action="create",
     skills=["arxiv", "obsidian"],
@@ -215,9 +215,9 @@ Skills are loaded in order — `arxiv` first (teaches the agent how to search pa
 
 ------------------------------------------------------------------------
 
-## Managing Your Jobs
+## [Managing Your Jobs](#managing-your-jobs)
 
-``` bash
+``` min-w-full
 # List all active jobs
 /cron list
 
@@ -241,7 +241,7 @@ Skills are loaded in order — `arxiv` first (teaches the agent how to search pa
 
 ------------------------------------------------------------------------
 
-## Delivery Targets
+## [Delivery Targets](#delivery-targets)
 
 The `--deliver` flag controls where results go:
 
@@ -254,23 +254,23 @@ The `--deliver` flag controls where results go:
 | `slack` | `--deliver slack` | Your Slack home channel |
 | Specific chat | `--deliver telegram:-1001234567890` | A specific Telegram group |
 | Threaded | `--deliver telegram:-1001234567890:17585` | A specific Telegram topic thread |
-| Bot Chat | `--deliver bot-chat` | Inject output into this profile's canonical Bot Chat — the bot reads it and responds |
-| Bot Chat (named) | `--deliver bot-chat:research` | Another local profile's Bot Chat |
+| Bot Chat | `--deliver bot-chat` | Inject output into this agent's canonical Bot Chat — the bot reads it and responds |
+| Bot Chat (named) | `--deliver bot-chat:research` | Another local agent's Bot Chat |
 
-### Bot Chat delivery
+### [Bot Chat delivery](#bot-chat-delivery)
 
-`bot-chat` targets deliver the job's output **into a profile's canonical "Bot Chat" session as a real message** — the bot receives it like any other message, acts on anything that needs action, and responds in that chat. This is the target to use when you want a bot to *see and react to* scheduled output instead of just having it archived in Run history.
+`bot-chat` targets deliver the job's output **into an agent's canonical "Bot Chat" session as a real message** — the bot receives it like any other message, acts on anything that needs action, and responds in that chat. This is the target to use when you want a bot to *see and react to* scheduled output instead of just having it archived in Run history.
 
 Things to know:
 
-- **Machine-local.** The profile must exist on the machine running the scheduler (`hermes profile list`). Names are validated at create time; profiles on other gateways/machines cannot be targeted.
+- **Machine-local.** The agent must exist on the machine running the scheduler (`hermes profile list`). Names are validated at create time; agents on other gateways/machines cannot be targeted.
 - **Costs a bot turn.** Each delivery runs a full agent turn in the target bot's Bot Chat — budget accordingly for high-frequency jobs.
 - **Combinable.** `--deliver bot-chat,telegram` posts to the bot AND your Telegram home channel. The `all` token never expands to bot-chat targets.
 - The delivered message is prefixed so the bot knows it came from a scheduled job, not from you.
 
 ------------------------------------------------------------------------
 
-## Tips
+## [Tips](#tips)
 
 **Make prompts self-contained.** The agent in a cron job has no memory of your conversations. Include URLs, repo names, format preferences, and delivery instructions directly in the prompt.
 

@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/smart-home/smart-home-openhue"
-title: "Openhue"
-last_crawled: 2026-12-06
+title: "[Openhue](#openhue)"
+last_crawled: 2026-12-14
 ---
 
-# Openhue
+# [Openhue](#openhue)
 
 Control Philips Hue lights, scenes, rooms via OpenHue CLI.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -20,19 +20,19 @@ Control Philips Hue lights, scenes, rooms via OpenHue CLI.
 | Platforms | linux, macos, windows |
 | Tags | `Smart-Home`, `Hue`, `Lights`, `IoT`, `Automation` |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# OpenHue CLI
+# [OpenHue CLI](#openhue-cli)
 
 Control Philips Hue lights and scenes via a Hue Bridge from the terminal.
 
-## Prerequisites
+## [Prerequisites](#prerequisites)
 
-``` bash
+``` min-w-full
 # Linux (pre-built binary — releases ship tarballs, not bare binaries)
 curl -sL "https://github.com/openhue/openhue-cli/releases/latest/download/openhue_Linux_x86_64.tar.gz" \
   | tar -xz -C ~/.hermes/cache/scratch openhue \
@@ -45,7 +45,7 @@ brew install openhue/cli/openhue-cli
 
 First run requires pressing the button on your Hue Bridge to pair. The bridge must be on the same local network.
 
-## When to Use
+## [When to Use](#when-to-use)
 
 - "Turn on/off the lights"
 - "Dim the living room lights"
@@ -53,19 +53,19 @@ First run requires pressing the button on your Hue Bridge to pair. The bridge mu
 - Controlling specific Hue rooms, zones, or individual bulbs
 - Adjusting brightness, color, or color temperature
 
-## Common Commands
+## [Common Commands](#common-commands)
 
-### List Resources
+### [List Resources](#list-resources)
 
-``` bash
+``` min-w-full
 openhue get light       # List all lights
 openhue get room        # List all rooms
 openhue get scene       # List all scenes
 ```
 
-### Control Lights
+### [Control Lights](#control-lights)
 
-``` bash
+``` min-w-full
 # Turn on/off
 openhue set light "Bedroom Lamp" --on
 openhue set light "Bedroom Lamp" --off
@@ -81,9 +81,9 @@ openhue set light "Bedroom Lamp" --on --color red
 openhue set light "Bedroom Lamp" --on --rgb "#FF5500"
 ```
 
-### Control Rooms
+### [Control Rooms](#control-rooms)
 
-``` bash
+``` min-w-full
 # Turn off entire room
 openhue set room "Bedroom" --off
 
@@ -91,16 +91,16 @@ openhue set room "Bedroom" --off
 openhue set room "Bedroom" --on --brightness 30
 ```
 
-### Scenes
+### [Scenes](#scenes)
 
-``` bash
+``` min-w-full
 openhue set scene "Relax" --room "Bedroom"
 openhue set scene "Concentrate" --room "Office"
 ```
 
-## Quick Presets
+## [Quick Presets](#quick-presets)
 
-``` bash
+``` min-w-full
 # Bedtime (dim warm)
 openhue set room "Bedroom" --on --brightness 20 --temperature 450
 
@@ -116,7 +116,7 @@ openhue set room "Office" --off
 openhue set room "Living Room" --off
 ```
 
-## Notes
+## [Notes](#notes)
 
 - Bridge must be on the same local network as the machine running Hermes
 - First run requires physically pressing the button on the Hue Bridge to authorize

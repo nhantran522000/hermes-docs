@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-subagent-driven-development"
-title: "Subagent Driven Development"
-last_crawled: 2026-12-06
+title: "[Subagent Driven Development](#subagent-driven-development)"
+last_crawled: 2026-12-14
 ---
 
-# Subagent Driven Development
+# [Subagent Driven Development](#subagent-driven-development)
 
 Execute plans via delegate_task subagents (2-stage review).
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -21,21 +21,21 @@ Execute plans via delegate_task subagents (2-stage review).
 | Tags | `delegation`, `subagent`, `implementation`, `workflow`, `parallel` |
 | Related skills | [`requesting-code-review`](../../bundled/software-development/software-development-requesting-code-review.md), [`test-driven-development`](../../bundled/software-development/software-development-test-driven-development.md) |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# Subagent-Driven Development
+# [Subagent-Driven Development](#subagent-driven-development-1)
 
-## Overview
+## [Overview](#overview)
 
 Execute implementation plans by dispatching fresh subagents per task with systematic two-stage review.
 
 **Core principle:** Fresh subagent per task + two-stage review (spec then quality) = high quality, fast iteration.
 
-## When to Use
+## [When to Use](#when-to-use)
 
 Use this skill when:
 
@@ -51,13 +51,13 @@ Use this skill when:
 - Consistent quality checks across all tasks
 - Subagents can ask questions before starting work
 
-## The Process
+## [The Process](#the-process)
 
-### 1. Read and Parse Plan
+### [1. Read and Parse Plan](#1-read-and-parse-plan)
 
 Read the plan file. Extract ALL tasks with their full text and context upfront. Create a todo list:
 
-``` python
+``` min-w-full
 # Read the plan
 read_file("docs/plans/feature-plan.md")
 
@@ -71,15 +71,15 @@ todo([
 
 **Key:** Read the plan ONCE. Extract everything. Don't make subagents read the plan file — provide the full task text directly in context.
 
-### 2. Per-Task Workflow
+### [2. Per-Task Workflow](#2-per-task-workflow)
 
 For EACH task in the plan:
 
-#### Step 1: Dispatch Implementer Subagent
+#### [Step 1: Dispatch Implementer Subagent](#step-1-dispatch-implementer-subagent)
 
 Use `delegate_task` with complete context:
 
-``` python
+``` min-w-full
 delegate_task(
     goal="Implement Task 1: Create User model with email and password_hash fields",
     context="""
@@ -107,11 +107,11 @@ delegate_task(
 )
 ```
 
-#### Step 2: Dispatch Spec Compliance Reviewer
+#### [Step 2: Dispatch Spec Compliance Reviewer](#step-2-dispatch-spec-compliance-reviewer)
 
 After the implementer completes, verify against the original spec:
 
-``` python
+``` min-w-full
 delegate_task(
     goal="Review if implementation matches the spec from the plan",
     context="""
@@ -136,11 +136,11 @@ delegate_task(
 
 **If spec issues found:** Fix gaps, then re-run spec review. Continue only when spec-compliant.
 
-#### Step 3: Dispatch Code Quality Reviewer
+#### [Step 3: Dispatch Code Quality Reviewer](#step-3-dispatch-code-quality-reviewer)
 
 After spec compliance passes:
 
-``` python
+``` min-w-full
 delegate_task(
     goal="Review code quality for Task 1 implementation",
     context="""
@@ -168,17 +168,17 @@ delegate_task(
 
 **If quality issues found:** Fix issues, re-review. Continue only when approved.
 
-#### Step 4: Mark Complete
+#### [Step 4: Mark Complete](#step-4-mark-complete)
 
-``` python
+``` min-w-full
 todo([{"id": "task-1", "content": "Create User model with email field", "status": "completed"}], merge=True)
 ```
 
-### 3. Final Review
+### [3. Final Review](#3-final-review)
 
 After ALL tasks are complete, dispatch a final integration reviewer:
 
-``` python
+``` min-w-full
 delegate_task(
     goal="Review the entire implementation for consistency and integration issues",
     context="""
@@ -192,9 +192,9 @@ delegate_task(
 )
 ```
 
-### 4. Verify and Commit
+### [4. Verify and Commit](#4-verify-and-commit)
 
-``` bash
+``` min-w-full
 # Run full test suite
 pytest tests/ -q
 
@@ -205,7 +205,7 @@ git diff --stat
 git add -A && git commit -m "feat: complete [feature name] implementation"
 ```
 
-## Task Granularity
+## [Task Granularity](#task-granularity)
 
 **Each task = 2-5 minutes of focused work.**
 
@@ -221,7 +221,7 @@ git add -A && git commit -m "feat: complete [feature name] implementation"
 - "Add JWT token generation"
 - "Create registration endpoint"
 
-## Red Flags — Never Do These
+## [Red Flags — Never Do These](#red-flags--never-do-these)
 
 - Start implementation without a plan
 - Skip reviews (spec compliance OR code quality)
@@ -236,27 +236,27 @@ git add -A && git commit -m "feat: complete [feature name] implementation"
 - **Start code quality review before spec compliance is PASS** (wrong order)
 - Move to next task while either review has open issues
 
-## Handling Issues
+## [Handling Issues](#handling-issues)
 
-### If Subagent Asks Questions
+### [If Subagent Asks Questions](#if-subagent-asks-questions)
 
 - Answer clearly and completely
 - Provide additional context if needed
 - Don't rush them into implementation
 
-### If Reviewer Finds Issues
+### [If Reviewer Finds Issues](#if-reviewer-finds-issues)
 
 - Implementer subagent (or a new one) fixes them
 - Reviewer reviews again
 - Repeat until approved
 - Don't skip the re-review
 
-### If Subagent Fails a Task
+### [If Subagent Fails a Task](#if-subagent-fails-a-task)
 
 - Dispatch a new fix subagent with specific instructions about what went wrong
 - Don't try to fix manually in the controller session (context pollution)
 
-## Efficiency Notes
+## [Efficiency Notes](#efficiency-notes)
 
 **Why fresh subagent per task:**
 
@@ -275,16 +275,16 @@ git add -A && git commit -m "feat: complete [feature name] implementation"
 - More subagent invocations (implementer + 2 reviewers per task)
 - But catches issues early (cheaper than debugging compounded problems later)
 
-## Integration with Other Skills
+## [Integration with Other Skills](#integration-with-other-skills)
 
-### With plan
+### [With plan](#with-plan)
 
 This skill EXECUTES plans created by the `plan` skill:
 
 1.  User requirements → plan → implementation plan
 2.  Implementation plan → subagent-driven-development → working code
 
-### With test-driven-development
+### [With test-driven-development](#with-test-driven-development)
 
 Implementer subagents should follow TDD:
 
@@ -295,11 +295,11 @@ Implementer subagents should follow TDD:
 
 Include TDD instructions in every implementer context.
 
-### With requesting-code-review
+### [With requesting-code-review](#with-requesting-code-review)
 
 The two-stage review process IS the code review. For final integration review, use the requesting-code-review skill's review dimensions.
 
-### With systematic-debugging
+### [With systematic-debugging](#with-systematic-debugging)
 
 If a subagent encounters bugs during implementation:
 
@@ -308,9 +308,9 @@ If a subagent encounters bugs during implementation:
 3.  Write regression test
 4.  Resume implementation
 
-## Example Workflow
+## [Example Workflow](#example-workflow)
 
-``` text
+``` min-w-full
 [Read plan: docs/plans/auth-feature.md]
 [Create todo list with 5 tasks]
 
@@ -355,9 +355,9 @@ If a subagent encounters bugs during implementation:
 [Done!]
 ```
 
-## Remember
+## [Remember](#remember)
 
-``` text
+``` min-w-full
 Fresh subagent per task
 Two-stage review every time
 Spec compliance FIRST
@@ -368,7 +368,7 @@ Catch issues early
 
 **Quality is not an accident. It's the result of systematic process.**
 
-## Further reading (load when relevant)
+## [Further reading (load when relevant)](#further-reading-load-when-relevant)
 
 When the orchestration involves significant context usage, long review loops, or complex validation checkpoints, load these references for the specific discipline:
 

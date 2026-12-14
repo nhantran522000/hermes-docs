@@ -1,14 +1,14 @@
 ---
-source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-hermes-agent-skill-authoring"
-title: "Hermes Agent Skill Authoring"
-last_crawled: 2026-12-06
+source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/software-development/software-development-hermes-agent-skill-authoring"
+title: "[Hermes Agent Skill Authoring](#hermes-agent-skill-authoring)"
+last_crawled: 2026-12-14
 ---
 
-# Hermes Agent Skill Authoring
+# [Hermes Agent Skill Authoring](#hermes-agent-skill-authoring)
 
 Author in-repo SKILL.md files: frontmatter and structure.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -21,15 +21,15 @@ Author in-repo SKILL.md files: frontmatter and structure.
 | Tags | `skills`, `authoring`, `hermes-agent`, `conventions`, `skill-md` |
 | Related skills | [`requesting-code-review`](software-development-requesting-code-review.md) |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# Authoring Hermes-Agent Skills (in-repo)
+# [Authoring Hermes-Agent Skills (in-repo)](#authoring-hermes-agent-skills-in-repo)
 
-## Overview
+## [Overview](#overview)
 
 There are two places a SKILL.md can live:
 
@@ -38,14 +38,14 @@ There are two places a SKILL.md can live:
 
 In-repo skills must meet the repo's **hardline authoring standards** (see AGENTS.md, "Skill authoring standards (HARDLINE)" — that section is the source of truth; this skill is the operational walkthrough). Reviewers reject PRs that violate them, so meeting them up front is cheaper than a salvage pass later.
 
-## When to Use
+## [When to Use](#when-to-use)
 
 - User asks you to add a skill "in this branch / repo / commit"
 - You're committing a reusable workflow that should ship with hermes-agent
 - You're editing an existing skill under `skills/` or `optional-skills/` (use `patch` for small edits, `write_file` for rewrites; `skill_manage` still works for patch on in-repo skills, but not for `create`)
 - Don't use for: personal skills in `~/.hermes/skills/` (just use `skill_manage`)
 
-## Decide the Tier First: Bundled vs Optional
+## [Decide the Tier First: Bundled vs Optional](#decide-the-tier-first-bundled-vs-optional)
 
 - **Bundled (`skills/<category>/`)** — daily-driver behavior, broadly useful across many user types, low footprint. Hard bar: you can say "a user will load this in 5+ sessions per month" with a straight face.
 - **Optional (`optional-skills/<category>/`)** — niche, vertical-specific (blockchain, gaming, finance, one app), recurring-job/task skills, or anything heavy. Installed via `hermes skills install official/<category>/<skill>`.
@@ -56,7 +56,7 @@ Pick the category by what the tool IS, not what it feels like (an AI-agent CLI g
 
 **No router / index / hub skills.** A skill whose core content is a routing table pointing at sibling skills adds an indirection hop and duplicates the siblings' own `When to Use` triggers. If the skill would be empty without "load skill X instead" pointers, don't write it — the catalog and each sibling's triggers already do that job.
 
-## Required Frontmatter
+## [Required Frontmatter](#required-frontmatter)
 
 Validator source of truth: `tools/skill_manager_tool.py::_validate_frontmatter`. Validator hard requirements:
 
@@ -69,7 +69,7 @@ Validator source of truth: `tools/skill_manager_tool.py::_validate_frontmatter`.
 
 Repo-standard shape (all fields expected, even where the validator doesn't enforce them):
 
-``` yaml
+``` min-w-full
 ---
 name: my-skill-name               # lowercase, hyphens, ≤64 chars (MAX_NAME_LENGTH)
 description: Concise capability statement, under sixty chars.
@@ -84,7 +84,7 @@ metadata:
 ---
 ```
 
-### `description` rules (HARDLINE — the validator's 1024 is NOT the standard)
+### [`description` rules (HARDLINE — the validator's 1024 is NOT the standard)](#description-rules-hardline--the-validators-1024-is-not-the-standard)
 
 - **≤ 60 characters.** One sentence. Ends with a period.
 - State the capability, not the implementation, and don't repeat the skill name or its category name (the index prints the category above the skill).
@@ -94,18 +94,18 @@ metadata:
 
 Good: `Track named companies for material news with cited digests.` Bad: `Use when a user asks to monitor named competitors or companies for product launches, pricing changes, funding, ...` (240 chars — rejected in review)
 
-### `author` rules
+### [`author` rules](#author-rules)
 
 - Credit the **human first**, then "Hermes Agent" as secondary collaborator: `Ben Barclay (benbarclay), Hermes Agent`.
 - Never `author: Hermes Agent` alone for contributed skills — credit the human, not the tool, even (especially) when an agent drafted the text.
 - Maintainer-authored skills: `Teknium (teknium1), Hermes Agent`.
 
-### `related_skills` rules
+### [`related_skills` rules](#related_skills-rules)
 
 - Every entry must resolve to an existing **in-repo** skill in the same tree state as your PR. Do not reference skills that were only planned, live in another PR, or exist only in `~/.hermes/skills/`.
 - Verify each entry: `search_files(pattern='<name>', target='files', path='skills')` (and `optional-skills/`).
 
-## Platform Gating: audit, don't trust
+## [Platform Gating: audit, don't trust](#platform-gating-audit-dont-trust)
 
 `platforms:` gates loading by host OS. Set it from what the skill's prose and scripts actually invoke:
 
@@ -118,15 +118,15 @@ Good: `Track named companies for material news with cited digests.` Bad: `Use wh
 
 POSIX-only signals to search for in `scripts/`: `fcntl`, `termios`, `pty`, `os.fork`, `os.killpg`, `signal.SIGKILL`, `os.kill(pid, 0)` liveness checks, hardcoded `/tmp` `/proc` `/etc`. Default posture: fix cross-platform first (`tempfile.gettempdir()`, `pathlib.Path`, `psutil.pid_exists`); gate narrower only when the dependency is genuinely platform-bound, and say why in `## Pitfalls`.
 
-## Size Limits
+## [Size Limits](#size-limits)
 
 - Full SKILL.md: ≤ 100,000 chars enforced (`MAX_SKILL_CONTENT_CHARS`), but target **~100 lines for a simple skill, ~200 for a complex one**. Peer skills sit at 8-14k chars.
 - Bulky or branch-specific material goes in `references/*.md`, `templates/`, or `scripts/` — pointed to from SKILL.md, not inlined.
 - Don't expect the model to inline-write parsers or non-trivial logic every call — ship a helper script in `scripts/` and reference it by path.
 
-## Body Structure (modern section order)
+## [Body Structure (modern section order)](#body-structure-modern-section-order)
 
-``` text
+``` min-w-full
 # <Skill> Skill
 2-3 sentence intro: what it does, what it doesn't do, dependency stance.
 
@@ -141,15 +141,15 @@ POSIX-only signals to search for in `scripts/`: `fcntl`, `termios`, `pty`, `os.f
 
 Not every section applies to every skill (a pure-procedure task skill may have no Quick Reference), but When to Use + actionable body + Pitfalls + Verification are the minimum. Cut marketing intros, "Setup Check" no-ops, and re-explanations of env vars already in Prerequisites.
 
-### Reference Hermes tools, not raw shell
+### [Reference Hermes tools, not raw shell](#reference-hermes-tools-not-raw-shell)
 
 When the skill needs a capability, name the proper Hermes tool in backticks: `terminal`, `read_file`, `write_file`, `patch`, `search_files`, `web_search`, `web_extract`, `browser_exec`, `vision_analyze`, `delegate_task`, `cronjob`. Do NOT name shell utilities the agent already has wrapped (`grep` → `search_files`, `cat` → `read_file`, `sed`/`awk` → `patch`, `find`/`ls` → `search_files target='files'`). A CLI-wrapper skill should frame invocations as `terminal(command="{tool} ...", timeout=...)` — bare shell prose ("run `foo --version`") is a review-blocking non-conformance. If the skill depends on an MCP server, name it and document setup in Prerequisites.
 
-### Never use machine-local paths
+### [Never use machine-local paths](#never-use-machine-local-paths)
 
 Write repo-relative paths (`skills/...`, `tools/skill_manager_tool.py`). A `/home/<you>/...` path baked into a committed skill breaks for every other user and is an instant review flag.
 
-## Writing Quality Principles
+## [Writing Quality Principles](#writing-quality-principles)
 
 A skill exists to make the agent's process more predictable — the agent reliably follows the same useful discipline.
 
@@ -160,19 +160,20 @@ A skill exists to make the agent's process more predictable — the agent reliab
 5.  **Use strong leading words** ("tight loop," "root cause," "regression test") over long repeated explanations.
 6.  **Prune duplication and no-ops.** "Be careful" and "use best practices" don't change model behavior — replace with a checkable criterion or delete.
 
-## Tests and Docs (required for repo skills)
+## [Tests and Docs (required for repo skills)](#tests-and-docs-required-for-repo-skills)
 
 1.  **Tests** live at `tests/skills/test_<skill>_skill.py` — stdlib + pytest + `unittest.mock` only, no live network. Run via `scripts/run_tests.sh tests/skills/test_<skill>_skill.py -q`. (The generic `tests/tools/test_skill_manager_tool.py` passing proves nothing about YOUR skill.)
-2.  **Docs regen:** run `python website/scripts/generate-skill-docs.py`, then apply scope discipline — the generator rewrites EVERY auto-gen page. `git checkout --` everything that isn't yours; the final diff must show only your SKILL.md, your one per-skill docs page, a one-line catalog row, and a one-line `website/sidebars.ts` insertion (verify with `search_files(pattern='<your-slug>', path='website/sidebars.ts')` — exactly one hit, or the page is an orphan).
+2.  **Docs regen:** run `python apps/docs/scripts/generate-skill-docs.py`, then apply scope discipline — the generator rewrites EVERY auto-gen page. `git checkout --` everything that isn't yours; the final diff must show only your SKILL.md, your one per-skill docs page, a one-line catalog row, and a one-line `apps/docs/src/lib/navigation-data.ts` insertion (verify with `search_files(pattern='<your-slug>', path='apps/docs/src/lib/navigation-data.ts')` — exactly one hit, or the page is an orphan).
 3.  **`.env.example`** (only if the skill needs new env vars): one clearly delimited commented block; touch nothing else in the file.
 
-## Workflow
+## [Workflow](#workflow)
 
 1.  **Survey peers** in the target category with `search_files(target='files')` and read 2-3 peer SKILL.md files to match tone and structure. Prefer extending an existing skill over creating a narrow sibling.
 2.  **Decide tier and category** (see above). When in doubt, optional — and ask before pushing rather than defaulting.
 3.  **Draft** with `write_file` to `skills/<category>/<name>/SKILL.md` (or `optional-skills/...`).
 4.  **Validate locally**:
-    ``` python
+
+    ``` min-w-full
     import re, pathlib
     from ruamel.yaml import YAML
     content = pathlib.Path("skills/<category>/<name>/SKILL.md").read_text()
@@ -191,14 +192,14 @@ A skill exists to make the agent's process more predictable — the agent reliab
 6.  **Git add + commit** on the active branch; open a PR.
 7.  **Note:** the CURRENT session's skill loader is cached — `skill_view` / `skills_list` will not see the new skill until a new session. This is expected, not a bug.
 
-## Editing Existing In-Repo Skills
+## [Editing Existing In-Repo Skills](#editing-existing-in-repo-skills)
 
 - **Small fix:** `skill_manage(action='patch', ...)` works on in-repo skills, as does `patch`.
 - **Major rewrite:** `write_file` the whole SKILL.md.
 - **Supporting files:** `write_file` to `references/`, `templates/`, or `scripts/` under the skill dir.
 - **Always commit** — in-repo skills are source, not runtime state. Re-run the docs generator when frontmatter changed.
 
-## Common Pitfalls
+## [Common Pitfalls](#common-pitfalls)
 
 1.  **Using `skill_manage(action='create')` for an in-repo skill.** It writes to `~/.hermes/skills/`, not the repo tree. Use `write_file`.
 2.  **Trusting the validator's limits as the standard.** The validator allows 1024-char descriptions; review rejects anything over 60. The validator doesn't check `platforms:`, author format, tests, or docs — review does.
@@ -211,7 +212,7 @@ A skill exists to make the agent's process more predictable — the agent reliab
 9.  **Expecting the current session to see the new skill.** The loader is initialized at session start.
 10. **Letting skills accumulate sediment.** When adding a rule, remove the old wording it replaces.
 
-## Verification Checklist
+## [Verification Checklist](#verification-checklist)
 
 - [ ] Tier decided deliberately (bundled bar: 5+ sessions/month; else `optional-skills/`)
 - [ ] File at `skills/<category>/<name>/SKILL.md` or `optional-skills/<category>/<name>/SKILL.md`

@@ -1,20 +1,20 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mlops/mlops-training-trl-fine-tuning"
-title: "Optional Skills Catalog"
-last_crawled: 2026-12-06
+title: "[Optional Skills Catalog](#optional-skills-catalog)"
+last_crawled: 2026-12-14
 ---
 
-# Optional Skills Catalog
+# [Optional Skills Catalog](#optional-skills-catalog)
 
 Optional skills ship with hermes-agent under `optional-skills/` but are **not active by default**. Install them explicitly:
 
-``` bash
+``` min-w-full
 hermes skills install official/<category>/<skill>
 ```
 
 For example:
 
-``` bash
+``` min-w-full
 hermes skills install official/blockchain/solana
 hermes skills install official/mlops/flash-attention
 ```
@@ -23,11 +23,11 @@ Each skill below links to a dedicated page with its full definition, setup, and 
 
 To uninstall:
 
-``` bash
+``` min-w-full
 hermes skills uninstall <skill-name>
 ```
 
-## autonomous-ai-agents
+## [autonomous-ai-agents](#autonomous-ai-agents)
 
 | Skill | Description |
 |----|----|
@@ -39,7 +39,7 @@ hermes skills uninstall <skill-name>
 | [**opencode**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-opencode) | Delegate coding to OpenCode CLI (features, PR review). |
 | [**openhands**](../autonomous-ai-agents/autonomous-ai-agents-openhands.md) | Delegate coding to OpenHands CLI (model-agnostic, LiteLLM). |
 
-## blockchain
+## [blockchain](#blockchain)
 
 | Skill | Description |
 |----|----|
@@ -47,13 +47,13 @@ hermes skills uninstall <skill-name>
 | [**hyperliquid**](../blockchain/blockchain-hyperliquid.md) | Hyperliquid market data, account history, trade review. |
 | [**solana**](../blockchain/blockchain-solana.md) | Query Solana wallets, tokens, txs, and NFTs in USD. |
 
-## communication
+## [communication](#communication)
 
 | Skill | Description |
 |----|----|
 | [**one-three-one-rule**](../communication/communication-one-three-one-rule.md) | 1-3-1 decision briefs: problem, three options, one pick. |
 
-## creative
+## [creative](#creative)
 
 | Skill | Description |
 |----|----|
@@ -89,13 +89,13 @@ hermes skills uninstall <skill-name>
 | [**tldraw-offline**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-tldraw-offline) | Drive and script tldraw offline canvases with an agent. |
 | [**unreal-mcp**](../creative/creative-unreal-mcp.md) | Automate Unreal Engine editor scenes, actors, and renders. |
 
-## data-science
+## [data-science](#data-science)
 
 | Skill | Description |
 |----|----|
 | [**jupyter-notebook**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/data-science/data-science-jupyter-notebook) | Iterative Python via live Jupyter kernel (hamelnb). |
 
-## devops
+## [devops](#devops)
 
 | Skill | Description |
 |----|----|
@@ -107,19 +107,19 @@ hermes skills uninstall <skill-name>
 | [**setup-wizard-generator**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/devops/devops-setup-wizard-generator) | Generate a bash wizard guiding a human through manual setup. |
 | [**watchers**](../devops/devops-watchers.md) | Poll RSS, JSON APIs, and GitHub with watermark dedup. |
 
-## dogfood
+## [dogfood](#dogfood)
 
 | Skill | Description |
 |----|----|
 | [**adversarial-ux-test**](../dogfood/dogfood-adversarial-ux-test.md) | Roleplay a hostile user to find and triage UX pain points. |
 
-## email
+## [email](#email)
 
 | Skill | Description |
 |----|----|
 | [**agentmail**](../email/email-agentmail.md) | Use when an agent needs AgentMail CLI email inboxes. |
 
-## finance
+## [finance](#finance)
 
 | Skill | Description |
 |----|----|
@@ -133,21 +133,21 @@ hermes skills uninstall <skill-name>
 | [**pptx-author**](../finance/finance-pptx-author.md) | Build PowerPoint decks headless with python-pptx. |
 | [**stocks**](../finance/finance-stocks.md) | Stock quotes, history, search, compare, crypto via Yahoo. |
 
-## gaming
+## [gaming](#gaming)
 
 | Skill | Description |
 |----|----|
 | [**minecraft-modpack-server**](../gaming/gaming-minecraft-modpack-server.md) | Host modded Minecraft servers (CurseForge, Modrinth). |
 | [**pokemon-player**](../gaming/gaming-pokemon-player.md) | Play Pokemon via headless emulator + RAM reads. |
 
-## health
+## [health](#health)
 
 | Skill | Description |
 |----|----|
 | [**fitness-nutrition**](../health/health-fitness-nutrition.md) | Workout planning, macros, and body metrics via wger/USDA. |
 | [**neuroskill-bci**](../health/health-neuroskill-bci.md) | Use live BCI cognitive and mood state from NeuroSkill. |
 
-## mcp
+## [mcp](#mcp)
 
 | Skill | Description |
 |----|----|
@@ -155,14 +155,14 @@ hermes skills uninstall <skill-name>
 | [**mcp-oauth-remote-gateway**](../mcp/mcp-mcp-oauth-remote-gateway.md) | Manual OAuth for remote MCP servers on headless gateways. |
 | [**mcporter**](../mcp/mcp-mcporter.md) | List, auth, and call MCP servers/tools from the terminal. |
 
-## media
+## [media](#media)
 
 | Skill | Description |
 |----|----|
 | [**gif-search**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/media/media-gif-search) | Search/download GIFs from Tenor via curl + jq. |
 | [**songsee**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/media/media-songsee) | Audio spectrograms/features (mel, chroma, MFCC) via CLI. |
 
-## mlops
+## [mlops](#mlops)
 
 | Skill | Description |
 |----|----|
@@ -190,20 +190,21 @@ hermes skills uninstall <skill-name>
 | [**torchtitan**](mlops-torchtitan.md) | Pretrain LLMs at scale with PyTorch 4D parallelism. |
 | [**unsloth**](mlops-training-unsloth.md) | Unsloth: 2-5x faster LoRA/QLoRA fine-tuning, less VRAM. |
 
-## payments
+## [payments](#payments)
 
 | Skill | Description |
 |----|----|
 | [**stripe-link-cli**](../payments/payments-stripe-link-cli.md) | Agent payments via Stripe Link — cards, SPT, approvals. |
 | [**stripe-projects**](../payments/payments-stripe-projects.md) | Provision SaaS services + sync creds via Stripe Projects. |
 
-## productivity
+## [productivity](#productivity)
 
 | Skill | Description |
 |----|----|
 | [**box**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-box) | Box manages cloud files, sharing, search, and metadata. |
 | [**canvas**](../productivity/productivity-canvas.md) | Fetch Canvas LMS courses and assignments via API token. |
 | [**decision-questionnaire**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-decision-questionnaire) | Turn an unanswerable decision into a questionnaire doc. |
+| [**google-workspace**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-google-workspace) | Gmail, Calendar, Drive, Docs, Sheets via gws CLI or Python. |
 | [**here-now**](../productivity/productivity-here-now.md) | Publish sites to {slug}.here.now and store files in Drives. |
 | [**live-dashboard**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-live-dashboard) | Build self-updating dashboards from live sources. |
 | [**memento-flashcards**](../productivity/productivity-memento-flashcards.md) | Spaced-repetition flashcards: create, review, quiz, export. |
@@ -212,7 +213,7 @@ hermes skills uninstall <skill-name>
 | [**siyuan**](../productivity/productivity-siyuan.md) | Query and edit a SiYuan knowledge base via its API. |
 | [**telephony**](../productivity/productivity-telephony.md) | Provision Twilio numbers, SMS/MMS, and AI outbound calls. |
 
-## research
+## [research](#research)
 
 | Skill | Description |
 |----|----|
@@ -230,7 +231,7 @@ hermes skills uninstall <skill-name>
 | [**rss-feeds**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-rss-feeds) | Read RSS, Atom, JSON feeds; discover feeds behind a page. |
 | [**scrapling**](../research/research-scrapling.md) | Scrape sites with stealth browsing and Cloudflare bypass. |
 
-## security
+## [security](#security)
 
 | Skill | Description |
 |----|----|
@@ -241,19 +242,19 @@ hermes skills uninstall <skill-name>
 | [**unbroker**](../security/security-unbroker.md) | Remove your info from data-broker sites, by name or phone. |
 | [**web-pentest**](../security/security-web-pentest.md) | Authorized web pentest: recon, proof-based exploits, report. |
 
-## smart-home
+## [smart-home](#smart-home)
 
 | Skill | Description |
 |----|----|
 | [**openhue**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/smart-home/smart-home-openhue) | Control Philips Hue lights, scenes, rooms via OpenHue CLI. |
 
-## social-media
+## [social-media](#social-media)
 
 | Skill | Description |
 |----|----|
 | [**reddit-reading**](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/social-media/social-media-reddit-reading) | Read Reddit: subreddits, search, threads, users. No browser. |
 
-## software-development
+## [software-development](#software-development)
 
 | Skill | Description |
 |----|----|
@@ -268,7 +269,7 @@ hermes skills uninstall <skill-name>
 | [**rest-graphql-debug**](../software-development/software-development-rest-graphql-debug.md) | Debug REST/GraphQL APIs: status codes, auth, schemas, repro. |
 | [**subagent-driven-development**](../software-development/software-development-subagent-driven-development.md) | Execute plans via delegate_task subagents (2-stage review). |
 
-## web-development
+## [web-development](#web-development)
 
 | Skill | Description |
 |----|----|
@@ -280,7 +281,7 @@ hermes skills uninstall <skill-name>
 
 ------------------------------------------------------------------------
 
-## Contributing Optional Skills
+## [Contributing Optional Skills](#contributing-optional-skills)
 
 To add a new optional skill to the repository:
 

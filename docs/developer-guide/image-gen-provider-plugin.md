@@ -1,10 +1,10 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/image-gen-provider-plugin"
-title: "Building an Image Generation Provider Plugin"
-last_crawled: 2026-12-06
+title: "[Building an Image Generation Provider Plugin](#building-an-image-generation-provider-plugin)"
+last_crawled: 2026-12-14
 ---
 
-# Building an Image Generation Provider Plugin
+# [Building an Image Generation Provider Plugin](#building-an-image-generation-provider-plugin)
 
 Image-gen provider plugins register a backend that services every `image_generate` tool call — DALL·E, gpt-image, Grok, Flux, Imagen, Stable Diffusion, fal, Replicate, a local ComfyUI rig, anything. Built-in providers (OpenAI, OpenAI-Codex, xAI, FAL, Krea, DeepInfra, OpenRouter, Meta Model API) all ship as plugins. You can add a new one, or override a bundled one, by dropping a directory into `plugins/image_gen/<name>/`.
 
@@ -12,7 +12,7 @@ tip
 
 Image-gen is one of several **backend plugins** Hermes supports. The others (with more specialized ABCs) are [Memory Provider Plugins](memory-provider-plugin.md), [Context Engine Plugins](context-engine-plugin.md), and [Model Provider Plugins](model-provider-plugin.md). General tool/hook/CLI plugins live in [Build a Hermes Plugin](plugins.md).
 
-## How discovery works
+## [How discovery works](#how-discovery-works)
 
 Hermes scans for image-gen backends in three places:
 
@@ -24,9 +24,9 @@ Each plugin's `register(ctx)` function calls `ctx.register_image_gen_provider(..
 
 The `image_generate` tool wrapper asks the registry for the active provider and dispatches there. If no provider is registered, the tool surfaces a helpful error pointing at `hermes tools`.
 
-## Directory structure
+## [Directory structure](#directory-structure)
 
-``` text
+``` min-w-full
 plugins/image_gen/my-backend/
 ├── __init__.py      # ImageGenProvider subclass + register()
 └── plugin.yaml      # Manifest with kind: backend
@@ -34,11 +34,11 @@ plugins/image_gen/my-backend/
 
 A bundled plugin is complete at this point. User plugins at `~/.hermes/plugins/image_gen/<name>/` need to be added to `plugins.enabled` in `config.yaml` (or run `hermes plugins enable <name>`).
 
-## The ImageGenProvider ABC
+## [The ImageGenProvider ABC](#the-imagegenprovider-abc)
 
 Subclass `agent.image_gen_provider.ImageGenProvider`. The only required members are the `name` property and the `generate()` method — everything else has sane defaults:
 
-``` python
+``` min-w-full
 # plugins/image_gen/my-backend/__init__.py
 from typing import Any, Dict, List, Optional
 import os
@@ -210,9 +210,9 @@ def register(ctx) -> None:
     ctx.register_image_gen_provider(MyBackendImageGenProvider())
 ```
 
-## plugin.yaml
+## [plugin.yaml](#pluginyaml)
 
-``` yaml
+``` min-w-full
 name: my-backend
 version: 1.0.0
 description: My image backend — text-to-image via My Backend SDK
@@ -224,7 +224,7 @@ requires_env:
 
 `kind: backend` is what routes the plugin to the image-gen registration path. `requires_env` is prompted during `hermes plugins install`.
 
-## ABC reference
+## [ABC reference](#abc-reference)
 
 Full contract in `agent/image_gen_provider.py`. The methods you'll typically override:
 
@@ -238,13 +238,13 @@ Full contract in `agent/image_gen_provider.py`. The methods you'll typically ove
 | `get_setup_schema()` | — | minimal | Picker metadata + env-var prompts |
 | `generate(prompt, aspect_ratio, **kwargs)` | ✅ | — | The call |
 
-## Response format
+## [Response format](#response-format)
 
 `generate()` must return a dict built via `success_response()` or `error_response()`. Both live in `agent/image_gen_provider.py`.
 
 **Success:**
 
-``` python
+``` min-w-full
 success_response(
     image=<url-or-absolute-path>,
     model=<model-id>,
@@ -257,7 +257,7 @@ success_response(
 
 **Error:**
 
-``` python
+``` min-w-full
 error_response(
     error="human-readable message",
     error_type="provider_error" | "invalid_input" | "<exception class name>",
@@ -270,17 +270,17 @@ error_response(
 
 The tool wrapper JSON-serializes the dict and hands it to the LLM. Errors are surfaced as the tool result; the LLM decides how to explain them to the user.
 
-## Handling base64 vs URL output
+## [Handling base64 vs URL output](#handling-base64-vs-url-output)
 
 Some backends return image URLs (fal, Replicate); others return base64 payloads (OpenAI gpt-image-2). For the base64 case, use `save_b64_image()` — it writes to `$HERMES_HOME/cache/images/<prefix>_<timestamp>_<uuid>.<ext>` and returns the absolute `Path`. Pass that path (as `str`) as `image=` in `success_response()`. Gateway delivery (Telegram photo bubble, Discord attachment) recognizes both URLs and absolute paths.
 
-## User overrides
+## [User overrides](#user-overrides)
 
 Drop a user plugin at `~/.hermes/plugins/image_gen/<name>/` with the same `name` property as a bundled one and enable it via `hermes plugins enable <name>` — the registry is last-writer-wins, so your version replaces the built-in. Useful for pointing an `openai` plugin at a private proxy, or swapping in a custom model catalog.
 
-## Testing
+## [Testing](#testing)
 
-``` bash
+``` min-w-full
 export HERMES_HOME=$HOME/.hermes/cache/scratch/hermes-imggen-test
 mkdir -p $HERMES_HOME/plugins/image_gen/my-backend
 # …copy __init__.py + plugin.yaml into that dir…
@@ -297,15 +297,15 @@ hermes -z "Generate an image of a corgi in a spacesuit"
 
 Or interactively: `hermes tools` → "Image Generation" → select `my-backend` → enter API key if prompted.
 
-## Reference implementations
+## [Reference implementations](#reference-implementations)
 
 - **`plugins/image_gen/openai/__init__.py`** — gpt-image-2 at low/medium/high tiers as three virtual model IDs sharing one API model with different `quality` params. Good example of tiered models under a single backend + config.yaml precedence chain.
 - **`plugins/image_gen/xai/__init__.py`** — Grok Imagine via xAI. Different shape (URL output, simpler catalog).
 - **`plugins/image_gen/openai-codex/__init__.py`** — same catalog as `openai`, but authenticated with the ChatGPT/Codex OAuth token and posted with plain `httpx` to the Codex backend's native `images/generations` / `images/edits` endpoints. Good example of a provider that fetches remote source images client-side and inlines them as data URLs, and that reports backend-returned metadata separately from the request.
 
-## Distribute via pip
+## [Distribute via pip](#distribute-via-pip)
 
-``` toml
+``` min-w-full
 # pyproject.toml
 [project.entry-points."hermes_agent.plugins"]
 my-backend-imggen = "my_backend_imggen_package"
@@ -313,7 +313,7 @@ my-backend-imggen = "my_backend_imggen_package"
 
 `my_backend_imggen_package` must expose a top-level `register` function. See [Distribute via pip](plugins.md#distribute-via-pip) in the general plugin guide for the full setup.
 
-## Related pages
+## [Related pages](#related-pages)
 
 - [Image Generation](../user-guide/features/image-generation.md) — user-facing feature documentation
 - [Plugins overview](../user-guide/features/plugins.md) — all plugin types at a glance

@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mlops/mlops-peft"
-title: "Peft"
-last_crawled: 2026-12-06
+title: "[Peft](#peft)"
+last_crawled: 2026-12-14
 ---
 
-# Peft
+# [Peft](#peft)
 
 Fine-tune large LLMs with LoRA on limited GPU memory.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -21,17 +21,17 @@ Fine-tune large LLMs with LoRA on limited GPU memory.
 | Platforms | linux, macos, windows |
 | Tags | `Fine-Tuning`, `PEFT`, `LoRA`, `QLoRA`, `Parameter-Efficient`, `Adapters`, `Low-Rank`, `Memory Optimization`, `Multi-Adapter` |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# PEFT (Parameter-Efficient Fine-Tuning)
+# [PEFT (Parameter-Efficient Fine-Tuning)](#peft-parameter-efficient-fine-tuning)
 
 Fine-tune LLMs by training \<1% of parameters using LoRA, QLoRA, and 25+ adapter methods.
 
-## When to use PEFT
+## [When to use PEFT](#when-to-use-peft)
 
 **Use PEFT/LoRA when:**
 
@@ -52,11 +52,11 @@ Fine-tune LLMs by training \<1% of parameters using LoRA, QLoRA, and 25+ adapter
 - Need maximum quality and have compute budget
 - Significant domain shift requires updating all weights
 
-## Quick start
+## [Quick start](#quick-start)
 
-### Installation
+### [Installation](#installation)
 
-``` bash
+``` min-w-full
 # Basic installation
 pip install peft
 
@@ -67,9 +67,9 @@ pip install peft bitsandbytes
 pip install peft transformers accelerate bitsandbytes datasets
 ```
 
-### LoRA fine-tuning (standard)
+### [LoRA fine-tuning (standard)](#lora-fine-tuning-standard)
 
-``` python
+``` min-w-full
 from transformers import AutoModelForCausalLM, AutoTokenizer, TrainingArguments, Trainer
 from peft import get_peft_model, LoraConfig, TaskType
 from datasets import load_dataset
@@ -131,9 +131,9 @@ trainer.train()
 model.save_pretrained("./lora-llama-adapter")
 ```
 
-### QLoRA fine-tuning (memory-efficient)
+### [QLoRA fine-tuning (memory-efficient)](#qlora-fine-tuning-memory-efficient)
 
-``` python
+``` min-w-full
 from transformers import AutoModelForCausalLM, BitsAndBytesConfig
 from peft import get_peft_model, LoraConfig, prepare_model_for_kbit_training
 
@@ -169,9 +169,9 @@ model = get_peft_model(model, lora_config)
 # 70B model now fits on single 24GB GPU!
 ```
 
-## LoRA parameter selection
+## [LoRA parameter selection](#lora-parameter-selection)
 
-### Rank (r) - capacity vs efficiency
+### [Rank (r) - capacity vs efficiency](#rank-r---capacity-vs-efficiency)
 
 | Rank   | Trainable Params | Memory  | Quality | Use Case                       |
 |--------|------------------|---------|---------|--------------------------------|
@@ -181,18 +181,18 @@ model = get_peft_model(model, lora_config)
 | 32     | ~27M             | Higher  | High    | Complex tasks                  |
 | 64     | ~54M             | High    | Highest | Domain adaptation, 70B models  |
 
-### Alpha (lora_alpha) - scaling factor
+### [Alpha (lora_alpha) - scaling factor](#alpha-lora_alpha---scaling-factor)
 
-``` python
+``` min-w-full
 # Rule of thumb: alpha = 2 * rank
 LoraConfig(r=16, lora_alpha=32)  # Standard
 LoraConfig(r=16, lora_alpha=16)  # Conservative (lower learning rate effect)
 LoraConfig(r=16, lora_alpha=64)  # Aggressive (higher learning rate effect)
 ```
 
-### Target modules by architecture
+### [Target modules by architecture](#target-modules-by-architecture)
 
-``` python
+``` min-w-full
 # Llama / Mistral / Qwen
 target_modules = ["q_proj", "v_proj", "k_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
 
@@ -209,11 +209,11 @@ target_modules = ["query_key_value", "dense", "dense_h_to_4h", "dense_4h_to_h"]
 target_modules = "all-linear"  # PEFT 0.6.0+
 ```
 
-## Loading and merging adapters
+## [Loading and merging adapters](#loading-and-merging-adapters)
 
-### Load trained adapter
+### [Load trained adapter](#load-trained-adapter)
 
-``` python
+``` min-w-full
 from peft import PeftModel, AutoPeftModelForCausalLM
 from transformers import AutoModelForCausalLM
 
@@ -228,9 +228,9 @@ model = AutoPeftModelForCausalLM.from_pretrained(
 )
 ```
 
-### Merge adapter into base model
+### [Merge adapter into base model](#merge-adapter-into-base-model)
 
-``` python
+``` min-w-full
 # Merge for deployment (no adapter overhead)
 merged_model = model.merge_and_unload()
 
@@ -242,9 +242,9 @@ tokenizer.save_pretrained("./llama-merged")
 merged_model.push_to_hub("username/llama-finetuned")
 ```
 
-### Multi-adapter serving
+### [Multi-adapter serving](#multi-adapter-serving)
 
-``` python
+``` min-w-full
 from peft import PeftModel
 
 # Load base with first adapter
@@ -266,7 +266,7 @@ with model.disable_adapter():
     base_output = model.generate(**inputs)
 ```
 
-## PEFT methods comparison
+## [PEFT methods comparison](#peft-methods-comparison)
 
 | Method        | Trainable % | Memory   | Speed   | Best For                 |
 |---------------|-------------|----------|---------|--------------------------|
@@ -278,9 +278,9 @@ with model.disable_adapter():
 | Prompt Tuning | 0.001%      | Minimal  | Fast    | Simple task adaptation   |
 | P-Tuning v2   | 0.1%        | Low      | Medium  | NLU tasks                |
 
-### IA3 (minimal parameters)
+### [IA3 (minimal parameters)](#ia3-minimal-parameters)
 
-``` python
+``` min-w-full
 from peft import IA3Config
 
 ia3_config = IA3Config(
@@ -291,9 +291,9 @@ model = get_peft_model(model, ia3_config)
 # Trains only 0.01% of parameters!
 ```
 
-### Prefix Tuning
+### [Prefix Tuning](#prefix-tuning)
 
-``` python
+``` min-w-full
 from peft import PrefixTuningConfig
 
 prefix_config = PrefixTuningConfig(
@@ -304,11 +304,11 @@ prefix_config = PrefixTuningConfig(
 model = get_peft_model(model, prefix_config)
 ```
 
-## Integration patterns
+## [Integration patterns](#integration-patterns)
 
-### With TRL (SFTTrainer)
+### [With TRL (SFTTrainer)](#with-trl-sfttrainer)
 
-``` python
+``` min-w-full
 from trl import SFTTrainer, SFTConfig
 from peft import LoraConfig
 
@@ -323,9 +323,9 @@ trainer = SFTTrainer(
 trainer.train()
 ```
 
-### With Axolotl (YAML config)
+### [With Axolotl (YAML config)](#with-axolotl-yaml-config)
 
-``` yaml
+``` min-w-full
 # axolotl config.yaml
 adapter: lora
 lora_r: 16
@@ -339,9 +339,9 @@ lora_target_modules:
 lora_target_linear: true  # Target all linear layers
 ```
 
-### With vLLM (inference)
+### [With vLLM (inference)](#with-vllm-inference)
 
-``` python
+``` min-w-full
 from vllm import LLM
 from vllm.lora.request import LoRARequest
 
@@ -355,9 +355,9 @@ outputs = llm.generate(
 )
 ```
 
-## Performance benchmarks
+## [Performance benchmarks](#performance-benchmarks)
 
-### Memory usage (Llama 3.1 8B)
+### [Memory usage (Llama 3.1 8B)](#memory-usage-llama-31-8b)
 
 | Method           | GPU Memory | Trainable Params |
 |------------------|------------|------------------|
@@ -366,7 +366,7 @@ outputs = llm.generate(
 | QLoRA r=16       | 6 GB       | 14M (0.17%)      |
 | IA3              | 16 GB      | 800K (0.01%)     |
 
-### Training speed (A100 80GB)
+### [Training speed (A100 80GB)](#training-speed-a100-80gb)
 
 | Method  | Tokens/sec | vs Full FT |
 |---------|------------|------------|
@@ -374,18 +374,18 @@ outputs = llm.generate(
 | LoRA    | 3,200      | 1.3x       |
 | QLoRA   | 2,100      | 0.84x      |
 
-### Quality (MMLU benchmark)
+### [Quality (MMLU benchmark)](#quality-mmlu-benchmark)
 
 | Model       | Full FT | LoRA | QLoRA |
 |-------------|---------|------|-------|
 | Llama 2-7B  | 45.3    | 44.8 | 44.1  |
 | Llama 2-13B | 54.8    | 54.2 | 53.5  |
 
-## Common issues
+## [Common issues](#common-issues)
 
-### CUDA OOM during training
+### [CUDA OOM during training](#cuda-oom-during-training)
 
-``` python
+``` min-w-full
 # Solution 1: Enable gradient checkpointing
 model.gradient_checkpointing_enable()
 
@@ -400,9 +400,9 @@ from transformers import BitsAndBytesConfig
 bnb_config = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4")
 ```
 
-### Adapter not applying
+### [Adapter not applying](#adapter-not-applying)
 
-``` python
+``` min-w-full
 # Verify adapter is active
 print(model.active_adapters)  # Should show adapter name
 
@@ -413,9 +413,9 @@ model.print_trainable_parameters()
 model.train()
 ```
 
-### Quality degradation
+### [Quality degradation](#quality-degradation)
 
-``` python
+``` min-w-full
 # Increase rank
 LoraConfig(r=32, lora_alpha=64)
 
@@ -429,7 +429,7 @@ TrainingArguments(num_train_epochs=5)
 TrainingArguments(learning_rate=1e-4)
 ```
 
-## Best practices
+## [Best practices](#best-practices)
 
 1.  **Start with r=8-16**, increase if quality insufficient
 2.  **Use alpha = 2 \* rank** as starting point
@@ -439,12 +439,12 @@ TrainingArguments(learning_rate=1e-4)
 6.  **Evaluate on held-out data** before merging
 7.  **Use QLoRA for 70B+ models** on consumer hardware
 
-## References
+## [References](#references)
 
 - **[Advanced Usage](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/peft/references/advanced-usage.md)** - DoRA, LoftQ, rank stabilization, custom modules
 - **[Troubleshooting](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/peft/references/troubleshooting.md)** - Common errors, debugging, optimization
 
-## Resources
+## [Resources](#resources)
 
 - **GitHub**: [https://github.com/huggingface/peft](https://github.com/huggingface/peft)
 - **Docs**: [https://huggingface.co/docs/peft](https://huggingface.co/docs/peft)

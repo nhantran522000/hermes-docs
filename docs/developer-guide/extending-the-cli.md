@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/extending-the-cli"
-title: "Extending the CLI"
-last_crawled: 2026-12-06
+title: "[Extending the CLI](#extending-the-cli)"
+last_crawled: 2026-12-14
 ---
 
-# Extending the CLI
+# [Extending the CLI](#extending-the-cli)
 
 Hermes exposes protected extension hooks on `HermesCLI` so wrapper CLIs can add widgets, keybindings, and layout customizations without overriding the `run()` method or the TUI construction in `hermes_cli/cli_tui_mixin.py` (where these hooks are defined; `HermesCLI` in `cli.py` mixes it in). This keeps your extension decoupled from internal changes.
 
-## Extension points
+## [Extension points](#extension-points)
 
 There are five extension seams available:
 
@@ -22,9 +22,9 @@ There are five extension seams available:
 
 The first three are new protected hooks. The last two already existed.
 
-## Quick start: a wrapper CLI
+## [Quick start: a wrapper CLI](#quick-start-a-wrapper-cli)
 
-``` python
+``` min-w-full
 #!/usr/bin/env python3
 """my_cli.py — Example wrapper CLI that extends Hermes."""
 
@@ -73,25 +73,25 @@ if __name__ == "__main__":
 
 Run it from your source checkout after selecting an isolated development home with the [PM developer workflow](https://hermes-agent.nousresearch.com/docs/reference/package-management#developer-workflow):
 
-``` bash
+``` min-w-full
 source ./activate
 python my_cli.py
 ```
 
-## Hook reference
+## [Hook reference](#hook-reference)
 
-### `_get_extra_tui_widgets()`
+### [`_get_extra_tui_widgets()`](#_get_extra_tui_widgets)
 
 Returns a list of prompt_toolkit widgets to insert into the TUI layout. Widgets appear **between the spacer and the status bar** — above the input area but below the main output.
 
-``` python
+``` min-w-full
 def _get_extra_tui_widgets(self) -> list:
     return []  # default: no extra widgets
 ```
 
 Each widget should be a prompt_toolkit container (e.g., `Window`, `ConditionalContainer`, `HSplit`). Use `ConditionalContainer` or `filter=Condition(...)` to make widgets toggleable.
 
-``` python
+``` min-w-full
 from prompt_toolkit.layout import ConditionalContainer, Window, FormattedTextControl
 from prompt_toolkit.filters import Condition
 
@@ -104,11 +104,11 @@ def _get_extra_tui_widgets(self):
     ]
 ```
 
-### `_register_extra_tui_keybindings(kb, *, input_area)`
+### [`_register_extra_tui_keybindings(kb, *, input_area)`](#_register_extra_tui_keybindingskb--input_area)
 
 Called after Hermes registers its own keybindings and before the layout is built. Add your keybindings to `kb`.
 
-``` python
+``` min-w-full
 def _register_extra_tui_keybindings(self, kb, *, input_area):
     pass  # default: no extra keybindings
 ```
@@ -118,7 +118,7 @@ Parameters:
 - **`kb`** — The `KeyBindings` instance for the prompt_toolkit application
 - **`input_area`** — The main `TextArea` widget, if you need to read or manipulate user input
 
-``` python
+``` min-w-full
 def _register_extra_tui_keybindings(self, kb, *, input_area):
     cli_ref = self
 
@@ -133,11 +133,11 @@ def _register_extra_tui_keybindings(self, kb, *, input_area):
 
 **Avoid conflicts** with built-in keybindings: `Enter` (submit), `Escape Enter` (newline), `Ctrl-C` (interrupt), `Ctrl-D` (exit), `Tab` (auto-suggest accept). Function keys F2+ and Ctrl-combinations are generally safe.
 
-### `_build_tui_layout_children(**widgets)`
+### [`_build_tui_layout_children(**widgets)`](#_build_tui_layout_childrenwidgets)
 
 Override this only when you need full control over widget ordering. Most extensions should use `_get_extra_tui_widgets()` instead.
 
-``` python
+``` min-w-full
 def _build_tui_layout_children(self, *, sudo_widget, secret_widget,
     approval_widget, clarify_widget, model_picker_widget=None,
     spinner_widget=None, spacer, status_bar, input_rule_top,
@@ -147,7 +147,7 @@ def _build_tui_layout_children(self, *, sudo_widget, secret_widget,
 
 The default implementation returns (any `None` widgets are filtered out):
 
-``` python
+``` min-w-full
 [
     Window(height=0),       # anchor
     sudo_widget,            # sudo password prompt (conditional)
@@ -168,7 +168,7 @@ The default implementation returns (any `None` widgets are filtered out):
 ]
 ```
 
-## Layout diagram
+## [Layout diagram](#layout-diagram)
 
 The default layout from top to bottom:
 
@@ -181,7 +181,7 @@ The default layout from top to bottom:
 7.  **Voice status** — recording indicator
 8.  **Completions menu** — autocomplete suggestions
 
-## Tips
+## [Tips](#tips)
 
 - **Invalidate the display** after state changes: call `self._invalidate()` to trigger a prompt_toolkit redraw.
 - **Access agent state**: `self.agent`, `self.model`, `self.conversation_history` are all available.

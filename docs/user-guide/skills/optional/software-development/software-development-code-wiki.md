@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-code-wiki"
-title: "Code Wiki"
-last_crawled: 2026-12-06
+title: "[Code Wiki](#code-wiki)"
+last_crawled: 2026-12-14
 ---
 
-# Code Wiki
+# [Code Wiki](#code-wiki)
 
 Generate wiki docs + Mermaid diagrams for any codebase.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -21,19 +21,19 @@ Generate wiki docs + Mermaid diagrams for any codebase.
 | Tags | `Documentation`, `Mermaid`, `Architecture`, `Diagrams`, `Wiki`, `Code-Analysis` |
 | Related skills | [`codebase-inspection`](https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/software-development/software-development-codebase-inspection), [`github`](https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/software-development/software-development-github) |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# Code Wiki Skill
+# [Code Wiki Skill](#code-wiki-skill)
 
 Generate a full wiki for any codebase — overview, architecture, per-module deep-dives, Mermaid class and sequence diagrams. Inspired by Google CodeWiki, but works on local repos, private repos, and any language. Uses only existing Hermes tools (`terminal`, `read_file`, `search_files`, `write_file`); no Docker, no external services, no extra dependencies.
 
 This skill produces **reference documentation** (what/how). It does not produce strategic narrative (why — that's a different skill).
 
-## When to Use
+## [When to Use](#when-to-use)
 
 - User says "document this codebase", "generate a wiki", "make architecture diagrams"
 - Onboarding to an unfamiliar repo and wants a structured reference
@@ -47,17 +47,17 @@ Do NOT use this for:
 - Strategic "why does this exist" narrative — different skill, different purpose
 - Codebases the user is actively developing in this session — just answer questions as they come
 
-## Prerequisites
+## [Prerequisites](#prerequisites)
 
 - No env vars required.
 - `git` on PATH for repo SHA tracking and remote clones.
 - Optional: `pygount` for language-breakdown stats (see the `codebase-inspection` skill).
 
-## How to Run
+## [How to Run](#how-to-run)
 
 Invoke through the `terminal` tool from the target repo's root, then use `read_file` / `search_files` / `write_file` to produce the wiki. Default output location is `~/.hermes/wikis/<repo-name>/`. Only write into the repo (`docs/wiki/`) when the user explicitly requests it.
 
-## Quick Reference
+## [Quick Reference](#quick-reference)
 
 | Step | Action |
 |----|----|
@@ -74,13 +74,13 @@ Invoke through the `terminal` tool from the target repo's root, then use `read_f
 | 11 | Write `.codewiki-state.json` |
 | 12 | Report paths to user |
 
-## Procedure
+## [Procedure](#procedure)
 
-### 1. Resolve the target
+### [1. Resolve the target](#1-resolve-the-target)
 
 For a GitHub URL:
 
-``` bash
+``` min-w-full
 WIKI_TMP=$(mktemp -d)
 git clone --depth 50 <url> "$WIKI_TMP/repo"
 cd "$WIKI_TMP/repo"
@@ -90,7 +90,7 @@ REPO_NAME=$(basename <url> .git)
 
 For a local path (or cwd if none given):
 
-``` bash
+``` min-w-full
 cd <path>
 REPO_SHA=$(git rev-parse HEAD 2>/dev/null || echo "uncommitted")
 REPO_NAME=$(basename "$PWD")
@@ -98,16 +98,16 @@ REPO_NAME=$(basename "$PWD")
 
 Then set the output dir:
 
-``` bash
+``` min-w-full
 OUTPUT_DIR="$HOME/.hermes/wikis/$REPO_NAME"
 mkdir -p "$OUTPUT_DIR/modules" "$OUTPUT_DIR/diagrams"
 ```
 
-### 2. Scan repo structure
+### [2. Scan repo structure](#2-scan-repo-structure)
 
 Map the tree with `search_files` (`target="files"`, `pattern="*.<ext>"` per main language, `path="."`; skip hits under `node_modules`, `venv`, `dist`, `build`, `target`), `read_file` the manifests, and use the `terminal` tool for the rest:
 
-``` bash
+``` min-w-full
 # Language breakdown (skip if pygount unavailable)
 pygount --format=summary \
   --folders-to-skip=".git,node_modules,venv,.venv,__pycache__,.cache,dist,build,target" \
@@ -116,7 +116,7 @@ pygount --format=summary \
 
 Then `read_file` the relevant manifests (`package.json`, `pyproject.toml`, `setup.py`, `Cargo.toml`, `go.mod`, `pom.xml`, `build.gradle`) and the project README. Use `search_files target='files'` to find them rather than guessing names.
 
-### 3. Pick modules to document
+### [3. Pick modules to document](#3-pick-modules-to-document)
 
 Cap initial pass at **8–10 modules**. Heuristics by language:
 
@@ -134,11 +134,11 @@ For very large repos, prioritize by:
 
 State the module list to the user before generating per-module docs on big repos — gives them a chance to redirect.
 
-### 4. Write `README.md`
+### [4. Write `README.md`](#4-write-readmemd)
 
 `read_file` the actual project README plus the top 2–3 entry-point files. Then `write_file`:
 
-``` markdown
+``` min-w-full
 # <Project Name>
 
 <One paragraph: what it is and what it's for. Self-contained — don't assume the
@@ -173,9 +173,9 @@ See [getting-started.md](https://github.com/NousResearch/hermes-agent/blob/main/
 
 For link targets in local mode use relative paths. For cloned repos use `https://github.com/<owner>/<repo>/blob/<sha>/<path>` so links survive future commits.
 
-### 5. Write `architecture.md`
+### [5. Write `architecture.md`](#5-write-architecturemd)
 
-```` markdown
+```` min-w-full
 # Architecture
 
 <2-3 paragraphs: shape of the system. What talks to what. Where data enters,
@@ -215,11 +215,11 @@ flowchart TD
 
 Cap at ~20 nodes per diagram. Split into sub-diagrams if larger.
 
-### 6. Write per-module docs in `modules/`
+### [6. Write per-module docs in `modules/`](#6-write-per-module-docs-in-modules)
 
 For each selected module, inspect its layout with `ls`, identify 3–5 most important files (by size, by being named `core.py` / `main.py` / `__init__.py`, by being imported a lot), then `read_file` those files (use `offset` / `limit` to read only what you need; prefer `search_files` for specific symbols).
 
-``` markdown
+``` min-w-full
 # Module: `<module>`
 
 <1-2 sentence purpose.>
@@ -252,11 +252,11 @@ signatures, not full implementations.>
 - <Anything non-obvious>
 ```
 
-### 7. Write `diagrams/class-diagram.md`
+### [7. Write `diagrams/class-diagram.md`](#7-write-diagramsclass-diagrammd)
 
 Pick the 5–10 most important classes/types. `read_file` them, then write:
 
-```` markdown
+```` min-w-full
 # Class Diagram
 
 ## Core Types
@@ -285,11 +285,11 @@ classDiagram
 
 For languages without classes (Go, C, Rust): use the diagram for struct relationships, or skip class-diagram.md and explain it in prose in architecture.md. Don't force-fit.
 
-### 8. Write `diagrams/sequences.md`
+### [8. Write `diagrams/sequences.md`](#8-write-diagramssequencesmd)
 
 Pick 2–4 of the most important workflows. Trace each call path through the code (read entry point, follow function calls), then:
 
-```` markdown
+```` min-w-full
 # Sequence Diagrams
 
 ## Workflow: <Name>
@@ -318,9 +318,9 @@ sequenceDiagram
 
 Don't invent participants. Every box must correspond to a real component the reader can find in the code.
 
-### 9. Write `getting-started.md`
+### [9. Write `getting-started.md`](#9-write-getting-startedmd)
 
-```` markdown
+```` min-w-full
 # Getting Started
 
 ## Prerequisites
@@ -355,7 +355,7 @@ Don't invent participants. Every box must correspond to a real component the rea
 - Module reference: [README.md#module-map](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/software-development/code-wiki/README.md#module-map)
 ````
 
-### 10. Write `api.md` (skip if not applicable)
+### [10. Write `api.md` (skip if not applicable)](#10-write-apimd-skip-if-not-applicable)
 
 Only write this if the project is a library or API server. If it is:
 
@@ -363,11 +363,11 @@ Only write this if the project is a library or API server. If it is:
 - Document each public entry with signature, parameters, return type, one-line description
 - Group by category
 
-### 11. Write the state file
+### [11. Write the state file](#11-write-the-state-file)
 
 `write_file` `$OUTPUT_DIR/.codewiki-state.json` with the values filled in:
 
-``` json
+``` min-w-full
 {
   "repo_name": "$REPO_NAME",
   "source_path": "$PWD",
@@ -378,11 +378,11 @@ Only write this if the project is a library or API server. If it is:
 }
 ```
 
-### 12. Report to user
+### [12. Report to user](#12-report-to-user)
 
 State exactly what was generated and where:
 
-``` text
+``` min-w-full
 Generated wiki at ~/.hermes/wikis/<repo-name>/:
   README.md                   project overview, module map
   architecture.md             system architecture + flowchart
@@ -395,7 +395,7 @@ Generated wiki at ~/.hermes/wikis/<repo-name>/:
 
 If you cloned to a temp dir, remind the user it can be removed (`rm -rf "$WIKI_TMP"`) after they've reviewed the wiki.
 
-## Scope Control
+## [Scope Control](#scope-control)
 
 Generating a full wiki for a 500K-LOC monorepo is wildly token-expensive. Default to bounded scope:
 
@@ -406,7 +406,7 @@ Generating a full wiki for a 500K-LOC monorepo is wildly token-expensive. Defaul
 
 If the user says "do the whole thing exhaustively", believe them — but ballpark the cost first: "this repo has ~340 source files, comprehensive coverage will be expensive — confirm?"
 
-## Re-Run / Update
+## [Re-Run / Update](#re-run--update)
 
 If `.codewiki-state.json` already exists at the target path:
 
@@ -416,7 +416,7 @@ If `.codewiki-state.json` already exists at the target path:
 
 Full incremental-regeneration is a future enhancement — for now, regenerating the whole thing is acceptable.
 
-## Pitfalls
+## [Pitfalls](#pitfalls)
 
 - **Fabricating components.** Every diagram node and claimed function call must be in the source. `read_file` before writing. The single biggest failure mode for auto-generated docs is plausible-sounding fabrication.
 - **Generic AI prose.** "This module is responsible for..." is content-free. Say what the module actually does in domain-specific terms.
@@ -429,12 +429,13 @@ Full incremental-regeneration is a future enhancement — for now, regenerating 
 - **classDiagram generics** render as `~T~` (e.g. `List~Tool~`), not `<T>`.
 - **GitHub Mermaid theme is fixed** — don't include `%%{init: ...}%%` blocks; they're stripped on render.
 
-## Verification
+## [Verification](#verification)
 
 After writing, verify:
 
 1.  **Mermaid blocks balance** — opens equal closes per file:
-    ``` bash
+
+    ``` min-w-full
     for f in "$OUTPUT_DIR"/diagrams/*.md "$OUTPUT_DIR"/architecture.md; do
       opens=$(grep -c '^```mermaid' "$f")
       total=$(grep -c '^```' "$f")
@@ -442,7 +443,8 @@ After writing, verify:
     done
     ```
 2.  **All expected files exist** —
-    ``` bash
+
+    ``` min-w-full
     ls "$OUTPUT_DIR"/{README.md,architecture.md,getting-started.md,.codewiki-state.json} \
        "$OUTPUT_DIR"/modules/ "$OUTPUT_DIR"/diagrams/
     ```

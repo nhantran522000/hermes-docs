@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway"
-title: "Mcp Oauth Remote Gateway"
-last_crawled: 2026-12-06
+title: "[Mcp Oauth Remote Gateway](#mcp-oauth-remote-gateway)"
+last_crawled: 2026-12-14
 ---
 
-# Mcp Oauth Remote Gateway
+# [Mcp Oauth Remote Gateway](#mcp-oauth-remote-gateway)
 
 Manual OAuth for remote MCP servers on headless gateways.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -21,21 +21,21 @@ Manual OAuth for remote MCP servers on headless gateways.
 | Tags | `MCP`, `OAuth`, `PKCE`, `Remote-Deployment` |
 | Related skills | [`hermes-agent`](../../bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent.md), [`mcporter`](mcp-mcporter.md), [`fastmcp`](mcp-fastmcp.md) |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# MCP OAuth on a Remote Hermes Gateway
+# [MCP OAuth on a Remote Hermes Gateway](#mcp-oauth-on-a-remote-hermes-gateway)
 
-## Overview
+## [Overview](#overview)
 
 Hermes' built-in MCP OAuth client runs a one-shot HTTP listener on `127.0.0.1:<port>` inside the Hermes process and registers that loopback address as the OAuth `redirect_uri`. That works perfectly for a local CLI on the user's own machine. It breaks completely when Hermes runs as a remote gateway (container, VPS, messaging bot), because the user's browser resolves `127.0.0.1` to the user's own laptop, not the remote container — so the authorization code never reaches Hermes.
 
 This skill does the OAuth dance by hand and writes the resulting tokens into the exact files Hermes' token storage expects, so a subsequent `/reload mcp` finds cached tokens and skips the browser flow entirely.
 
-## When to Use
+## [When to Use](#when-to-use)
 
 Use this skill when **all** of the following are true:
 
@@ -49,7 +49,7 @@ Do NOT use this for:
 - **Servers that accept a static Bearer token (API key)** — always prefer `headers.Authorization: "Bearer <token>"` when the user is willing. Simpler, no refresh dance.
 - **GitHub Copilot MCP** (`api.githubcopilot.com/mcp/`) — GitHub does not expose DCR. Use a PAT or a pre-registered OAuth App (see pitfall 12).
 
-## Why the Built-in OAuth Flow Fails on a Remote Gateway
+## [Why the Built-in OAuth Flow Fails on a Remote Gateway](#why-the-built-in-oauth-flow-fails-on-a-remote-gateway)
 
 Hermes' native MCP OAuth client (`tools/mcp/oauth.py`):
 
@@ -62,7 +62,7 @@ When Hermes runs remotely, the `127.0.0.1` in the `redirect_uri` is the remote c
 
 Symptoms to recognize: `[xdg-open] <defunct>` processes under the hermes user, an empty or missing tokens directory (`$HERMES_HOME/mcp-tokens/`), and a reload that responds without any "Added/Reconnected: X" line in `change_detail`.
 
-## Cheap First Fallbacks: the Built-in Flow's Own Escape Hatches
+## [Cheap First Fallbacks: the Built-in Flow's Own Escape Hatches](#cheap-first-fallbacks-the-built-in-flows-own-escape-hatches)
 
 Before any manual token surgery, check whether the built-in flow's fallbacks already cover the deployment. When Hermes detects a remote session it prints two options alongside the authorize URL (`tools/mcp/oauth.py`):
 
@@ -71,7 +71,7 @@ Before any manual token surgery, check whether the built-in flow's fallbacks alr
 
 Both require an interactive terminal to the Hermes host. The rest of this skill is for when there is NO interactive TTY — Hermes running purely as a messaging gateway/bot where `/reload mcp` triggers the flow with nobody at a prompt.
 
-## Preferred Front Door: the Hermes Dashboard (try this BEFORE manual token surgery)
+## [Preferred Front Door: the Hermes Dashboard (try this BEFORE manual token surgery)](#preferred-front-door-the-hermes-dashboard-try-this-before-manual-token-surgery)
 
 A remote Hermes gateway often also runs the **dashboard** web UI as a SEPARATE process (e.g. `hermes dashboard --host 0.0.0.0 --port <port>`; check with `ps aux | grep 'hermes dashboard'`). It exposes a connector/MCP console — endpoints like `/api/mcp/servers`, `/api/mcp/status`, and `/connectors` (all login-gated; a cookieless curl returning 401/302 confirms they exist).
 
@@ -82,7 +82,7 @@ A remote Hermes gateway often also runs the **dashboard** web UI as a SEPARATE p
 
 **Finding the dashboard's PUBLIC URL.** The dashboard binds internally to `0.0.0.0:<port>`, but the user needs the externally-reachable URL. Most deploy platforms inject it into the environment — grep for it rather than making the user hunt:
 
-``` bash
+``` min-w-full
 env | grep -iE "HERMES_DASHBOARD_PUBLIC_URL|RAILWAY_PUBLIC_DOMAIN|RAILWAY_STATIC_URL|RAILWAY_SERVICE_.*_URL|PUBLIC_URL|BASE_URL|DOMAIN" \
   | sed -E 's/(TOKEN|SECRET|KEY|PASSWORD)=.*/\1=***REDACTED***/I'
 ```
@@ -91,41 +91,41 @@ env | grep -iE "HERMES_DASHBOARD_PUBLIC_URL|RAILWAY_PUBLIC_DOMAIN|RAILWAY_STATIC
 
 **What the dashboard does NOT fix (still host-side / shell):** stdio servers that need shell auth state (a CLI `login` command whose credentials may not persist across restarts) and anything reading credentials from `$HERMES_HOME/.env`. Those are out of the dashboard's scope regardless.
 
-## The Workaround
+## [The Workaround](#the-workaround)
 
 Do the OAuth dance manually, then write the resulting tokens into the exact files Hermes' `HermesTokenStorage` would have written, so on `/reload mcp` Hermes finds cached tokens and skips the browser flow entirely.
 
 Run the shell commands below through the `terminal` tool on the gateway host and do the Python steps (PKCE generation, token exchange, file writes) via `execute_code` or a `terminal` python3 invocation — file writes must happen in the SAME code block as the token exchange (see pitfall 16).
 
-### 1. Confirm it's a remote gateway
+### [1. Confirm it's a remote gateway](#1-confirm-its-a-remote-gateway)
 
-``` bash
+``` min-w-full
 env | grep -iE "HERMES|RAILWAY|CONTAINER"
 echo "$DISPLAY $WAYLAND_DISPLAY $SSH_CLIENT"
 ```
 
 No display + a remote indicator = remote gateway. `tools/mcp/oauth.py::_can_open_browser()` uses these same env vars, so if Hermes' own auto-detect says "headless", the built-in flow won't work.
 
-### 2. Find HERMES_HOME and the config path
+### [2. Find HERMES_HOME and the config path](#2-find-hermes_home-and-the-config-path)
 
-``` bash
+``` min-w-full
 HERMES_HOME=$(python3 -c 'from hermes_constants import get_hermes_home; print(get_hermes_home())')
 echo "config: $HERMES_HOME/config.yaml"
 echo "tokens: $HERMES_HOME/mcp-tokens/"
 ```
 
-### 3. Discover OAuth metadata from the MCP server
+### [3. Discover OAuth metadata from the MCP server](#3-discover-oauth-metadata-from-the-mcp-server)
 
 MCP servers advertise their OAuth setup via RFC 9728 (OAuth 2.0 Protected Resource Metadata). The `WWW-Authenticate` header on a 401 tells you where to look:
 
-``` bash
+``` min-w-full
 curl -sI https://mcp.example.com | grep -i www-authenticate
 # → Bearer realm="mcp", resource_metadata="https://mcp.example.com/.well-known/oauth-protected-resource"
 ```
 
 **Not every server returns `WWW-Authenticate`.** Some return a bare `{"errors":["Unauthorized"]}` 401 with no auth-discovery hint. When that happens, probe well-known paths directly:
 
-``` bash
+``` min-w-full
 for p in \
   /.well-known/oauth-protected-resource \
   /.well-known/oauth-authorization-server \
@@ -139,11 +139,11 @@ Fetch the resource metadata to get `authorization_servers`, then fetch the AS's 
 
 Pitfall: many servers sit behind Cloudflare and 403 bare `urllib` user agents. Always set `User-Agent: python-httpx/0.27` (or similar) on requests in this flow.
 
-### 4. Dynamic Client Registration (RFC 7591)
+### [4. Dynamic Client Registration (RFC 7591)](#4-dynamic-client-registration-rfc-7591)
 
 POST to the `registration_endpoint` with:
 
-``` json
+``` min-w-full
 {
   "client_name": "Hermes Agent (manual OAuth)",
   "redirect_uris": ["http://127.0.0.1:8765/callback"],
@@ -156,7 +156,7 @@ POST to the `registration_endpoint` with:
 
 Omit `scope` entirely if the AS's `scopes_supported` is empty — see step 5 pitfall. Use port `8765` (or any port — nothing will listen). `token_endpoint_auth_method: none` marks this as a public PKCE client. Save the returned `client_id`.
 
-### 5. Build the authorize URL with PKCE
+### [5. Build the authorize URL with PKCE](#5-build-the-authorize-url-with-pkce)
 
 Generate:
 
@@ -168,9 +168,9 @@ Query params: `response_type=code`, `client_id`, `redirect_uri`, `code_challenge
 
 **Stash `code_verifier` and `state` to disk** (e.g. `~/.hermes/cache/scratch/.mcp-oauth-work/<server>.json`, 0600 perms). You need them for step 7, possibly across multiple chat turns.
 
-### 6. Give the user the authorize URL
+### [6. Give the user the authorize URL](#6-give-the-user-the-authorize-url)
 
-``` text
+``` min-w-full
 Open this URL in your browser:
 <authorize_url>
 
@@ -179,7 +179,7 @@ and fail to connect — THAT'S EXPECTED. Just copy the entire URL from the
 address bar (it will contain ?code=...&state=...) and paste it back here.
 ```
 
-### 7. Exchange the code for tokens
+### [7. Exchange the code for tokens](#7-exchange-the-code-for-tokens)
 
 When the user pastes the callback URL:
 
@@ -194,13 +194,13 @@ When the user pastes the callback URL:
     - `resource=<mcp_server_url>` (if the AS required it in step 5, include here too)
 4.  Response contains `access_token`, `refresh_token`, `token_type`, `expires_in`, `scope`.
 
-### 8. Write tokens in Hermes' exact schema
+### [8. Write tokens in Hermes' exact schema](#8-write-tokens-in-hermes-exact-schema)
 
 `tools/mcp/oauth.py::HermesTokenStorage` expects two files under `$HERMES_HOME/mcp-tokens/` (create dir with `0o700`, files with `0o600`):
 
 **`<server_name>.json`** — the `OAuthToken` pydantic model:
 
-``` json
+``` min-w-full
 {
   "access_token": "...",
   "token_type": "Bearer",
@@ -212,7 +212,7 @@ When the user pastes the callback URL:
 
 **`<server_name>.client.json`** — the `OAuthClientInformationFull` model:
 
-``` json
+``` min-w-full
 {
   "client_id": "...",
   "redirect_uris": ["http://127.0.0.1:8765/callback"],
@@ -226,9 +226,9 @@ When the user pastes the callback URL:
 
 Write each file via `json.dumps(..., indent=2)`. Sanitize the filename with `re.sub(r'[^\w\-]', '_', server_name)[:128]` — this matches `_safe_filename()` in Hermes' token storage.
 
-### 9. Add the server to config.yaml
+### [9. Add the server to config.yaml](#9-add-the-server-to-configyaml)
 
-``` yaml
+``` min-w-full
 mcp_servers:
   <name>:
     url: "https://mcp.example.com"
@@ -237,11 +237,11 @@ mcp_servers:
     connect_timeout: 60
 ```
 
-### 10. Smoke-test the token BEFORE asking the user to reload
+### [10. Smoke-test the token BEFORE asking the user to reload](#10-smoke-test-the-token-before-asking-the-user-to-reload)
 
 Manually POST an MCP `initialize` request to confirm the token works end-to-end — this catches scope misconfigurations, wrong `resource` values, and CF blocks before the user is confused by another "No MCP tools available" reload:
 
-``` python
+``` min-w-full
 body = json.dumps({
     "jsonrpc": "2.0", "id": 1, "method": "initialize",
     "params": {
@@ -260,15 +260,15 @@ body = json.dumps({
 
 Expect HTTP 200 with `Content-Type: text/event-stream` and a JSON-RPC result containing `serverInfo` and `capabilities`. **Do not use `urllib` with its default UA** — Cloudflare will 403 you even though Hermes (which uses httpx) will succeed. `scripts/diagnose-oauth-mcp.py` automates this smoke test.
 
-### 11. Tell the user to run `/reload mcp`
+### [11. Tell the user to run `/reload mcp`](#11-tell-the-user-to-run-reload-mcp)
 
 On reload, Hermes sees `auth: oauth`, calls `HermesTokenStorage.get_tokens()`, finds your cached tokens, skips the browser flow, and registers `mcp_<name>_*` tools. Refresh happens automatically before `expires_in` elapses.
 
-## Pitfalls & Lessons Learned
+## [Pitfalls & Lessons Learned](#pitfalls--lessons-learned)
 
 1.  **Do not assume "headless" means "OAuth impossible."** The built-in flow works fine for local CLI; the issue is strictly remote deployments where the user's browser and the Hermes process are on different machines. Check the execution environment before claiming OAuth isn't an option.
 
-2.  **Read the source, not just the skill docs.** `tools/mcp/oauth.py` and the MCP config reference in `website/docs/` are the authoritative references. `search_files` the tree before telling the user a feature "doesn't exist."
+2.  **Read the source, not just the skill docs.** `tools/mcp/oauth.py` and the MCP config reference in `apps/docs/content/en/` are the authoritative references. `search_files` the tree before telling the user a feature "doesn't exist."
 
 3.  **Cloudflare UA filter.** Many MCP/OAuth providers front their infra with Cloudflare, which 403s `python-urllib/*` user agents on metadata endpoints even though those endpoints are public. Set `User-Agent: python-httpx/0.27` (or any browser-like string) on every request in this flow. Hermes itself uses httpx, so this is never a problem in the real connection path.
 
@@ -300,18 +300,18 @@ On reload, Hermes sees `auth: oauth`, calls `HermesTokenStorage.get_tokens()`, f
 
 17. **GitHub MCP (`api.githubcopilot.com/mcp/`) uses a pre-registered confidential OAuth App, not DCR + PKCE-public.** Its client info ships with a real `client_secret` and `token_endpoint_auth_method: client_secret_post`. The token-exchange POST to `https://github.com/login/oauth/access_token` must include `client_secret` as a form field alongside `client_id`, `code`, `code_verifier`, and `redirect_uri` (PKCE is still honored on top of the secret). The redirect URI is **fixed** in the OAuth App config — you cannot change it, so the manual listener-port trick doesn't apply; the user just lets the browser fail to connect on that port and pastes the address-bar URL back.
 
-## What NOT to do
+## [What NOT to do](#what-not-to-do)
 
 - **Don't use `mcp-remote` as a fallback.** It runs an npx subprocess whose OAuth callback server ALSO sits on the remote container's localhost — same problem. `mcp-remote` only helps when the MCP client doesn't speak remote HTTP at all (Hermes does natively).
 - **Don't push "paste your API token and I'll add headers"** if the user explicitly asked for OAuth. Offer the static-token shortcut only after explaining why the native OAuth flow fails in remote deployments. Respect the user's choice to do the extra legwork for rotation-free, scope-limited access.
 - **Don't claim Hermes doesn't support a feature without reading the source.** `search_files` the source tree before making capability claims.
 
-## Quick Reference Files
+## [Quick Reference Files](#quick-reference-files)
 
 - `scripts/diagnose-oauth-mcp.py` — re-runnable, read-only-by-default diagnostic. Given a server name, it smoke-tests the stored access_token, attempts a refresh, smoke-tests the new token, and prints exactly which recovery branch you're in (`TOKEN_OK` = breaker/restart, `REFRESH_FIXED` = persist+restart, `SESSION_REVOKED` = full re-auth, `REFRESH_DEAD` = full re-auth/API key). Pass `--write` to persist a working refreshed token atomically. Never prints secret values. **Run this FIRST when an OAuth MCP server reports "not connected"** — it encodes the pitfall 7/9/10 decision tree.
 - `references/stripe-mcp-oauth-revocation.md` — a worked example (Stripe) of a provider that revokes its OAuth session on a recurring basis, and the durable fix: switch to a static restricted API key.
 
-## Related
+## [Related](#related)
 
 - `native-mcp` — general guide to configuring MCP in Hermes. Authoritative config reference lives there.
 - `mcporter` — the external CLI bridge, for ad-hoc MCP calls outside of Hermes' config.

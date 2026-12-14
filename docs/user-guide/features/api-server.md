@@ -1,10 +1,10 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/api-server"
-title: "API Server"
-last_crawled: 2026-12-06
+title: "[API Server](#api-server)"
+last_crawled: 2026-12-14
 ---
 
-# API Server
+# [API Server](#api-server)
 
 The API server exposes hermes-agent as an OpenAI-compatible HTTP endpoint. Any frontend that speaks the OpenAI format — Open WebUI, LobeChat, LibreChat, NextChat, ChatBox, and hundreds more — can connect to hermes-agent and use it as a backend.
 
@@ -14,36 +14,36 @@ One backend covers models + tools
 
 Hermes itself needs a configured provider and tool backends for the API server to be useful. A [Nous Portal](tool-gateway.md) subscription handles both — 300+ models plus web/image/TTS/browser via the Tool Gateway. Run `hermes setup --portal` once before starting the API server and frontends like Open WebUI or LobeChat get a fully tool-equipped backend.
 
-## Quick Start
+## [Quick Start](#quick-start)
 
-### 1. Enable the API server
+### [1. Enable the API server](#1-enable-the-api-server)
 
 Add to `~/.hermes/.env`:
 
-``` bash
+``` min-w-full
 API_SERVER_ENABLED=true
 API_SERVER_KEY=change-me-local-dev
 # Optional: only if a browser must call Hermes directly
 # API_SERVER_CORS_ORIGINS=http://localhost:3000
 ```
 
-### 2. Start the gateway
+### [2. Start the gateway](#2-start-the-gateway)
 
-``` bash
+``` min-w-full
 hermes gateway
 ```
 
 You'll see:
 
-``` text
+``` min-w-full
 [API Server] API server listening on http://127.0.0.1:8642
 ```
 
-### 3. Connect a frontend
+### [3. Connect a frontend](#3-connect-a-frontend)
 
 Point any OpenAI-compatible client at `http://localhost:8642/v1`:
 
-``` bash
+``` min-w-full
 # Test with curl
 curl http://localhost:8642/v1/chat/completions \
   -H "Authorization: Bearer change-me-local-dev" \
@@ -53,7 +53,7 @@ curl http://localhost:8642/v1/chat/completions \
 
 Or connect Open WebUI, LobeChat, or any other frontend — see the [Open WebUI integration guide](../messaging/open-webui.md) for step-by-step instructions.
 
-## Conversation and terminal-result semantics
+## [Conversation and terminal-result semantics](#conversation-and-terminal-result-semantics)
 
 API requests use the gateway's durable admission queue. Structured image content stays structured through execution; it is not interpreted as a gateway slash command.
 
@@ -63,11 +63,11 @@ API requests use the gateway's durable admission queue. Structured image content
 - A turn that runs out of its iteration budget (`agent.max_turns`) still answers with the agent's wrap-up of what it found. Chat Completions delivers that text with `finish_reason: "length"` and `hermes.error_code: "iteration_budget_exhausted"`; Responses reports `status: "incomplete"`. Treat the content as a usable answer to a task that stopped short, not as a cancellation.
 - Session-chat replies include `status`; their streams report matching terminal run events. An assistant finalization frame is not itself proof of successful execution.
 
-## Idempotency keys
+## [Idempotency keys](#idempotency-keys)
 
 `POST /v1/chat/completions` and `POST /v1/responses` accept an `Idempotency-Key` header. What a key guarantees depends on the execution mode:
 
-- **Canonical mode** (the gateway runs a session authority): a key is a durable admission identity. The first request with it is admitted and runs once, and the key belongs to that admission from then on. Keys are scoped to the authenticated API profile and credential, so another profile or a rotated `API_SERVER_KEY` reusing the same client key is a new request. The rest of this section describes this mode.
+- **Canonical mode** (the gateway runs a session authority): a key is a durable admission identity. The first request with it is admitted and runs once, and the key belongs to that admission from then on. Keys are scoped to the authenticated agent and credential, so another agent or a rotated `API_SERVER_KEY` reusing the same client key is a new request. The rest of this section describes this mode.
 - **Legacy mode** (no session authority): non-streaming requests are deduplicated by a 5-minute in-memory cache. Streaming requests are not deduplicated.
 
 `/v1/runs` keys have their own ledger and 24-hour retention (see the Runs API below).
@@ -93,21 +93,21 @@ After a session is deleted (`DELETE /api/sessions/{id}`), its admissions are kep
 
 note
 
-By default the response store retains the 1,000 most recently settled identities per profile (10 per stored-response slot). Pending or running identities are not counted and are never dropped, and deleting a response removes its identity sooner. This is a current default, not a replay guarantee.
+By default the response store retains the 1,000 most recently settled identities per agent (10 per stored-response slot). Pending or running identities are not counted and are never dropped, and deleting a response removes its identity sooner. This is a current default, not a replay guarantee.
 
 An explicit `X-Hermes-Session-Id` is never remapped. The deleted session's id stays retired even after pruning. An exact keyed retry whose identity is still retained there replays, and a changed one is refused as a conflict. A request with no retained identity there, such as a fresh request or a retry whose identity was pruned, is refused with `not_found`.
 
 A Chat Completions request without `X-Hermes-Session-Id` derives its session from the system prompt and first user message. A deleted session's id is never reused, so a new conversation that opens like a deleted one gets a new session, and its later turns land on that same session, including after a restart. An exact keyed retry of a turn from the deleted conversation is not moved; it replays as described above.
 
-## Endpoints
+## [Endpoints](#endpoints)
 
-### POST /v1/chat/completions
+### [POST /v1/chat/completions](#post-v1chatcompletions)
 
 Standard OpenAI Chat Completions format. Stateless — the full conversation is included in each request via the `messages` array.
 
 **Request:**
 
-``` json
+``` min-w-full
 {
   "model": "hermes-agent",
   "messages": [
@@ -120,7 +120,7 @@ Standard OpenAI Chat Completions format. Stateless — the full conversation is 
 
 **Response:**
 
-``` json
+``` min-w-full
 {
   "id": "chatcmpl-abc123",
   "object": "chat.completion",
@@ -137,7 +137,7 @@ Standard OpenAI Chat Completions format. Stateless — the full conversation is 
 
 **Inline image input:** user messages may send `content` as an array of `text` and `image_url` parts. Both remote `http(s)` URLs and `data:image/...` URLs are supported:
 
-``` json
+``` min-w-full
 {
   "model": "hermes-agent",
   "messages": [
@@ -171,13 +171,13 @@ All SSE streams (Chat Completions, Responses, `/api/sessions/{id}/chat/stream`, 
 - Echoing a prior response's `output` list back as the next `input` (what Responses SDK clients do) is fine: `reasoning` items are ignored on input rather than parsed as empty user turns.
 - Support is advertised as `features.reasoning_streaming: true` on `GET /v1/capabilities`.
 
-### POST /v1/responses
+### [POST /v1/responses](#post-v1responses)
 
 OpenAI Responses API format. Supports server-side conversation state via `previous_response_id` — the server stores full conversation history (including tool calls and results) so multi-turn context is preserved without the client managing it.
 
 **Request:**
 
-``` json
+``` min-w-full
 {
   "model": "hermes-agent",
   "input": "What files are in my project?",
@@ -188,7 +188,7 @@ OpenAI Responses API format. Supports server-side conversation state via `previo
 
 **Response:**
 
-``` json
+``` min-w-full
 {
   "id": "resp_abc123",
   "object": "response",
@@ -209,7 +209,7 @@ With `"stream": true`, mid-turn assistant commentary (the `openai-codex` backend
 
 **Inline image input:** `input[].content` can contain `input_text` and `input_image` parts. Both remote URLs and `data:image/...` URLs are supported:
 
-``` json
+``` min-w-full
 {
   "model": "hermes-agent",
   "input": [
@@ -226,11 +226,11 @@ With `"stream": true`, mid-turn assistant commentary (the `openai-codex` backend
 
 Uploaded files (`input_file` / `file_id`) and non-image `data:` URLs return `400 unsupported_content_type`.
 
-#### Multi-turn with previous_response_id
+#### [Multi-turn with previous_response_id](#multi-turn-with-previous_response_id)
 
 Chain responses to maintain full context (including tool calls) across turns:
 
-``` json
+``` min-w-full
 {
   "input": "Now show me the README",
   "previous_response_id": "resp_abc123"
@@ -241,11 +241,11 @@ The server reconstructs the full conversation from the stored response chain —
 
 Each response's `output` lists only that turn's items (its `function_call` / `function_call_output` entries and final `message`), never earlier turns' tool calls — including when Hermes repaired the supplied history before the call (merged consecutive `assistant` or `user` items, dropped orphan tool results) or compacted it mid-chain. The stored chain is that repaired transcript, so the history does not grow by a second copy on every turn.
 
-#### Named conversations
+#### [Named conversations](#named-conversations)
 
 Use the `conversation` parameter instead of tracking response IDs:
 
-``` json
+``` min-w-full
 {"input": "Hello", "conversation": "my-project"}
 {"input": "What's in src/?", "conversation": "my-project"}
 {"input": "Run the tests", "conversation": "my-project"}
@@ -253,25 +253,25 @@ Use the `conversation` parameter instead of tracking response IDs:
 
 The server automatically chains to the latest response in that conversation. Like the `/title` command for gateway sessions.
 
-### GET /v1/responses/{id}
+### [GET /v1/responses/{id}](#get-v1responsesid)
 
 Retrieve a previously stored response by ID.
 
-### DELETE /v1/responses/{id}
+### [DELETE /v1/responses/{id}](#delete-v1responsesid)
 
 Delete a stored response.
 
-### GET /v1/models
+### [GET /v1/models](#get-v1models)
 
-Lists the agent as an available model. The advertised model name defaults to the [profile](../profiles.md) name (or `hermes-agent` for the default profile). Required by most frontends for model discovery.
+Lists the agent as an available model. The advertised model name defaults to the [agent](../profiles.md) name (or `hermes-agent` for the default agent). Required by most frontends for model discovery.
 
 `/v1/models` is intentionally the cheap OpenAI-compat surface. It does **not** enumerate every authenticated provider/model combination Hermes can route to, and it does not do pricing or capability enrichment.
 
-### GET /api/model/options
+### [GET /api/model/options](#get-apimodeloptions)
 
 Hermes-aware clients can request the same curated provider/model inventory used by the dashboard and TUI. This route uses the API server's normal bearer authentication and returns provider rows, model capability hints, and pricing metadata that do not belong in the OpenAI-compatible `/v1/models` response:
 
-``` bash
+``` min-w-full
 curl \
   -H "Authorization: Bearer $API_SERVER_KEY" \
   "http://127.0.0.1:8642/api/model/options"
@@ -281,7 +281,7 @@ That payload is the same substrate the dashboard Models page and the TUI `model.
 
 Normal opens are intentionally conservative for custom providers: Hermes probes only the **currently selected** custom endpoint so a stale or offline saved endpoint does not block the picker. An explicit refresh flips to full probing and busts the provider model cache:
 
-``` bash
+``` min-w-full
 curl \
   -H "Authorization: Bearer $API_SERVER_KEY" \
   "http://127.0.0.1:8642/api/model/options?refresh=1"
@@ -289,11 +289,11 @@ curl \
 
 Use `/v1/models` when an OpenAI-compatible client only needs a model name to send back in chat/responses requests. Use `/api/model/options` when an authenticated UI needs the richer Hermes-specific picker metadata.
 
-### GET /v1/capabilities
+### [GET /v1/capabilities](#get-v1capabilities)
 
 Returns a machine-readable description of the API server's stable surface for external UIs, orchestrators, and plugin bridges.
 
-``` json
+``` min-w-full
 {
   "object": "hermes.api_server.capabilities",
   "platform": "hermes-agent",
@@ -313,11 +313,11 @@ Returns a machine-readable description of the API server's stable surface for ex
 
 Use this endpoint when integrating dashboards, browser UIs, or control planes so they can discover whether the running Hermes version supports runs, streaming, cancellation, and session continuity without depending on private Python internals.
 
-## Browser-extension control (removed)
+## [Browser-extension control (removed)](#browser-extension-control-removed)
 
 The browser-extension controller protocol (`POST /v1/browser-control/register`, `GET /v1/browser-control/ws`, the `/v1/artifacts/*` routes, the dashboard `browser.controller.*` RPCs and the `browser.extension_control` config key) has been removed. It routed the old `browser_navigate`/`browser_click`/… tools, which no longer exist: browser automation is now `browser_exec` over CDP. To let Hermes drive a browser you already run, point it at that browser's DevTools endpoint with `browser.cdp_url` in `config.yaml` or `/browser connect` — see [Your own browser via CDP](browser.md#your-own-browser-via-cdp-browser-connect). Upgrading drops a leftover `browser.extension_control` block from `config.yaml`.
 
-## Per-request model selection
+## [Per-request model selection](#per-request-model-selection)
 
 Authenticated clients can override Hermes' default model selection per request by sending:
 
@@ -344,7 +344,7 @@ Precedence is deterministic:
 
 **Bare `model` values on the OpenAI-compatible endpoints are opt-in.** Generic OpenAI clients routinely hardcode model names (`gpt-4o`, ...), and existing deployments rely on those falling back to the gateway default. On `POST /v1/chat/completions` and `POST /v1/responses`, a `model` value sent WITHOUT a `provider` is therefore ignored unless you enable:
 
-``` yaml
+``` min-w-full
 gateway:
   platforms:
     api_server:
@@ -355,7 +355,7 @@ Requests that include an explicit `provider` — and the Hermes-native `/v1/runs
 
 Example:
 
-``` json
+``` min-w-full
 {
   "model": "MiniMax-M3",
   "provider": "minimax",
@@ -369,25 +369,25 @@ Example:
 }
 ```
 
-### GET /health
+### [GET /health](#get-health)
 
 Health check. Returns `{"status": "ok"}`. Also available at **GET /v1/health** for OpenAI-compatible clients that expect the `/v1/` prefix.
 
-### GET /health/detailed
+### [GET /health/detailed](#get-healthdetailed)
 
-Authenticated readiness check for monitoring and control planes. It reports bounded status for the active profile's config, state database, configured model, disk space, gateway/platform state, active API runs, pending process completions, and active delegations. The response exposes status and counts, not config values, credentials, paths, commands, queue payloads, or raw errors.
+Authenticated readiness check for monitoring and control planes. It reports bounded status for the active agent's config, state database, configured model, disk space, gateway/platform state, active API runs, pending process completions, and active delegations. The response exposes status and counts, not config values, credentials, paths, commands, queue payloads, or raw errors.
 
 The public `/health` route remains a cheap liveness probe and does not run readiness checks. A degraded readiness result still uses HTTP 200; inspect the top-level `status` and `readiness.checks` fields.
 
-## Runs API (streaming-friendly alternative)
+## [Runs API (streaming-friendly alternative)](#runs-api-streaming-friendly-alternative)
 
 In addition to `/v1/chat/completions` and `/v1/responses`, the server exposes a **runs** API for long-form sessions where the client wants to subscribe to progress events instead of managing streaming themselves.
 
-### POST /v1/runs
+### [POST /v1/runs](#post-v1runs)
 
 Create a new agent run. Returns a `run_id` that can be used to subscribe to progress events.
 
-``` json
+``` min-w-full
 {
   "run_id": "run_abc123",
   "status": "started"
@@ -396,19 +396,19 @@ Create a new agent run. Returns a `run_id` that can be used to subscribe to prog
 
 Runs accept a simple `input` string and optional `session_id`, `instructions`, `conversation_history`, or `previous_response_id`. When `session_id` is provided, Hermes surfaces it in the run status so external UIs can correlate runs with their own conversation IDs.
 
-For safely retryable creation, send an `Idempotency-Key` header (1–255 visible ASCII characters). Hermes durably reserves the key before starting work. An identical retry returns the original `run_id` with HTTP 202 and `Idempotency-Replayed: true`, including after a gateway restart and after the run has completed, failed, or been cancelled. Reusing the same key with a different JSON payload returns HTTP 409 with code `idempotency_key_conflict`. Keys are isolated by authenticated API profile/credential and retained for 24 hours after their last status update; clients should use unique, unguessable keys and must not reuse them for unrelated operations. Requests without the header retain the legacy behavior and always create a new run.
+For safely retryable creation, send an `Idempotency-Key` header (1–255 visible ASCII characters). Hermes durably reserves the key before starting work. An identical retry returns the original `run_id` with HTTP 202 and `Idempotency-Replayed: true`, including after a gateway restart and after the run has completed, failed, or been cancelled. Reusing the same key with a different JSON payload returns HTTP 409 with code `idempotency_key_conflict`. Keys are isolated by authenticated API agent/credential and retained for 24 hours after their last status update; clients should use unique, unguessable keys and must not reuse them for unrelated operations. Requests without the header retain the legacy behavior and always create a new run.
 
-A run the gateway could not admit keeps no reservation, so an exact retry is safe. While the profile is draining or retiring, or when the state database stays locked past the write timeout, `POST /v1/runs` and the run controls answer HTTP 503 (`runtime_draining` or `storage_unavailable`) with `Retry-After`; a malformed control body answers 400 `invalid_params`; ownership, generation and identity refusals stay 409.
+A run the gateway could not admit keeps no reservation, so an exact retry is safe. While the agent is draining or retiring, or when the state database stays locked past the write timeout, `POST /v1/runs` and the run controls answer HTTP 503 (`runtime_draining` or `storage_unavailable`) with `Retry-After`; a malformed control body answers 400 `invalid_params`; ownership, generation and identity refusals stay 409.
 
 When `session_id` identifies an existing Hermes session and no explicit `conversation_history` or `previous_response_id` is supplied, the run loads that session's active transcript. Session turn leases serialize concurrent writers and refresh the transcript after a contended wait.
 
 **API sessions are their own sessions.** `session_id` (here) and the `X-Hermes-Session-Id` header (on `/v1/chat/completions` and `/v1/responses`) may name a session the API server created or one it may create; they cannot bind a session that another surface owns — a CLI, TUI, Desktop, ACP or messaging conversation. Such a request is refused with HTTP 409 and error code `permission_denied` before any admission: no run is created, no `Idempotency-Key` reservation is kept, and an exact retry answers 409 again. This replaces the previous behavior where the API server ran its own agent on the foreign transcript in parallel with its live owner. To work on a chat from another surface, attach through the gateway WebSocket (a `prompt.submit` on the shared session) instead of the OpenAI-compatible routes.
 
-### GET /v1/runs/{run_id}
+### [GET /v1/runs/{run_id}](#get-v1runsrun_id)
 
 Poll the current run state. This is useful for dashboards that need status without holding an SSE connection open, or for UIs that reconnect after navigation.
 
-``` json
+``` min-w-full
 {
   "object": "hermes.run",
   "run_id": "run_abc123",
@@ -427,7 +427,7 @@ Statuses are retained briefly after terminal states (`completed`, `failed`, `can
 
 While the gateway is still draining (a `hermes gateway stop`/`restart` or SIGTERM with a turn in flight), every non-terminal run additionally carries `shutdown_requested_at` (Unix seconds) from the moment new turns are refused. `status` stays `running` because the turn is still being served; a poller that sees the field knows the process is on its way out and the run will end `interrupted` at the latest when the drain budget expires. Terminal runs never gain the field.
 
-### GET /v1/runs/{run_id}/events
+### [GET /v1/runs/{run_id}/events](#get-v1runsrun_idevents)
 
 Server-Sent Events stream of the run's tool-call progress, token deltas, and lifecycle events. Designed for dashboards and thick clients that want to attach/detach without losing state.
 
@@ -437,7 +437,7 @@ Tool lifecycle events carry `tool.started` (`tool`, `preview` of the arguments) 
 
 When the agent delegates work to background subagents, the stream also carries `subagent.start` and `subagent.complete` lifecycle events, so clients can observe delegation outcomes — including timeouts and failures — instead of the run going silent while a child works. The `subagent.complete` payload carries the child's status, summary, duration, token/cost figures, a `child_session_id` for correlation, and the `delegation_id` of the batch it belongs to (so concurrent or nested fan-outs stay distinguishable); free-text fields pass forced secret redaction before leaving the process. Per-tool child events (`subagent.tool`, progress ticks) are intentionally **not** forwarded — they are high-volume UI noise; use the per-child live transcript files for play-by-play. These events are available while the parent stream is open; a late detached completion does not reopen a finished run's SSE stream or change its terminal status.
 
-#### Detached results and session history
+#### [Detached results and session history](#detached-results-and-session-history)
 
 Background delegation requires a continuation that reads server-side session history: an explicit `X-Hermes-Session-Id` on Chat Completions, a native `/api/sessions/{id}/chat` request, or a Runs request using session history. Header-less Chat Completions, Responses chains, and Runs requests with `previous_response_id` or caller-supplied history instead execute delegation synchronously, returning the result in the original turn. Merely deriving a session ID from request content does not enable detached delivery.
 
@@ -447,11 +447,11 @@ A completion **never starts an unsolicited model turn** or bypasses a pending hu
 
 Unconsumed event buffers expire after five minutes so a detached client cannot grow memory indefinitely. This expires transport state only: a run that is still executing remains visible to status polling, approval, stop control, and concurrency accounting until its executor work actually exits. A connected SSE subscriber continues draining normally.
 
-### POST /v1/runs/{run_id}/resolve-unknown
+### [POST /v1/runs/{run_id}/resolve-unknown](#post-v1runsrun_idresolve-unknown)
 
 After an authority-owner restart, a turn that was already claimed has an unknown execution outcome, and `GET /v1/runs/{run_id}` reports it as `"status": "unknown"` (not terminal). Hermes pauses later work in that session rather than risk replaying the lost head. Read the exact `admission_id` and `execution_generation` from that body, then acknowledge that the lost execution will not finish:
 
-``` json
+``` min-w-full
 {
   "admission_id": "adm_abc123",
   "execution_generation": 7
@@ -466,63 +466,63 @@ This recovery control is advertised as `features.run_unknown_resolution` and as 
 
 For admissions created by this version, the opaque run-owner scope is stored atomically with the canonical admission and retained for that admission's control/status lifetime, including terminal state. It is private server state, not a bearer credential, model input, or API response field. Non-keyed requests remain non-idempotent, so matching request bodies still create separate runs. Older non-keyed admissions have no persisted owner scope and continue to fail closed after an adapter restart; they cannot be safely backfilled. Older keyed runs continue to use the existing idempotency ledger. Explicit session retirement removes the canonical admission payload and its recoverable owner. The replay ledger and canonical admission are separate database transactions; this recovery control does not promise global exactly-once execution.
 
-### POST /v1/runs/{run_id}/stop
+### [POST /v1/runs/{run_id}/stop](#post-v1runsrun_idstop)
 
 Interrupt a running agent turn. The endpoint returns immediately with `{"status": "stopping"}` while Hermes asks the active agent to stop at the next safe interruption point. The run stays tracked as `stopping` until the executor-backed work exits, then settles as `cancelled`; requesting stop never hides a worker that is still running.
 
-### POST /v1/runs/{run_id}/approval
+### [POST /v1/runs/{run_id}/approval](#post-v1runsrun_idapproval)
 
 Resolve a pending approval for a run that is waiting on a human decision (for example, a tool call gated behind an approval policy). The body carries the approval decision; the run resumes once the decision is recorded. This endpoint is advertised in `/v1/capabilities` as the `run_approval` feature so external UIs can detect support before surfacing an approval prompt.
 
 With the canonical gateway owner, `GET /v1/runs/{run_id}` exposes `pending_controls`, using the same `prompt_id` and `execution_generation` as attached WebSocket viewers. Respond with the exact current identity:
 
-``` json
+``` min-w-full
 {"request_id": "<prompt_id>", "execution_generation": 3, "choice": "once"}
 ```
 
 Canonical controls do not accept identityless or bulk responses. Stale generations, foreign prompt IDs, and settled runs return HTTP 409. Existing run authentication and hosted-room approval restrictions still apply.
 
-### POST /v1/runs/{run_id}/clarify
+### [POST /v1/runs/{run_id}/clarify](#post-v1runsrun_idclarify)
 
 Answer a canonical clarification with `request_id`, `execution_generation`, and `answer` (a string). This authenticated endpoint and WebSocket `clarify.respond` resolve the same waiting tool; answering does not submit another inference turn. MCP trust-gate consent — a write-capable tool on a server configured `trust: untrusted` — surfaces the same way: the run emits an `approval.request` event and parks in `waiting_for_approval` until this endpoint resolves it (`once` runs the tool, `deny` blocks it).
 
-## Jobs API (background scheduled work)
+## [Jobs API (background scheduled work)](#jobs-api-background-scheduled-work)
 
 The server exposes a lightweight jobs CRUD surface for managing scheduled / background agent runs from a remote client. All endpoints are gated behind the same bearer auth.
 
-### GET /api/jobs
+### [GET /api/jobs](#get-apijobs)
 
 List all scheduled jobs.
 
-### POST /api/jobs
+### [POST /api/jobs](#post-apijobs)
 
 Create a new scheduled job. Body accepts the same shape as `hermes cron` — prompt, schedule, skills, provider override, delivery target.
 
-### GET /api/jobs/{job_id}
+### [GET /api/jobs/{job_id}](#get-apijobsjob_id)
 
 Fetch a single job's definition and last-run state.
 
-### PATCH /api/jobs/{job_id}
+### [PATCH /api/jobs/{job_id}](#patch-apijobsjob_id)
 
 Update fields on an existing job (prompt, schedule, etc.). Partial updates are merged.
 
-### DELETE /api/jobs/{job_id}
+### [DELETE /api/jobs/{job_id}](#delete-apijobsjob_id)
 
 Remove a job. Also cancels any in-flight run.
 
-### POST /api/jobs/{job_id}/pause
+### [POST /api/jobs/{job_id}/pause](#post-apijobsjob_idpause)
 
 Pause a job without deleting it. Next-scheduled-run timestamps are suspended until resumed.
 
-### POST /api/jobs/{job_id}/resume
+### [POST /api/jobs/{job_id}/resume](#post-apijobsjob_idresume)
 
 Resume a previously paused job.
 
-### POST /api/jobs/{job_id}/run
+### [POST /api/jobs/{job_id}/run](#post-apijobsjob_idrun)
 
 Trigger the job to run immediately, out of schedule.
 
-## Sessions API (session control over REST)
+## [Sessions API (session control over REST)](#sessions-api-session-control-over-rest)
 
 External UIs can manage Hermes sessions over REST without standing up the dashboard. All endpoints are gated by `API_SERVER_KEY` and live under `/api/sessions/*`.
 
@@ -540,7 +540,7 @@ External UIs can manage Hermes sessions over REST without standing up the dashbo
 
 `/v1/capabilities` advertises the full surface via `session_*` feature flags and `endpoints.session_*` entries so external UIs can detect support and fall back safely. Inline images are supported in `chat` and `chat/stream` payloads (multimodal-aware path).
 
-``` bash
+``` min-w-full
 # fork a session and run one turn
 curl -X POST http://localhost:8642/api/sessions/$ID/fork \
   -H "Authorization: Bearer $API_SERVER_KEY" \
@@ -552,11 +552,11 @@ curl -N -X POST http://localhost:8642/api/sessions/$ID/chat/stream \
   -d '{"input": "what files changed in the last hour?"}'
 ```
 
-## Skills and toolsets discovery
+## [Skills and toolsets discovery](#skills-and-toolsets-discovery)
 
 `GET /v1/skills` and `GET /v1/toolsets` let external clients enumerate the agent's capabilities deterministically over REST instead of asking the model. Both are read-only and gated by `API_SERVER_KEY`.
 
-``` bash
+``` min-w-full
 curl http://localhost:8642/v1/skills \
   -H "Authorization: Bearer $API_SERVER_KEY"
 # → [{"name": "github-pr-workflow", "description": "...", "category": "..."}, ...]
@@ -569,22 +569,22 @@ curl http://localhost:8642/v1/toolsets \
 
 `/v1/skills` returns the same metadata the skills hub uses internally. `/v1/toolsets` returns toolsets resolved for the `api_server` platform with the concrete `tools` list each one expands to. Both are advertised under `endpoints.*` in `/v1/capabilities`.
 
-## Long-term memory scoping (`X-Hermes-Session-Key`)
+## [Long-term memory scoping (`X-Hermes-Session-Key`)](#long-term-memory-scoping-x-hermes-session-key)
 
 Multi-user frontends like Open WebUI need a stable per-channel identifier for long-term memory (Honcho, etc.) that is **independent** of the transcript-scoped `X-Hermes-Session-Id` (which rotates on `/new`). Pass `X-Hermes-Session-Key` on `/v1/chat/completions`, `/v1/responses`, or `/v1/runs` and Hermes threads it through to `AIAgent(gateway_session_key=...)`, where the Honcho memory provider uses it to derive a stable scope.
 
-``` http
+``` min-w-full
 POST /v1/chat/completions HTTP/1.1
 Authorization: Bearer ***
 X-Hermes-Session-Id: transcript-alpha
 X-Hermes-Session-Key: agent:main:webui:dm:user-42
 ```
 
-Rules: max 256 chars, control characters (`\r`, `\n`, `\x00`) are rejected, and the value is echoed back on responses (JSON + SSE). `/v1/capabilities` advertises support via `"session_key_header": "X-Hermes-Session-Key"`. Without the key, Honcho's `per-session` strategy produces a different scope per `session_id` — exactly the behavior Hermes had before.
+Rules: the header is honoured only on requests authenticated with `API_SERVER_KEY` (a RoomLink room grant on `/v1/runs` that sends it gets `403`), max 256 chars, control characters (`\r`, `\n`, `\x00`) are rejected, and the value is echoed back on responses (JSON + SSE). `/v1/capabilities` advertises support via `"session_key_header": "X-Hermes-Session-Key"`. Without the key, Honcho's `per-session` strategy produces a different scope per `session_id` — exactly the behavior Hermes had before.
 
 Automatic recall follows the **transcript**: the memory provider is initialised once per session and kept across requests, so a continued session (`X-Hermes-Session-Id`, `previous_response_id`, or a declared `X-Hermes-Session-Key` conversation) receives the recall the provider prepared after the previous turn, exactly like a Telegram or Discord chat does. A request without any continuation starts a fresh session and, like the first turn of any new CLI session, has nothing queued yet. Idle sessions release their provider after the same idle TTL as the gateway agent cache (`agent.agent_cache.idle_ttl_secs`, default one hour).
 
-## System Prompt Handling
+## [System Prompt Handling](#system-prompt-handling)
 
 When a frontend sends a `system` message (Chat Completions) or `instructions` field (Responses API), hermes-agent **layers it on top** of its core system prompt. Your agent keeps all its tools, memory, and skills — the frontend's system prompt adds extra instructions.
 
@@ -593,36 +593,36 @@ This means you can customize behavior per-frontend without losing capabilities:
 - Open WebUI system prompt: "You are a Python expert. Always include type hints."
 - The agent still has terminal, file tools, web search, memory, etc.
 
-## Authentication
+## [Authentication](#authentication)
 
 Bearer token auth via the `Authorization` header:
 
-``` text
+``` min-w-full
 Authorization: Bearer ***
 ```
 
 Configure the key via `API_SERVER_KEY` env var. If you need a browser to call Hermes directly, also set `API_SERVER_CORS_ORIGINS` to an explicit allowlist.
 
-### Multi-profile routing (`/p/<profile>/…`)
+### [Multi-agent routing (`/p/<profile>/…`)](#multi-profile-routing-p)
 
-When [multi-profile gateway routing](../multi-profile-gateways.md) is enabled (`gateway.multiplex_profiles`), the shared listener serves every profile through a `/p/<profile>/` URL prefix — and **authentication is bound to the routed profile**:
+When [multi-agent gateway routing](../multi-profile-gateways.md) is enabled (`gateway.multiplex_profiles`), the shared listener serves every agent through a `/p/<profile>/` URL prefix — and **authentication is bound to the routed agent**:
 
-- Requests to `/p/<profile>/v1/...` must present that profile's own `API_SERVER_KEY` (from `~/.hermes/profiles/<profile>/.env`). The default listener's key is rejected on named-profile prefixes.
-- Unprefixed routes and `/p/default/...` keep using the default profile's key.
-- A named profile with no `API_SERVER_KEY` of its own fails closed — its prefix is unreachable until you set one.
-- Runs are per-profile scoped: `/v1/runs/{run_id}` and its `events`, `stop`, `steer`, and `approval` routes only answer for the profile that created the run (including runs started via `/api/sessions/{id}/chat/stream`); another profile's run id returns `404`, never `403`.
+- Requests to `/p/<profile>/v1/...` must present that agent's own `API_SERVER_KEY` (from `~/.hermes/profiles/<profile>/.env`). The default listener's key is rejected on named-agent prefixes.
+- Unprefixed routes and `/p/default/...` keep using the default agent's key.
+- A named agent with no `API_SERVER_KEY` of its own fails closed — its prefix is unreachable until you set one.
+- Runs are per-agent scoped: `/v1/runs/{run_id}` and its `events`, `stop`, `steer`, and `approval` routes only answer for the agent that created the run (including runs started via `/api/sessions/{id}/chat/stream`); another agent's run id returns `404`, never `403`.
 
 Breaking change (July 2026)
 
-Before this fix, a valid default-profile key was accepted on any `/p/<profile>/` prefix. If you relied on one shared key across profile prefixes, set a distinct `API_SERVER_KEY` in each profile's `.env` — reused default keys on named prefixes now return `401`.
+Before this fix, a valid default-agent key was accepted on any `/p/<profile>/` prefix. If you relied on one shared key across agent prefixes, set a distinct `API_SERVER_KEY` in each agent's `.env` — reused default keys on named prefixes now return `401`.
 
 Security
 
 The API server gives full access to hermes-agent's toolset, **including terminal commands**. `API_SERVER_KEY` is **required for every deployment**, including the default loopback bind on `127.0.0.1`. Keep `API_SERVER_CORS_ORIGINS` narrow to control browser access when you explicitly allow browser callers.
 
-## Configuration
+## [Configuration](#configuration)
 
-### Environment Variables
+### [Environment Variables](#environment-variables)
 
 | Variable | Default | Description |
 |----|----|----|
@@ -631,13 +631,13 @@ The API server gives full access to hermes-agent's toolset, **including terminal
 | `API_SERVER_HOST` | `127.0.0.1` | Bind address (localhost only by default) |
 | `API_SERVER_KEY` | *(required)* | Bearer token for auth |
 | `API_SERVER_CORS_ORIGINS` | *(none)* | Comma-separated allowed browser origins |
-| `API_SERVER_MODEL_NAME` | *(profile name)* | Model name on `/v1/models`. Defaults to profile name, or `hermes-agent` for default profile. |
+| `API_SERVER_MODEL_NAME` | *(agent name)* | Model name on `/v1/models`. Defaults to agent name, or `hermes-agent` for default agent. |
 
-### config.yaml
+### [config.yaml](#configyaml)
 
 The same settings can live in `~/.hermes/config.yaml` under a nested `gateway.api_server:` section:
 
-``` yaml
+``` min-w-full
 gateway:
   api_server:
     enabled: true
@@ -652,28 +652,28 @@ gateway:
 
 `port`, `key`, `host`, `cors_origins`, and `model_name` are automatically bridged into the platform's `extra` settings, so they behave exactly like their `API_SERVER_*` environment-variable counterparts. Environment variables take precedence over `config.yaml` values. The block is also accepted under `gateway.platforms.api_server:` or a top-level `platforms.api_server:` section.
 
-### Concurrent-run cap
+### [Concurrent-run cap](#concurrent-run-cap)
 
 The API server limits how many agent runs may execute at once across the endpoints that start one directly: the OpenAI-compatible endpoints, the Runs endpoints, and the session-chat endpoints (`POST /api/sessions/{id}/chat` and its `/stream` variant, which carry cross-machine agent DMs). Cron-triggered runs (`POST /api/jobs/{id}/run`, `POST /api/cron/fire`) go through the cron scheduler and are governed by cron's own limits, not this cap. The cap is read from `gateway.api_server.max_concurrent_runs` (default **10**; `0` disables the limit, negative values clamp to 0). When the cap is reached, new run-starting requests are rejected with **HTTP 429** `Too many concurrent runs (max N)` — clients should back off and retry.
 
-### Stored history size for `previous_response_id` chaining
+### [Stored history size for `previous_response_id` chaining](#stored-history-size-for-previous_response_id-chaining)
 
 Each stored `/v1/responses` snapshot embeds the full cumulative conversation history (that is what `previous_response_id` and `conversation` chaining replay), including every tool output verbatim. A conversation with a few large tool outputs can therefore make a single `response_store.db` write several hundred KB. Set `gateway.api_server.history_tool_output_max_chars` (default **0** = store verbatim) to cap each tool output and each string tool-call argument in the **stored** history at that many characters; anything longer is cut to the head plus a `...[N more chars]` marker. User and assistant text is never touched, and the `response.completed` payload and incremental SSE events are unaffected. Because the stored history is what the model sees on the next chained turn, enabling the cap also trims what the model is replayed — leave it at 0 if your workflow needs complete tool outputs across turns.
 
-## Security Headers
+## [Security Headers](#security-headers)
 
 All responses include security headers:
 
 - `X-Content-Type-Options: nosniff` — prevents MIME type sniffing
 - `Referrer-Policy: no-referrer` — prevents referrer leakage
 
-## CORS
+## [CORS](#cors)
 
 The API server does **not** enable browser CORS by default.
 
 For direct browser access, set an explicit allowlist:
 
-``` bash
+``` min-w-full
 API_SERVER_CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
 ```
 
@@ -686,7 +686,7 @@ When CORS is enabled:
 
 Most documented frontends such as Open WebUI connect server-to-server and do not need CORS at all.
 
-## Compatible Frontends
+## [Compatible Frontends](#compatible-frontends)
 
 Any frontend that supports the OpenAI API format works. Tested/documented integrations:
 
@@ -704,11 +704,11 @@ Any frontend that supports the OpenAI API format works. Tested/documented integr
 | OpenAI Python SDK | — | `OpenAI(base_url="http://localhost:8642/v1")` |
 | curl | — | Direct HTTP requests |
 
-## Multi-User Setup with Profiles
+## [Multi-User Setup with Agents](#multi-user-setup-with-profiles)
 
-To give multiple users their own isolated Hermes instance (separate config, memory, skills), use [profiles](../profiles.md):
+To give multiple users their own isolated Hermes instance (separate config, memory, skills), use [agents](../profiles.md):
 
-``` bash
+``` min-w-full
 # Create a profile per user
 hermes profile create alice
 hermes profile create bob
@@ -732,20 +732,20 @@ hermes -p alice gateway &
 hermes -p bob gateway &
 ```
 
-Each profile's API server automatically advertises the profile name as the model ID:
+Each agent's API server automatically advertises the agent name as the model ID:
 
 - `http://localhost:8643/v1/models` → model `alice`
 - `http://localhost:8644/v1/models` → model `bob`
 
 In Open WebUI, add each as a separate connection. The model dropdown shows `alice` and `bob` as distinct models, each backed by a fully isolated Hermes instance. See the [Open WebUI guide](../messaging/open-webui.md#multi-user-setup-with-profiles) for details.
 
-## Limitations
+## [Limitations](#limitations)
 
 - **Response storage** — stored responses (for `previous_response_id`) are persisted in SQLite and survive gateway restarts. Max 100 stored responses (LRU eviction).
 - **No file upload** — inline images are supported on both `/v1/chat/completions` and `/v1/responses`, but uploaded files (`file`, `input_file`, `file_id`) and non-image document inputs are not supported through the API.
-- **Simple OpenAI clients still see an alias** — `/v1/models` advertises the stable Hermes alias (`hermes-agent` or the active profile name). Richer clients can send explicit `provider` / `model_options` overrides on requests.
+- **Simple OpenAI clients still see an alias** — `/v1/models` advertises the stable Hermes alias (`hermes-agent` or the active agent name). Richer clients can send explicit `provider` / `model_options` overrides on requests.
 
-## Proxy Mode
+## [Proxy Mode](#proxy-mode)
 
 The API server also serves as the backend for **gateway proxy mode**. When another Hermes gateway instance is configured with `GATEWAY_PROXY_URL` pointing at this API server, it forwards all messages here instead of running its own agent. This enables split deployments — for example, a Docker container handling Matrix E2EE that relays to a host-side agent.
 

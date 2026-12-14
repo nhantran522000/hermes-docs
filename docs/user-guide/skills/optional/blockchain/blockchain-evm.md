@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/blockchain/blockchain-evm"
-title: "Evm"
-last_crawled: 2026-12-06
+title: "[Evm](#evm)"
+last_crawled: 2026-12-14
 ---
 
-# Evm
+# [Evm](#evm)
 
 Read-only EVM client: wallets, tokens, gas across 8 chains.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -21,13 +21,13 @@ Read-only EVM client: wallets, tokens, gas across 8 chains.
 | Tags | `EVM`, `Ethereum`, `BNB`, `BSC`, `Base`, `Arbitrum`, `Polygon`, `Optimism`, `Avalanche`, `zkSync`, `Blockchain`, `Crypto`, `Web3`, `DeFi`, `NFT`, `ENS`, `Whale`, `Security` |
 | Related skills | [`solana`](blockchain-solana.md) |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# EVM Blockchain Skill
+# [EVM Blockchain Skill](#evm-blockchain-skill)
 
 Query EVM-compatible blockchain data across 8 chains with USD pricing. 14 commands: wallet portfolio, token info, transactions, activity, gas tracker, network stats, price lookup, multi-chain scan, whale detection, ENS resolution, allowance checker, contract inspector, and transaction decoder.
 
@@ -39,7 +39,7 @@ No API key needed. Zero external dependencies — Python standard library only (
 
 ------------------------------------------------------------------------
 
-## When to Use
+## [When to Use](#when-to-use)
 
 - User asks for a wallet balance or portfolio on any EVM chain
 - User wants to check the same wallet across ALL chains at once
@@ -55,7 +55,7 @@ No API key needed. Zero external dependencies — Python standard library only (
 
 ------------------------------------------------------------------------
 
-## Prerequisites
+## [Prerequisites](#prerequisites)
 
 Python 3.8+ standard library only. No pip installs required. Pricing: CoinGecko free API (rate-limited, ~10-30 req/min). ENS: ensideas.com public API. Tx decoding: 4byte.directory public API.
 
@@ -65,9 +65,9 @@ Helper script path: `~/.hermes/skills/blockchain/evm/scripts/evm_client.py`
 
 ------------------------------------------------------------------------
 
-## Quick Reference
+## [Quick Reference](#quick-reference)
 
-``` text
+``` min-w-full
 SCRIPT=~/.hermes/skills/blockchain/evm/scripts/evm_client.py
 
 # Network & prices
@@ -109,87 +109,87 @@ python $SCRIPT whale --blocks 50 --min-usd 100000 --chain arbitrum
 
 ------------------------------------------------------------------------
 
-## Procedure
+## [Procedure](#procedure)
 
-### 0. Setup Check
+### [0. Setup Check](#0-setup-check)
 
-``` bash
+``` min-w-full
 python --version   # 3.8+ required
 python ~/.hermes/skills/blockchain/evm/scripts/evm_client.py stats
 ```
 
-### 1. Wallet Portfolio
+### [1. Wallet Portfolio](#1-wallet-portfolio)
 
 Native balance + known ERC-20 tokens, sorted by USD value.
 
-``` bash
+``` min-w-full
 python $SCRIPT wallet 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045
 python $SCRIPT wallet 0xd8dA... --chain bsc --no-prices   # faster
 ```
 
-### 2. Multi-Chain Scan
+### [2. Multi-Chain Scan](#2-multi-chain-scan)
 
 Scans all 8 chains simultaneously for the same address using threads.
 
-``` bash
+``` min-w-full
 python $SCRIPT multichain 0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045
 ```
 
 Output: per-chain native balance + token holdings + grand total USD.
 
-### 3. Compare (Gas + Prices)
+### [3. Compare (Gas + Prices)](#3-compare-gas--prices)
 
 All 8 chains queried in parallel. Shows cheapest/most expensive chain.
 
-``` bash
+``` min-w-full
 python $SCRIPT compare
 ```
 
-### 4. Transaction Details & Decode
+### [4. Transaction Details & Decode](#4-transaction-details--decode)
 
-``` bash
+``` min-w-full
 python $SCRIPT tx 0x5c504ed432cb51138bcf09aa5e8a410dd4a1e204ef84bfed1be16dfba1b22060
 python $SCRIPT decode 0x5c504ed...   # Shows human-readable function signature
 ```
 
 Decode uses 4byte.directory to translate 0xa9059cbb -\> transfer(address,uint256).
 
-### 5. ENS Resolution
+### [5. ENS Resolution](#5-ens-resolution)
 
-``` bash
+``` min-w-full
 python $SCRIPT ens vitalik.eth          # -> 0xd8dA... + avatar + social links
 python $SCRIPT ens 0xd8dA...96045       # -> vitalik.eth
 ```
 
-### 6. Allowance Checker (Security)
+### [6. Allowance Checker (Security)](#6-allowance-checker-security)
 
 Checks ERC-20 approvals granted to known DEX/bridge contracts.
 
-``` bash
+``` min-w-full
 python $SCRIPT allowance 0xYourWallet
 ```
 
 Flags UNLIMITED approvals as HIGH risk.
 
-### 7. Contract Inspector
+### [7. Contract Inspector](#7-contract-inspector)
 
-``` bash
+``` min-w-full
 python $SCRIPT contract 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48   # USDC (proxy)
 python $SCRIPT contract 0xdAC17F958D2ee523a2206206994597C13D831ec7   # USDT (ERC-20)
 ```
 
 Detects: proxy (EIP-1967/EIP-1167), ERC-20, ERC-721, ERC-165. Shows bytecode size and implementation address for proxies.
 
-### 8. Whale Detection
+### [8. Whale Detection](#8-whale-detection)
 
-``` bash
+``` min-w-full
 python $SCRIPT whale                                    # ETH, last 20 blocks, >$10k
 python $SCRIPT whale --blocks 50 --min-usd 50000 --chain bsc
 ```
 
-### 9. Gas Tracker
+### [9. Gas Tracker](#9-gas-tracker)
 
-``` bash
+``` min-w-full
 python $SCRIPT gas
 python $SCRIPT gas --chain polygon
 ```
@@ -198,7 +198,7 @@ Shows gwei price + USD cost for: transfer, ERC-20 transfer, approve, swap, NFT m
 
 ------------------------------------------------------------------------
 
-## Supported Chains
+## [Supported Chains](#supported-chains)
 
 | Key       | Name         | Native | Chain ID |
 |-----------|--------------|--------|----------|
@@ -213,7 +213,7 @@ Shows gwei price + USD cost for: transfer, ERC-20 transfer, approve, swap, NFT m
 
 ------------------------------------------------------------------------
 
-## Pitfalls
+## [Pitfalls](#pitfalls)
 
 - CoinGecko free tier: ~10-30 req/min. Use `--no-prices` for faster wallet scans.
 - Public RPCs may throttle. Set EVM_RPC_URL to a private endpoint for production.
@@ -227,9 +227,9 @@ Shows gwei price + USD cost for: transfer, ERC-20 transfer, approve, swap, NFT m
 
 ------------------------------------------------------------------------
 
-## Verification
+## [Verification](#verification)
 
-``` bash
+``` min-w-full
 # Should print current block, gas price, ETH price
 python ~/.hermes/skills/blockchain/evm/scripts/evm_client.py stats
 

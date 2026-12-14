@@ -1,10 +1,10 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/use-mcp-with-hermes"
-title: "Use MCP with Hermes"
-last_crawled: 2026-12-06
+title: "[Use MCP with Hermes](#use-mcp-with-hermes)"
+last_crawled: 2026-12-14
 ---
 
-# Use MCP with Hermes
+# [Use MCP with Hermes](#use-mcp-with-hermes)
 
 Python dependency commands on this page use a [PM-prepared source checkout](https://hermes-agent.nousresearch.com/docs/reference/package-management#developer-workflow). After a dependency change, reactivate the checkout and restart Hermes.
 
@@ -12,7 +12,7 @@ This guide shows how to actually use MCP with Hermes Agent in day-to-day workflo
 
 If the feature page explains what MCP is, this guide is about how to get value from it quickly and safely.
 
-## When should you use MCP?
+## [When should you use MCP?](#when-should-you-use-mcp)
 
 Use MCP when:
 
@@ -27,7 +27,7 @@ Do not use MCP when:
 - the server exposes a huge dangerous tool surface and you are not prepared to filter it
 - you only need one very narrow integration and a native tool would be simpler and safer
 
-## Mental model
+## [Mental model](#mental-model)
 
 Think of MCP as an adapter layer:
 
@@ -39,13 +39,13 @@ Think of MCP as an adapter layer:
 
 That last part matters. Good MCP usage is not just “connect everything.” It is “connect the right thing, with the smallest useful surface.”
 
-## Step 1: install MCP support
+## [Step 1: install MCP support](#step-1-install-mcp-support)
 
 If you installed Hermes with the standard install script, MCP support is already included. PM selects the declared `all` extra.
 
 If you installed without extras and need to add MCP separately:
 
-``` bash
+``` min-w-full
 cd ~/.hermes/hermes-agent
 python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
 ```
@@ -54,13 +54,13 @@ For npm-based servers, make sure Node.js and `npx` are available.
 
 For many Python MCP servers, `uvx` is a nice default.
 
-## Step 2: add one server first
+## [Step 2: add one server first](#step-2-add-one-server-first)
 
 Start with a single, safe server.
 
 Example: filesystem access to one project directory only.
 
-``` yaml
+``` min-w-full
 mcp_servers:
   project_fs:
     command: "npx"
@@ -69,17 +69,17 @@ mcp_servers:
 
 Then start Hermes:
 
-``` bash
+``` min-w-full
 hermes chat
 ```
 
 Now ask something concrete:
 
-``` text
+``` min-w-full
 Inspect this project and summarize the repo layout.
 ```
 
-## Step 3: verify MCP loaded
+## [Step 3: verify MCP loaded](#step-3-verify-mcp-loaded)
 
 You can verify MCP in a few ways:
 
@@ -91,17 +91,17 @@ You can verify MCP in a few ways:
 
 A practical test prompt:
 
-``` text
+``` min-w-full
 Tell me which MCP-backed tools are available right now.
 ```
 
-## Step 4: start filtering immediately
+## [Step 4: start filtering immediately](#step-4-start-filtering-immediately)
 
 Do not wait until later if the server exposes a lot of tools.
 
-### Example: whitelist only what you want
+### [Example: whitelist only what you want](#example-whitelist-only-what-you-want)
 
-``` yaml
+``` min-w-full
 mcp_servers:
   github:
     command: "npx"
@@ -114,7 +114,7 @@ mcp_servers:
 
 This is usually the best default for sensitive systems.
 
-## WSL2: bridge Hermes in WSL to Windows Chrome
+## [WSL2: bridge Hermes in WSL to Windows Chrome](#wsl2-bridge-hermes-in-wsl-to-windows-chrome)
 
 This is the practical setup when:
 
@@ -131,47 +131,47 @@ In this setup, Hermes does **not** connect to Chrome directly. Instead:
 
 Mental model:
 
-``` text
+``` min-w-full
 Hermes (WSL) -> MCP stdio bridge -> Windows Chrome
 ```
 
-### Why this mode is useful
+### [Why this mode is useful](#why-this-mode-is-useful)
 
 - you keep your real Windows browser profile, cookies, and logins
 - Hermes stays in its supported Unix environment (WSL2)
 - browser control is exposed as MCP tools instead of relying on Hermes core browser transport
 
-### Recommended server
+### [Recommended server](#recommended-server)
 
 Use `chrome-devtools-mcp`.
 
 If your Windows Chrome already has live remote debugging enabled from `chrome://inspect/#remote-debugging`, add it like this from WSL:
 
-``` bash
+``` min-w-full
 hermes mcp add chrome-devtools-win --command cmd.exe --args /c npx -y chrome-devtools-mcp@latest --autoConnect --no-usage-statistics
 ```
 
 After saving the server:
 
-``` bash
+``` min-w-full
 hermes mcp test chrome-devtools-win
 ```
 
 Then start a fresh Hermes session or run:
 
-``` text
+``` min-w-full
 /reload mcp
 ```
 
-### Typical prompt
+### [Typical prompt](#typical-prompt)
 
 Once loaded, Hermes can use the MCP-prefixed browser tools directly. For example:
 
-``` text
+``` min-w-full
 调用 MCP 工具 mcp_chrome_devtools_win_list_pages，列出当前浏览器标签页。
 ```
 
-### When `/browser connect` is the wrong tool
+### [When `/browser connect` is the wrong tool](#when-browser-connect-is-the-wrong-tool)
 
 If Hermes runs in WSL and Chrome runs on Windows, `/browser connect` may fail even though Chrome is open and debuggable.
 
@@ -183,15 +183,15 @@ Common reasons:
 
 In those cases, keep `/browser connect` for same-environment setups and use MCP for WSL-to-Windows browser bridging.
 
-### Known pitfalls
+### [Known pitfalls](#known-pitfalls)
 
 - Start Hermes from a Windows-mounted path like `/mnt/c/Users/<you>` or `/mnt/c/workspace/...` when using Windows stdio executables through MCP.
 - If you start Hermes from `/root` or `/home/...`, Windows may emit a `UNC` current-directory warning before the MCP server starts.
 - If `chrome-devtools-mcp --autoConnect` times out while enumerating pages, reduce background/frozen tabs in Chrome and retry.
 
-### Example: blacklist dangerous actions
+### [Example: blacklist dangerous actions](#example-blacklist-dangerous-actions)
 
-``` yaml
+``` min-w-full
 mcp_servers:
   stripe:
     url: "https://mcp.stripe.com"
@@ -201,9 +201,9 @@ mcp_servers:
       exclude: [delete_customer, refund_payment]
 ```
 
-### Example: disable utility wrappers too
+### [Example: disable utility wrappers too](#example-disable-utility-wrappers-too)
 
-``` yaml
+``` min-w-full
 mcp_servers:
   docs:
     url: "https://mcp.docs.example.com"
@@ -212,7 +212,7 @@ mcp_servers:
       resources: false
 ```
 
-## What does filtering actually affect?
+## [What does filtering actually affect?](#what-does-filtering-actually-affect)
 
 There are two categories of MCP-exposed functionality in Hermes:
 
@@ -228,7 +228,7 @@ There are two categories of MCP-exposed functionality in Hermes:
   - `tools.resources`
   - `tools.prompts`
 
-### Utility wrappers you may see
+### [Utility wrappers you may see](#utility-wrappers-you-may-see)
 
 Resources:
 
@@ -247,13 +247,13 @@ These wrappers only appear if:
 
 So Hermes will not pretend a server has resources/prompts if it does not.
 
-## Common patterns
+## [Common patterns](#common-patterns)
 
-### Pattern 1: local project assistant
+### [Pattern 1: local project assistant](#pattern-1-local-project-assistant)
 
 Use MCP for a repo-local filesystem or git server when you want Hermes to reason over a bounded workspace.
 
-``` yaml
+``` min-w-full
 mcp_servers:
   fs:
     command: "npx"
@@ -266,28 +266,28 @@ mcp_servers:
 
 Good prompts:
 
-``` text
+``` min-w-full
 Review the project structure and identify where configuration lives.
 ```
 
-``` text
+``` min-w-full
 Check the local git state and summarize what changed recently.
 ```
 
-### Pattern 2: repo-native work record with Open Scaffold
+### [Pattern 2: repo-native work record with Open Scaffold](#pattern-2-repo-native-work-record-with-open-scaffold)
 
 Use [Open Scaffold](https://github.com/graphanov/open-scaffold) when you want Hermes to read a repository's durable AI-work record: mission, plans, evidence notes, handoff packets, and review/gate results. Hermes remains the agent; Open Scaffold remains the repo-local record.
 
 Add the server for one scaffolded repository:
 
-``` bash
+``` min-w-full
 hermes mcp add open_scaffold --command npx --args -y open-scaffold@latest mcp serve --repo /absolute/path/to/repo
 hermes mcp test open_scaffold
 ```
 
 Then keep the exposed surface read-oriented. Choose `select` in the `hermes mcp add` prompt, or edit `config.yaml` afterward:
 
-``` yaml
+``` min-w-full
 mcp_servers:
   open_scaffold:
     command: "npx"
@@ -310,11 +310,11 @@ mcp_servers:
 
 Good prompts:
 
-``` text
+``` min-w-full
 Use the Open Scaffold MCP tools to compile the current handoff packet and tell me the next legal action.
 ```
 
-``` text
+``` min-w-full
 Inspect the active plans and evidence notes, then say whether this repo is ready for human review or needs another attempt.
 ```
 
@@ -325,9 +325,9 @@ Boundary notes:
 - Open Scaffold records and gates work; it does not authorize Hermes to merge, publish, deploy, or spawn runtimes.
 - Pin `open-scaffold@<version>` instead of `@latest` if you need reproducible tool schemas.
 
-### Pattern 3: GitHub triage assistant
+### [Pattern 3: GitHub triage assistant](#pattern-3-github-triage-assistant)
 
-``` yaml
+``` min-w-full
 mcp_servers:
   github:
     command: "npx"
@@ -342,17 +342,17 @@ mcp_servers:
 
 Good prompts:
 
-``` text
+``` min-w-full
 List open issues about MCP, cluster them by theme, and draft a high-quality issue for the most common bug.
 ```
 
-``` text
+``` min-w-full
 Search the repo for uses of _discover_and_register_server and explain how MCP tools are registered.
 ```
 
-### Pattern 4: internal API assistant
+### [Pattern 4: internal API assistant](#pattern-4-internal-api-assistant)
 
-``` yaml
+``` min-w-full
 mcp_servers:
   internal_api:
     url: "https://mcp.internal.example.com"
@@ -366,17 +366,17 @@ mcp_servers:
 
 Good prompts:
 
-``` text
+``` min-w-full
 Look up customer ACME Corp and summarize recent invoice activity.
 ```
 
 This is the sort of place where a strict whitelist is far better than an exclude list.
 
-### Pattern 4: documentation / knowledge servers
+### [Pattern 4: documentation / knowledge servers](#pattern-4-documentation--knowledge-servers)
 
 Some MCP servers expose prompts or resources that are more like shared knowledge assets than direct actions.
 
-``` yaml
+``` min-w-full
 mcp_servers:
   docs:
     url: "https://mcp.docs.example.com"
@@ -387,21 +387,21 @@ mcp_servers:
 
 Good prompts:
 
-``` text
+``` min-w-full
 List available MCP resources from the docs server, then read the onboarding guide and summarize it.
 ```
 
-``` text
+``` min-w-full
 List prompts exposed by the docs server and tell me which ones would help with incident response.
 ```
 
-## Tutorial: end-to-end setup with filtering
+## [Tutorial: end-to-end setup with filtering](#tutorial-end-to-end-setup-with-filtering)
 
 Here is a practical progression.
 
-### Phase 1: add GitHub MCP with a tight whitelist
+### [Phase 1: add GitHub MCP with a tight whitelist](#phase-1-add-github-mcp-with-a-tight-whitelist)
 
-``` yaml
+``` min-w-full
 mcp_servers:
   github:
     command: "npx"
@@ -416,28 +416,28 @@ mcp_servers:
 
 Start Hermes and ask:
 
-``` text
+``` min-w-full
 Search the codebase for references to MCP and summarize the main integration points.
 ```
 
-### Phase 2: expand only when needed
+### [Phase 2: expand only when needed](#phase-2-expand-only-when-needed)
 
 If you later need issue updates too:
 
-``` yaml
+``` min-w-full
 tools:
   include: [list_issues, create_issue, update_issue, search_code]
 ```
 
 Then reload:
 
-``` text
+``` min-w-full
 /reload mcp
 ```
 
-### Phase 3: add a second server with different policy
+### [Phase 3: add a second server with different policy](#phase-3-add-a-second-server-with-different-policy)
 
-``` yaml
+``` min-w-full
 mcp_servers:
   github:
     command: "npx"
@@ -456,32 +456,32 @@ mcp_servers:
 
 Now Hermes can combine them:
 
-``` text
+``` min-w-full
 Inspect the local project files, then create a GitHub issue summarizing the bug you find.
 ```
 
 That is where MCP gets powerful: multi-system workflows without changing Hermes core.
 
-## Safe usage recommendations
+## [Safe usage recommendations](#safe-usage-recommendations)
 
-### Prefer allowlists for dangerous systems
+### [Prefer allowlists for dangerous systems](#prefer-allowlists-for-dangerous-systems)
 
 For anything financial, customer-facing, or destructive:
 
 - use `tools.include`
 - start with the smallest set possible
 
-### Disable unused utilities
+### [Disable unused utilities](#disable-unused-utilities)
 
 If you do not want the model browsing server-provided resources/prompts, turn them off:
 
-``` yaml
+``` min-w-full
 tools:
   resources: false
   prompts: false
 ```
 
-### Keep servers scoped narrowly
+### [Keep servers scoped narrowly](#keep-servers-scoped-narrowly)
 
 Examples:
 
@@ -489,9 +489,9 @@ Examples:
 - git server pointed at one repo
 - internal API server with read-heavy tool exposure by default
 
-### Reload after config changes
+### [Reload after config changes](#reload-after-config-changes)
 
-``` text
+``` min-w-full
 /reload mcp
 ```
 
@@ -502,9 +502,9 @@ Do this after changing:
 - resources/prompts toggles
 - auth headers / env
 
-## Troubleshooting by symptom
+## [Troubleshooting by symptom](#troubleshooting-by-symptom)
 
-### "The server connects but the tools I expected are missing"
+### ["The server connects but the tools I expected are missing"](#the-server-connects-but-the-tools-i-expected-are-missing)
 
 Possible causes:
 
@@ -513,7 +513,7 @@ Possible causes:
 - utility wrappers disabled via `resources: false` or `prompts: false`
 - server does not actually support resources/prompts
 
-### "The server is configured but nothing loads"
+### ["The server is configured but nothing loads"](#the-server-is-configured-but-nothing-loads)
 
 Check:
 
@@ -522,21 +522,21 @@ Check:
 - HTTP endpoint is reachable
 - auth env or headers are correct
 
-### "Why do I see fewer tools than the MCP server advertises?"
+### ["Why do I see fewer tools than the MCP server advertises?"](#why-do-i-see-fewer-tools-than-the-mcp-server-advertises)
 
 Because Hermes now respects your per-server policy and capability-aware registration. That is expected, and usually desirable.
 
-### "How do I remove an MCP server without deleting the config?"
+### ["How do I remove an MCP server without deleting the config?"](#how-do-i-remove-an-mcp-server-without-deleting-the-config)
 
 Use:
 
-``` yaml
+``` min-w-full
 enabled: false
 ```
 
 That keeps the config around but prevents connection and registration.
 
-## Recommended first MCP setups
+## [Recommended first MCP setups](#recommended-first-mcp-setups)
 
 Good first servers for most users:
 
@@ -551,7 +551,7 @@ Not-great first servers:
 - giant business systems with lots of destructive actions and no filtering
 - anything you do not understand well enough to constrain
 
-## Related docs
+## [Related docs](#related-docs)
 
 - [MCP (Model Context Protocol)](../user-guide/features/mcp.md)
 - [FAQ](../reference/faq.md)

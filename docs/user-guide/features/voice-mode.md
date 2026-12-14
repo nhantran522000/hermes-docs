@@ -1,10 +1,10 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/voice-mode"
-title: "Voice Mode"
-last_crawled: 2026-12-06
+title: "[Voice Mode](#voice-mode)"
+last_crawled: 2026-12-14
 ---
 
-# Voice Mode
+# [Voice Mode](#voice-mode)
 
 Hermes Agent supports full voice interaction across CLI and messaging platforms. Talk to the agent using your microphone, hear spoken replies, and have live voice conversations in Discord voice channels.
 
@@ -12,7 +12,7 @@ If you want a practical setup walkthrough with recommended configurations and re
 
 For hands-free session start — saying "hey hermes" (or any phrase) to open a fresh voice session on the CLI, TUI, or desktop app — see [Wake Word](https://hermes-agent.nousresearch.com/docs/user-guide/features/wake-word).
 
-## Prerequisites
+## [Prerequisites](#prerequisites)
 
 Before using voice features, make sure you have:
 
@@ -28,7 +28,7 @@ Nous Portal covers both
 
 A paid [Nous Portal](tool-gateway.md) subscription supplies the LLM (step 2) **and** OpenAI TTS via the Tool Gateway — no separate OpenAI key needed. On a fresh install, `hermes setup --portal` wires both up at once.
 
-## Overview
+## [Overview](#overview)
 
 | Feature | Platform | Description |
 |----|----|----|
@@ -36,9 +36,9 @@ A paid [Nous Portal](tool-gateway.md) subscription supplies the LLM (step 2) **a
 | **Auto Voice Reply** | Telegram, Discord | Agent sends spoken audio alongside text responses |
 | **Voice Channel** | Discord | Bot joins VC, listens to users speaking, speaks replies back |
 
-## Requirements
+## [Requirements](#requirements)
 
-### Python Packages
+### [Python Packages](#python-packages)
 
 Use `hermes tools` to configure voice providers. Missing built-in feature requirements go through PM, subject to `security.allow_lazy_installs` and the target's dependency support. Restart Hermes if the selected dependency environment changes.
 
@@ -58,9 +58,9 @@ info
 
 `discord.py[voice]` installs **PyNaCl** (for voice encryption) and **opus bindings** automatically. This is required for Discord voice channel support.
 
-### System Dependencies
+### [System Dependencies](#system-dependencies)
 
-``` bash
+``` min-w-full
 # macOS
 brew install portaudio ffmpeg opus
 brew install espeak-ng   # for NeuTTS
@@ -77,11 +77,11 @@ sudo apt install espeak-ng   # for NeuTTS
 | **Opus** | Discord voice codec | Discord voice channels |
 | **espeak-ng** | Phonemizer backend | Local NeuTTS provider |
 
-### API Keys
+### [API Keys](#api-keys)
 
 Add to `~/.hermes/.env`:
 
-``` bash
+``` min-w-full
 # Speech-to-Text — local provider needs NO key at all
 # PM prepares local Faster-Whisper on supported targets; no STT API key is needed.
 GROQ_API_KEY=your-key                 # Groq Whisper — fast, free tier (cloud)
@@ -98,7 +98,7 @@ If `faster-whisper` is installed, voice mode works with **zero API keys** for ST
 
 The first download normally comes from `huggingface.co`. If that host is unavailable on your network, export an accessible mirror in the shell or service that starts Hermes:
 
-``` bash
+``` min-w-full
 HF_ENDPOINT=https://your-hugging-face-mirror.example
 HF_HUB_DISABLE_XET=1
 ```
@@ -107,21 +107,21 @@ Disabling Xet avoids authentication failures from Xet's separate CAS hosts when 
 
 ------------------------------------------------------------------------
 
-## CLI Voice Mode
+## [CLI Voice Mode](#cli-voice-mode)
 
-Voice mode is available in both the **classic CLI** (`hermes chat`) and the **TUI** (`hermes --tui`). Behavior is identical across both — same slash commands, same VAD silence detection, same streaming TTS, same hallucination filter. The TUI additionally forwards crash-forensic logs to `~/.hermes/logs/` so push-to-talk failures on exotic audio backends can be reported with a full stack trace rather than disappearing silently.
+Voice mode is available in both the **classic CLI** (`hermes chat`) and the **TUI** (`hermes --tui`). Behavior is identical across both — same slash commands, same VAD silence detection, same hallucination filter. A TUI attached to the shared gateway reads a reply aloud once it has finished (the classic CLI starts speaking on its first sentence); `/voice on` turns that on when `voice.auto_tts` is set, `/voice tts` toggles it, and the record key cuts a reply being read. The TUI additionally forwards crash-forensic logs to `~/.hermes/logs/` so push-to-talk failures on exotic audio backends can be reported with a full stack trace rather than disappearing silently.
 
-### Quick Start
+### [Quick Start](#quick-start)
 
 Start the CLI and enable voice mode:
 
-``` bash
+``` min-w-full
 hermes                # Start the interactive CLI
 ```
 
 Then use these commands inside the CLI:
 
-``` text
+``` min-w-full
 /voice          Toggle voice mode on/off
 /voice on       Enable voice mode
 /voice off      Disable voice mode
@@ -129,7 +129,7 @@ Then use these commands inside the CLI:
 /voice status   Show current state
 ```
 
-### How It Works
+### [How It Works](#how-it-works)
 
 1.  Start the CLI with `hermes` and enable voice mode with `/voice on`
 2.  **Press Ctrl+B** — a beep plays (880Hz), recording starts
@@ -146,7 +146,63 @@ tip
 
 The record key is configurable via `voice.record_key` in `~/.hermes/config.yaml` (default: `ctrl+b`).
 
-### Silence Detection
+### [Choosing the microphone and speaker](#choosing-the-microphone-and-speaker)
+
+By default voice mode uses the system default input and output devices. To pick others, run `/voice status`: it shows the devices in use and lists every audio device by number. Then set either device in `~/.hermes/config.yaml`:
+
+``` min-w-full
+voice:
+  input_device: "USB Microphone"   # device number, or part of its name; null = system default
+  output_device: 3                 # used for beeps, the thinking sound and spoken replies
+```
+
+The setting covers push-to-talk recording, barge-in listening and the full-duplex listener, in the classic CLI and the TUI. Each one records at the device's own sample rate, so a microphone that refuses 16 kHz still works. If a configured name matches no device, `/voice status` shows `NOT FOUND` with the reason. The wake word has its own `wake_word.input_device`. On macOS, Hermes plays sound through `afplay` (PortAudio output raises a media-library permission prompt there), so `output_device` applies to recording only; elsewhere an MP3/OGG reply is decoded with ffmpeg so it plays on the chosen speaker too.
+
+### [Grok Voice in the CLI](#grok-voice-in-the-cli)
+
+With `voice.voice_chat_mode: grok-live`, `/voice on` in the classic CLI (`hermes chat`) opens a live call with xAI's Grok Voice instead of push-to-talk: the same engine, persona and hand-off tools as the [Desktop live engines](#desktop-live-voice-engines-gpt-live-grok-voice-gemini-live-elevenlabs-realtime). Grok keeps the conversation itself (greetings, thanks, "are you there?", how a running task is going); every question or request becomes a normal Hermes turn in the open session (with its tools, approvals and memory), and Hermes' answer is spoken word for word. Your words (`🎙`) and what the voice says (`🔊`) are printed as they happen.
+
+``` min-w-full
+voice:
+  voice_chat_mode: grok-live   # auto stays on push-to-talk in the CLI
+  grok_live:
+    voice: ara                 # ara | eve | rex | sal | leo
+    full_duplex: false         # true = mic stays hot while it speaks (wear headphones)
+    idle_pause_seconds: 120    # pause listening after this much silence (0 = never)
+```
+
+It needs an xAI credential (`XAI_API_KEY`, `hermes auth add xai`, or `voice.grok_live.api_key`) and the `voice` extra (sounddevice, numpy, websockets). Listening is continuous: **Ctrl+B** pauses and resumes it (and cuts the voice off mid-sentence), Ctrl+C on an idle call ends it, and saying a stop phrase ends the voice chat. A call that cannot connect (no credential, a refused key) says why and falls back to push-to-talk. `auto` keeps the CLI on push-to-talk so an upgrade never starts a metered live call; the TUI (`hermes --tui`) keeps push-to-talk.
+
+### [Response guidance](#response-guidance)
+
+When your reply will be heard rather than read, Hermes adds a short note to that one message telling the model to answer the way it would out loud: one to three short sentences, no markdown, lists, tables or code blocks, each number said once in one unit system, no URLs read aloud ("the details are in the chat" for long content), no announcement of what it is about to do (the spoken acknowledgement already covers the wait), and a reply that starts with the answer. It applies to:
+
+- a spoken turn in the CLI, the TUI or a Desktop voice conversation;
+- a messaging chat whose reply goes out as audio (`/voice tts`, `/voice on` for a voice message, or `voice.auto_tts` when the chat has no `/voice` mode).
+
+Typed turns and text-only chats are unchanged. The note rides the user message, never the system prompt, so the prompt cache is unaffected. To make dictation behave like typed input, turn the note off:
+
+``` min-w-full
+voice:
+  concise_responses: false
+```
+
+This does not change speech recognition, language hints, editable transcription, TTS, tool use, the `auxiliary.voice_chat` model route, or conversation history.
+
+In a Desktop voice conversation, if the model goes quiet before saying anything (a tool starts, or about 0.7 seconds pass), Hermes says one short line itself ("Checking that now.", "Working on it." or "One moment.") so you know it heard you. The lines are synthesized with your TTS voice when the conversation starts (and again after a TTS provider or voice change), so the line plays the moment it is due instead of waiting on synthesis. It does this at most once per turn and never after the model has started talking. After that line, a tool that keeps running for more than 4 seconds with no reply yet gets a short progress line for what it is doing ("Searching the web.", "Reading that page.", "Running a command.", "Still working on it."), at most one every 10 seconds; talking over it cuts it like any reply. A long answer is not read out whole: Voice Chat speaks about the first 60 words (of a list, the intro and the first item; of a table or code, the intro) and then says "The full answer is in the chat."; the live engines do the same and let the voice close it in a sentence or two ("there are three more; the full comparison is in the chat"). Speaking while a turn is still running does not throw that work away: a side question ("what's twelve squared?") or "how's it going?" is handed to the running turn as a note, and the agent answers it in one short sentence and carries on. Only a cancel ("stop", "cancel that", "never mind") interrupts the turn. The agent runtime's own status lines ("Operation interrupted: …") are never read aloud. When speech fails (for example the TTS provider rejects your key), the voice strip says so ("Can't speak replies: ElevenLabs rejected the key.") and the reply stays in the chat as text.
+
+### [Voice instructions](#voice-instructions)
+
+Tell Hermes how to talk with you in every voice conversation, in your own words. They go with each spoken turn (after the response guidance above, so they win where they differ) and are added to the live persona of every live engine (GPT-Live, Grok Voice, Gemini Live, ElevenLabs Realtime). Typed messages never see them.
+
+``` min-w-full
+voice:
+  instructions: "I speak English, sometimes Indonesian. Always reply in English."
+```
+
+Use them for the language to answer in, how much detail you want read aloud, or how to pronounce names. `voice.instructions` still applies with `concise_responses: false`. `voice.gpt_live.instructions`, `voice.grok_live.instructions`, `voice.gemini_live.instructions` and `voice.elevenlabs_live.instructions` stay as per-engine additions. In the Desktop app both settings are under **Settings → Voice → Conversation**.
+
+### [Silence Detection](#silence-detection)
 
 Two-stage algorithm detects when you've finished speaking:
 
@@ -157,17 +213,17 @@ If no speech is detected at all for 15 seconds, recording stops automatically.
 
 Both `silence_threshold` and `silence_duration` are configurable in `config.yaml`. You can also disable the record start/stop beeps with `voice.beep_enabled: false`.
 
-### Ending a voice chat by voice
+### [Ending a voice chat by voice](#ending-a-voice-chat-by-voice)
 
 Say **"stop"** — and nothing else — to end the voice conversation hands-free. The match is deliberately strict: the whole utterance (case-insensitive, surrounding punctuation ignored) must equal a configured phrase, so "stop doing that and try X instead" still reaches the agent normally. Customize the phrase list with `voice.stop_phrases` in `config.yaml` (e.g. `["stop", "goodbye hermes"]`), or set it to `[]` to disable. Phrases can be in any language (e.g. `["отбой", "стоп"]` with `stt.language: ru`). The desktop app honours the same list; while `voice.stop_phrases` is left at its default it also accepts a few English extras ("goodbye", "never mind", "cancel", …), and a customised list replaces them. A voice chat also ends on its own after three consecutive silent cycles (no speech detected).
 
 **Typing** a bare stop phrase while a voice chat is active works the same way on every surface (CLI, TUI, desktop): the message ends the voice chat instead of being sent to the agent. Outside a voice chat, typed "stop" is an ordinary message.
 
-### Live transcription (streaming STT)
+### [Live transcription (streaming STT)](#live-transcription-streaming-stt)
 
 Set `stt.streaming: true` to transcribe while you speak instead of after you stop. Partial text appears as you talk (in the classic CLI and TUI input placeholder, and in the Desktop dictation pill), and the transcript is ready when you stop speaking instead of after a full upload.
 
-``` yaml
+``` min-w-full
 stt:
   provider: openai        # or xai, elevenlabs
   streaming: true
@@ -182,9 +238,13 @@ stt:
 | `elevenlabs` | Scribe v2 realtime | `ELEVENLABS_API_KEY` |
 | plugin | `TranscriptionProvider.streaming_capable` | Plugins opt in with `open_stream_session()` |
 
-Live transcription covers CLI and TUI voice mode and Desktop dictation. Local whisper, Groq, Mistral and DeepInfra keep using the file path. If a live session can't open, or fails mid-recording, Hermes transcribes the recording as usual, so turning this on never loses a take.
+Live transcription covers CLI and TUI voice mode and Desktop dictation. Local whisper, Groq, Mistral, DeepInfra and Gemini keep using the file path. If a live session can't open, or fails mid-recording, Hermes transcribes the recording as usual, so turning this on never loses a take.
 
-### Streaming TTS
+**Desktop Voice Chat** streams on its own, without `stt.streaming`: `voice.streaming_stt` (default `auto`) streams each spoken turn whenever the STT provider above has a live wire and credentials, so the transcript is ready about when you stop talking. `on` also streams dictation; `off` sends Voice Chat back to the recorded-clip path. While streaming, the end-of-turn hold follows the live transcript: `voice.endpoint_ms` (default `600`) once what you said reads as finished (sentence punctuation, a question or a command), up to `voice.endpoint_max_ms` (default `1400`) while it trails off ("and", "um", "the", or a bare "stop"). A `voice.silence_duration` you changed still sets a fixed hold. A spoken stop phrase ends the chat only when nothing follows it: "Stop. Actually, what time is it in Tokyo?" interrupts the reply and asks the new question.
+
+**Live words while you speak (Desktop).** Voice Chat, live calls and dictation show what you are saying as you say it, in muted italics above the voice controls, next to a small waveform of your microphone. The words are display only: the transcript that reaches the agent is the same one as without them, and they disappear the moment your message (or the call's "You said" line) appears in the chat. Where they come from: a live engine's own transcription (GPT-Live and Grok while you speak; Gemini Live sends its transcript only once you stop, so it shows the waveform while you talk), the STT wire above for Voice Chat and streamed dictation, and, for a provider with no live wire, the host re-transcribing what you have said so far about every 0.7 s. That re-transcription is on for local Whisper (`local`, `local_command`; it costs CPU only, roughly 4–8× the final transcription's CPU for a 7–13 s sentence) unless `voice.streaming_stt` is `off`. A paid batch API re-bills the audio on every pass (about 2–4× the final transcription's minutes), so it only runs there after you opt into streaming (`voice.streaming_stt: on`, or `stt.streaming: true` for dictation).
+
+### [Streaming TTS](#streaming-tts)
 
 When TTS is enabled, the agent speaks its reply **sentence-by-sentence** as it generates text — you don't wait for the full response. This works with **every TTS provider**:
 
@@ -194,61 +254,106 @@ When TTS is enabled, the agent speaks its reply **sentence-by-sentence** as it g
 
 The same pipeline runs in the classic CLI, the TUI, and the desktop app. In a desktop voice conversation the reply text is fed **live** into a per-reply speech WebSocket as the model generates it, so speech overlaps generation — one socket and one audio clock per reply, no per-sentence connection gaps.
 
-### Desktop remote: client-direct voice (lowest-hop path)
+### [Desktop remote: client-direct voice (lowest-hop path)](#desktop-remote-client-direct-voice-lowest-hop-path)
 
-When Hermes Desktop is connected to a **remote gateway**, audio does not need to be relayed through the gateway at all. At voice-session start the desktop fetches the active profile's resolved STT/TTS settings (provider, model, language/voice, and credential) from the gateway over the authenticated REST channel (`GET /api/audio/voice-config`) and then calls the providers **directly**:
+When Hermes Desktop is connected to a **remote machine**, audio does not need to be relayed through the machine at all. At voice-session start the desktop fetches the active agent's resolved STT/TTS settings (provider, model, language/voice, and credential) from the machine over the authenticated REST channel (`GET /api/audio/voice-config`) and then calls the providers **directly**:
 
-- **Dictation / voice input:** the mic recording goes straight from your desktop to the profile's STT provider; only the resulting *text* is sent to the gateway as the prompt.
-- **Spoken replies:** the reply text is already streaming to the desktop over the chat socket, so the desktop synthesizes it locally with the profile's TTS provider and plays it — the gateway link never carries audio.
+- **Dictation / voice input:** the mic recording goes straight from your desktop to the agent's STT provider; only the resulting *text* is sent to the machine as the prompt.
+- **Spoken replies:** the reply text is already streaming to the desktop over the chat socket, so the desktop synthesizes it locally with the agent's TTS provider and plays it — the connection to the machine never carries audio.
 
-There is nothing to configure on the client: the profile you're talking to is the single source of truth for providers and keys, exactly as if the gateway had done the work itself. Keys are held in the desktop's memory for the session only — never written to disk on the client.
+There is nothing to configure on the client: the agent you're talking to is the single source of truth for providers and keys, exactly as if the machine had done the work itself. Keys are held in the desktop's memory for the session only — never written to disk on the client.
 
-Providers that can only run on the gateway host (local whisper, `edge` TTS, command providers, plugins) automatically fall back to the relay path (`/api/audio/transcribe` and the speech WebSocket), as does any older backend without the endpoint. The Webapp (the desktop UI in a browser) always relays: a browser tab cannot call a provider that does not allow cross-origin requests (such as Nous-managed audio), and its keys stay on the host. To force the relay for every provider, set:
+Providers that can only run on the machine (local whisper, `edge` TTS, command providers, plugins) automatically fall back to the relay path (`/api/audio/transcribe` and the speech WebSocket), as does any older backend without the endpoint. The Webapp (the desktop UI in a browser) always relays: a browser tab cannot call a provider that does not allow cross-origin requests (such as Nous-managed audio), and its keys stay on the host. To force the relay for every provider, turn off **Settings → Voice → Conversation → Call Voice Providers Directly**, or set:
 
-``` yaml
+``` min-w-full
 voice:
   client_direct: false
 ```
 
 Client-direct wire support: OpenAI (incl. Nous-managed audio), Groq, Mistral, and DeepInfra via the OpenAI-compatible shapes, xAI Grok STT, and ElevenLabs STT + TTS. xAI configured through OAuth stays on the relay (the OAuth bearer refreshes server-side).
 
-### Desktop: GPT-Live voice chat mode (full duplex, delegates to Hermes)
+### [Desktop: live voice engines (GPT-Live, Grok Voice, Gemini Live, ElevenLabs Realtime)](#desktop-live-voice-engines-gpt-live-grok-voice-gemini-live-elevenlabs-realtime)
 
-The chained loop above is one of two voice chat modes in the desktop app. The other replaces the whole STT → turn → TTS chain with **one full-duplex voice model**, OpenAI's `gpt-live-1`: it listens while it speaks, handles interruptions, backchannels and background noise itself, and has **no tools of its own**. Whenever you ask for real work it *delegates* to Hermes, which answers as usual — with whatever model and provider the session has selected, the full toolset, memory and approvals — and the voice paraphrases the answer aloud.
+The chained loop above is one way to wire the desktop voice chat. The others replace the whole STT → turn → TTS chain with **one full-duplex speech-to-speech model** — the "mouth" — while Hermes stays the "brain". The live model listens while it speaks, handles interruptions and background noise itself, stays quiet while you talk (no "mm-hmm"s, and a pause mid-sentence is not the end of your request), and keeps only the conversation itself: greetings, thanks and "are you there?", "how far along are you?" (from the task's progress, without starting another task), and asking which request you mean. Every question or request (facts, arithmetic, follow-ups about what was already said, anything that needs tools, your files, accounts, apps or memory, current information, or starting and steering work) is *delegated* to Hermes, so one brain answers with its memory and tools; an instant acknowledgement covers the wait. Hermes answers as usual — with whatever model and provider the session has selected, the full toolset, memory and approvals.
 
-``` yaml
+| Engine | `voice_chat_mode` | Needs | How Hermes' answer is spoken |
+|----|----|----|----|
+| OpenAI GPT-Live (`gpt-live-1.1`, WebRTC) | `gpt-live` | a ChatGPT sign-in (`hermes auth add openai-codex`) and/or an OpenAI API key (`OPENAI_API_KEY` / `VOICE_TOOLS_OPENAI_KEY` / `voice.gpt_live.api_key`) | said by the voice, which is told to keep Hermes' wording, names and numbers; the plan's voice allowance on ChatGPT, \$0.05 per minute on a key |
+| xAI Grok Voice (`wss://api.x.ai/v1/realtime`) | `grok-live` | a SuperGrok / X Premium+ sign-in (`hermes auth add xai-oauth`), `XAI_API_KEY`, or `voice.grok_live.api_key` | spoken word for word as it streams |
+| Google Gemini Live (constrained WebSocket) | `gemini-live` | `GEMINI_API_KEY` / `GOOGLE_API_KEY` / `voice.gemini_live.api_key` | said by the voice, which is told to say it word for word |
+| ElevenLabs Realtime (`wss://api.elevenlabs.io/v1/convai/realtime`, OpenAI Realtime protocol) | `elevenlabs-live` | `ELEVENLABS_API_KEY` (the key ElevenLabs TTS/STT use) or `voice.elevenlabs_live.api_key` | the voice is asked to say each sentence word for word; \$0.08 per minute plus model tokens, paid from the ElevenLabs plan's credits; a call ends at ElevenLabs' 10-minute session cap and the notice offers **Call again** |
+
+``` min-w-full
 voice:
-  voice_chat_mode: gpt-live     # chained (default) | gpt-live
+  voice_chat_mode: auto         # auto (new installs) | chained | gpt-live | grok-live | gemini-live | elevenlabs-live
+  greeting: true                # the voice says "Hey, what can I do?" when a call connects
   gpt_live:
-    voice: marin                # marin, cedar, quartz, ripple, vesper, willow, stone, gleam, meridian, …
+    auth: auto                  # auto (ChatGPT sign-in first, then the API key) | subscription | api_key
+    model: gpt-live-1.1         # on a ChatGPT sign-in the call runs as gpt-live-1.1-codex; gpt-live-1 pins the deprecated model
+    voice: cedar                # cedar, marin, quartz, ripple, vesper, willow, stone, gleam, meridian, …
     instructions: ""            # optional extra persona sentences (tone, pace, language)
+  grok_live:
+    auth: auto                  # auto (SuperGrok / X Premium+ sign-in first, then the API key) | subscription | api_key
+    model: grok-voice-latest
+    voice: ara                  # ara, eve, rex, sal, leo
+    instructions: ""
+  gemini_live:
+    model: gemini-3.8-live      # any bidiGenerateContent model your key lists
+    voice: Kore                 # Kore, Laomedeia, Puck, Charon, Aoede, …
+    instructions: ""
+    google_search: false        # let Gemini ground answers itself instead of asking Hermes
+    turn_detection: balanced    # patient | balanced | snappy
+  elevenlabs_live:
+    model: eleven_realtime_v1_mini  # eleven_realtime_v1_mini (fastest) | eleven_realtime_v1_max (reasons first)
+    voice: brian                # an ElevenLabs Realtime voice name
+    instructions: ""
 ```
 
-Requirements: an OpenAI API key (`OPENAI_API_KEY`, `VOICE_TOOLS_OPENAI_KEY`, or `voice.gpt_live.api_key`). The voice layer is billed by OpenAI at **\$0.05 per minute of session time** (idle time counts); the Hermes turn is billed on its own provider as always. The mode is also in Settings → Voice → *Voice Chat Mode*.
+`auto` mounts the first engine whose key resolves **for the profile you are talking to**, in the order GPT-Live, Grok Voice, Gemini Live, and falls back to chained when none does. ElevenLabs Realtime is never picked by `auto` (many profiles hold an ElevenLabs key for speech alone); select it explicitly. New installs default to `auto`; an existing config that never picked an engine is pinned to `chained` on upgrade, so nothing starts billing a live voice model unasked. The composer's voice menu lists every engine with the one `auto` would pick, and greys out the ones without a key; Settings → Voice → *Voice Chat Mode* is the same switch. An engine selected explicitly without its key falls back to chained with a notice. A key being present is not proof the vendor accepts it: when `auto`'s engine refuses the session (a rejected key, an account without access, a vendor outage), that call moves on to the next engine with a key, then to chained, and one notice says which engine it used and why. An engine you chose explicitly is never swapped: its failure is reported with the vendor's reason.
 
-How it works: pressing the voice button opens a WebRTC session from the desktop to GPT-Live; the desktop only ever receives a session id and an SDP answer — the key stays on the gateway host, which performs the session creation (`POST /api/audio/voice-live/session`). Each `session.delegation.created` becomes a normal turn on the open chat (the bubble shows what you said; the recent spoken exchange rides the model input as a per-turn note, never the system prompt, so the reply is speakable prose). Tool activity is fed to the voice as quiet context ("Hermes is working: terminal") so it can tell you what is happening if you ask; the final answer is streamed back sentence by sentence. Saying the stop phrase ends the conversation. If `gpt-live` is selected but no key resolves, the button falls back to the chained mode with a notice.
+None of the live engines is served by a Nous subscription: each runs on your own OpenAI, xAI, Google or ElevenLabs account. The chained loop works with Nous alone (Nous-managed speech-to-text and text-to-speech). In the voice menu, an engine without a credential has a row that opens **Settings → Providers → API keys** on that vendor's key, and GPT-Live and Grok Voice also get a sign-in row.
 
-Not supported in this mode: the Nous-managed audio proxy (direct key only), the CLI/TUI (`/voice` keeps the chained loop), and the `tts` tool (it keeps using `tts.provider`).
+#### [Subscription or API key](#subscription-or-api-key)
 
-### Voice chat model
+GPT-Live and Grok Voice run on either a consumer subscription sign-in (ChatGPT for GPT-Live; SuperGrok / X Premium+ through `hermes auth add xai-oauth` for Grok Voice) or your own API key. `voice.gpt_live.auth` and `voice.grok_live.auth` choose, per engine:
+
+| `auth` | Uses | When the plan refuses the call or its voice allowance is used up |
+|----|----|----|
+| `auto` (default) | the sign-in first, then the API key | the call moves to the API key (billed per minute) and a notice says so |
+| `subscription` | the sign-in only | the call does not start; the notice offers **Use API key**, which switches the engine to `api_key` |
+| `api_key` | the API key only (`voice.<engine>.api_key`, else the env/Keys-page key) | the vendor's error |
+
+In the Desktop app, **Settings → Voice → Conversation** shows, under the engine picker, each live engine's sign-in and key (connected or not, with **Sign in** and **Add API key** buttons), the choice above, and which credential the next call will use. The status route reports the same per engine (`auth`, `credentials.subscription`, `credentials.api_key`, `source`), never the credentials. Gemini Live has no subscription option: no Google plan covers the Live API (the Google AI plan in other apps is a text-models-only pilot), so it always needs a Gemini API key. ElevenLabs Realtime likewise runs only on an ElevenLabs API key, billed to that plan's credits.
+
+**Update Desktop and Hermes together.** The voice engines, the per-engine sign-in and key rows and the `auth` choice are served by the Hermes backend the app talks to, local or remote. A backend older than the app shows no account rows under the engine picker and cannot start an engine it does not know yet (such as ElevenLabs Realtime); run `hermes update` on that machine.
+
+How it works: the vendor key never leaves the machine. For GPT-Live the machine exchanges the desktop's WebRTC offer for the session (`POST /api/audio/voice-live/session`); for Grok Voice, Gemini Live and ElevenLabs Realtime it mints a short-lived token with the persona and the hand-off tools (`ask_hermes`, `steer_hermes`, `cancel_hermes`) locked in, and the desktop dials the vendor with that token. The token fetch is prewarmed when you hover the voice button, so a call starts without waiting on it. Each delegation becomes a normal turn on the open chat (the bubble shows what you said; the recent spoken exchange rides the model input as a per-turn note, never the system prompt, so the reply is speakable prose); `steer_hermes` redirects the turn already running. The voice acknowledges a hand-off by restating it in a few words ("I'll grab the top three stories from Hacker News.") and stays conversational while Hermes works: it keeps up small talk itself, and a side question goes to Hermes without stopping or restarting that task (the voice only acknowledges it): GPT-Live's joins the running task as a note, and Grok Voice, Gemini Live and ElevenLabs Realtime ask it right after the task's result, and confirms a change or a cancel out loud. Tool activity is fed to the voice as quiet context so it can tell you what is happening if you ask; a task that runs 12 seconds with nobody speaking gets one short spoken progress line from that context, then at most one every 20 seconds, never while you talk. The answer is streamed back sentence by sentence, but never over you: while you are talking, or the voice is answering something you just asked, the rest of the answer waits for a quiet moment (and is dropped if you have since asked for something new). Hanging up does not stop a delegated turn: it finishes in the chat. When the turn stops to ask you something (a clarify question) or for permission (a command, folder or site approval), every Desktop voice chat, live or chained, asks it out loud once ("Which table should I book? Your options: 1, 7 pm; 2, 8 pm." / "Hermes wants to run …. Should it go ahead? Say yes or no.") and your next words answer it: a choice by name or position ("the second one", "option 3", "the last"), or "yes / go ahead" and "no / don't" for an approval. The card on screen keeps working as usual. Saying the stop phrase ends the conversation.
+
+GPT-Live on a ChatGPT subscription: with no OpenAI key, GPT-Live runs on the profile's ChatGPT sign-in (the same one ChatGPT models use) as `gpt-live-1.1-codex` (the id the Codex app sends), dialed through ChatGPT's own voice-call endpoint, and the voice menu's "Sign in with ChatGPT" row starts that sign-in. With `auth: auto` the sign-in is used even when an OpenAI key exists; the key takes over only when ChatGPT refuses the call or the plan's weekly voice allowance is spent (ChatGPT answers 429 "Voice is unavailable until usage resets…"). That endpoint has its own voice catalog (`sol`, `arbor`, `breeze`, `cove`, `ember`, `juniper`, `maple`, `spruce`, `vale`); an API-only `voice.gpt_live.voice` such as `cedar` is left out and ChatGPT's default voice speaks. The status route reports which credential is in use (`source`: `voice.gpt_live.api_key`, `OpenAI API key` or `ChatGPT subscription`).
+
+Not supported in these modes: the Nous-managed audio proxy (direct keys or the ChatGPT sign-in only), the CLI/TUI (`/voice` keeps the chained loop), and the `tts` tool (it keeps using `tts.provider`).
+
+### [Voice chat model](#voice-chat-model)
 
 Spoken turns can run on a different (usually faster) model than the one you type to. Set the `voice_chat` auxiliary slot, in Settings → Models → Auxiliary models on Desktop, in `hermes model` → Auxiliary models, or in config.yaml:
 
-``` yaml
+``` min-w-full
 auxiliary:
   voice_chat:
     provider: openrouter          # "auto" = the session's model (default)
     model: google/gemini-3-flash-preview   # empty with a provider = that provider's fast model
-    reasoning_effort: none        # default: reasoning off on voice turns (see below)
+    reasoning_effort: none        # default: reasoning off on voice turns ("" = the session's)
 ```
 
-Reasoning is off on voice turns by default, also when the slot is left on `auto` and the session's model answers. A model that cannot switch reasoning off (gpt-6-astra, mandatory-thinking Claude, routes whose catalog marks it mandatory) gets its lowest accepted level instead, and a route that rejects the disable at runtime is remembered for the next voice turn. Set any level, or `""` to use the session's effort.
+Reasoning is off on voice turns by default, also when the slot is left on `auto` and the session's model answers: a fast spoken reply matters more than a thought-through one. A model that cannot switch reasoning off (gpt-6-astra, mandatory-thinking Claude, routes whose catalog marks it mandatory) gets its lowest accepted level instead, and a route that rejects the disable at runtime is remembered for the next voice turn. When GPT-Live, Grok Voice or Gemini Live hands a task to Hermes, that delegation runs with the same effort on the session's own model (never the voice chat model). The next typed turn sends the session's effort again.
+
+The cost: on native Anthropic, voice and typed turns with different thinking settings use different message-cache namespaces, so each switch rewrites the conversation prefix. Set any level, or `""` to inherit the session's thinking on voice turns and delegations (one cache namespace, slower replies).
 
 It applies to every chained voice turn: CLI and TUI voice mode, the Desktop voice conversation, and voice notes on messaging platforms. The voice turn has the full toolset; only the model answering it changes. The next typed message goes back to the session's model, and so do memory and skill reviews after the turn. Usage is recorded under the `voice_chat` task, so the session keeps the model you picked as its own.
 
-The voice model never forces a compaction: when the conversation is already larger than its context window, that turn runs on the session's model and a one-time notice says so. GPT-Live voice chat ignores this slot, because there the voice layer already is the fast model and delegates real work to the session's model.
+The voice model never forces a compaction: when the conversation is already larger than its context window, that turn runs on the session's model and a one-time notice says so. The live voice engines ignore this slot, because there the voice layer already is the fast model and delegates real work to the session's model.
 
-### Barge-in
+### [Barge-in](#barge-in)
 
 You can interrupt the agent at ANY point in its turn — the microphone stays live from the moment you finish speaking until the reply has fully played (full duplex):
 
@@ -261,13 +366,13 @@ Tuning (config.yaml): `voice.barge_in: false` disables it; `voice.barge_in_thres
 
 The agent **knows** it was interrupted: the next message carries a short note telling the model its spoken reply was cut off, so it can react naturally ("rude!") or pick up where it left off instead of being oblivious.
 
-### Hallucination Filter
+### [Hallucination Filter](#hallucination-filter)
 
 Whisper sometimes generates phantom text from silence or background noise ("Thank you for watching", "Subscribe", etc.). The agent filters these out using a set of 26 known hallucination phrases across multiple languages, plus a regex pattern that catches repetitive variations.
 
 ------------------------------------------------------------------------
 
-## Gateway Voice Reply (Telegram & Discord)
+## [Gateway Voice Reply (Telegram & Discord)](#gateway-voice-reply-telegram--discord)
 
 If you haven't set up your messaging bots yet, see the platform-specific guides:
 
@@ -276,12 +381,12 @@ If you haven't set up your messaging bots yet, see the platform-specific guides:
 
 Start the gateway to connect to your messaging platforms:
 
-``` bash
+``` min-w-full
 hermes gateway        # Start the gateway (connects to configured platforms)
 hermes gateway setup  # Interactive setup wizard for first-time configuration
 ```
 
-### Discord: Channels vs DMs
+### [Discord: Channels vs DMs](#discord-channels-vs-dms)
 
 The bot supports two interaction modes on Discord:
 
@@ -298,21 +403,21 @@ tip
 
 To disable the mention requirement in server channels, add to `~/.hermes/.env`:
 
-``` bash
+``` min-w-full
 DISCORD_REQUIRE_MENTION=false
 ```
 
 Or set specific channels as free-response (no mention needed):
 
-``` bash
+``` min-w-full
 DISCORD_FREE_RESPONSE_CHANNELS=123456789,987654321
 ```
 
-### Commands
+### [Commands](#commands)
 
 These work in both Telegram and Discord (DMs and text channels):
 
-``` text
+``` min-w-full
 /voice          Toggle voice mode on/off
 /voice on       Voice replies only when you send a voice message
 /voice tts      Voice replies for ALL messages
@@ -320,7 +425,7 @@ These work in both Telegram and Discord (DMs and text channels):
 /voice status   Show current setting
 ```
 
-### Modes
+### [Modes](#modes)
 
 | Mode         | Command      | Behavior                                        |
 |--------------|--------------|-------------------------------------------------|
@@ -330,7 +435,7 @@ These work in both Telegram and Discord (DMs and text channels):
 
 Voice mode setting is persisted across gateway restarts.
 
-### Platform Delivery
+### [Platform Delivery](#platform-delivery)
 
 | Platform | Format | Notes |
 |----|----|----|
@@ -339,13 +444,13 @@ Voice mode setting is persisted across gateway restarts.
 
 ------------------------------------------------------------------------
 
-## Discord Voice Channels
+## [Discord Voice Channels](#discord-voice-channels)
 
 The most immersive voice feature: the bot joins a Discord voice channel, listens to users speaking, transcribes their speech, processes through the agent, and speaks the reply back in the voice channel.
 
-### Setup
+### [Setup](#setup)
 
-#### 1. Discord Bot Permissions
+#### [1. Discord Bot Permissions](#1-discord-bot-permissions)
 
 If you already have a Discord bot set up for text (see [Discord Setup Guide](../messaging/discord.md)), you need to add voice permissions.
 
@@ -368,7 +473,7 @@ Go to the [Discord Developer Portal](https://discord.com/developers/applications
 
 **Re-invite the bot** with the updated permissions URL:
 
-``` text
+``` min-w-full
 https://discord.com/oauth2/authorize?client_id=YOUR_APP_ID&scope=bot+applications.commands&permissions=309240908864
 ```
 
@@ -378,7 +483,7 @@ warning
 
 Re-inviting the bot to a server it's already in will update its permissions without removing it. You won't lose any data or configuration.
 
-#### 2. Privileged Gateway Intents
+#### [2. Privileged Gateway Intents](#2-privileged-gateway-intents)
 
 In the [Developer Portal](https://discord.com/developers/applications) → your application → **Bot** → **Privileged Gateway Intents**, enable all three:
 
@@ -390,11 +495,11 @@ In the [Developer Portal](https://discord.com/developers/applications) → your 
 
 **Message Content Intent** is required. **Server Members Intent** is only needed if your `DISCORD_ALLOWED_USERS` list uses usernames — if you use numeric user IDs, you can leave it OFF. Voice-channel SSRC → user_id mapping comes from Discord's SPEAKING opcode on the voice websocket and does **not** require the Server Members Intent.
 
-#### 3. Opus Codec
+#### [3. Opus Codec](#3-opus-codec)
 
 The Opus codec library must be installed on the machine running the gateway:
 
-``` bash
+``` min-w-full
 # macOS (Homebrew)
 brew install opus
 
@@ -407,9 +512,9 @@ The bot auto-loads the codec from:
 - **macOS:** `/opt/homebrew/lib/libopus.dylib`
 - **Linux:** `libopus.so.0`
 
-#### 4. Environment Variables
+#### [4. Environment Variables](#4-environment-variables)
 
-``` bash
+``` min-w-full
 # ~/.hermes/.env
 
 # Discord bot (already configured for text)
@@ -424,19 +529,19 @@ DISCORD_ALLOWED_USERS=your-user-id
 # VOICE_TOOLS_OPENAI_KEY=***  # OpenAI TTS / Whisper
 ```
 
-### Start the Gateway
+### [Start the Gateway](#start-the-gateway)
 
-``` bash
+``` min-w-full
 hermes gateway        # Start with existing configuration
 ```
 
 The bot should come online in Discord within a few seconds.
 
-### Commands
+### [Commands](#commands-1)
 
 Use these in the Discord text channel where the bot is present:
 
-``` text
+``` min-w-full
 /voice join      Bot joins your current voice channel
 /voice channel   Alias for /voice join
 /voice leave     Bot disconnects from voice channel
@@ -447,7 +552,7 @@ info
 
 You must be in a voice channel before running `/voice join`. The bot joins the same VC you're in.
 
-### How It Works
+### [How It Works](#how-it-works-1)
 
 When the bot joins a voice channel, it:
 
@@ -457,7 +562,22 @@ When the bot joins a voice channel, it:
 4.  **Processes** through the full agent pipeline (session, tools, memory)
 5.  **Speaks** the reply back in the voice channel via TTS
 
-### Text Channel Integration
+### [Grok Voice in voice channels](#grok-voice-in-voice-channels)
+
+With `voice.grok_live.discord: true`, `/voice join` puts Grok Voice in the call instead of the record → STT → agent → TTS loop: it converses in the channel and hands real work to Hermes as turns in the bound text channel's session, then says Hermes' answer. The join reply names the pipeline that engaged, and a call that loses Grok Voice for good falls back to classic transcription with a note in the text channel.
+
+``` min-w-full
+voice:
+  grok_live:
+    discord: true
+    require_wake_name: auto      # auto: with 2+ people in the call, start or end with a wake name
+    wake_names: []               # extra names; the bot's own name and "Hermes" always count
+    discord_text_mirror: false   # true: also post Hermes' answers to the text channel
+```
+
+With two or more people in the channel, only an utterance that starts or ends with a wake name ("Hermes, check the build") can start work, so a side conversation never does. Hand-offs are voice-only by default (no `[Voice]` echo, no tool-progress bubbles in the text channel); the session history keeps the full text either way. The voice needs the voice mixer, which is installed for the call automatically, and an xAI credential on the gateway host.
+
+### [Text Channel Integration](#text-channel-integration)
 
 When the bot is in a voice channel:
 
@@ -466,35 +586,42 @@ When the bot is in a voice channel:
 - The text channel is the one where `/voice join` was issued
 - Running `/voice join` from another text channel moves the binding there; speech captured before the move, whether still being transcribed or not yet finished, is dropped, not posted to the new channel
 
-### Echo Prevention
+### [Echo Prevention](#echo-prevention)
 
 The bot automatically pauses its audio listener while playing TTS replies, preventing it from hearing and re-processing its own output.
 
-### Access Control
+### [Access Control](#access-control)
 
 Only users allowed by `DISCORD_ALLOWED_USERS` or `DISCORD_ALLOWED_ROLES` can interact via voice; a role is checked for the speaker each time they talk. Other users' audio is silently ignored.
 
-``` bash
+``` min-w-full
 # ~/.hermes/.env
 DISCORD_ALLOWED_USERS=284102345871466496
 ```
 
 ------------------------------------------------------------------------
 
-## Configuration Reference
+## [Configuration Reference](#configuration-reference)
 
-### config.yaml
+### [config.yaml](#configyaml)
 
-``` yaml
+``` min-w-full
 # Voice recording (CLI)
 voice:
   record_key: "ctrl+b"            # Key to start/stop recording
-  max_recording_seconds: 120       # Maximum recording length
+  max_recording_seconds: 120       # Maximum recording length (CLI, TUI, Desktop); 0 = no limit
   auto_tts: false                  # Enable automatic spoken replies in gateway chats
   auto_tts_mode: "all"             # "all" (legacy default) | "voice_only"
+  concise_responses: true          # Brief, speakable replies when the reply is heard (CLI, TUI, Desktop, messaging)
+  instructions: ""                 # Your own words for every voice conversation (spoken turns + every live engine)
   beep_enabled: true               # Play record start/stop beeps
+  beep_volume: 0.3                 # Beep loudness, 0.0-1.0 (also the thinking sound's)
+  thinking_sound: true             # Soft bubble sound while the agent works
   silence_threshold: 200           # RMS level (0-32767) below which counts as silence
   silence_duration: 3.0            # Seconds of silence before auto-stop
+  streaming_stt: "auto"            # Desktop Voice Chat live STT: auto | on (also dictation) | off
+  endpoint_ms: 600                 # Desktop Voice Chat hold once the live transcript reads finished
+  endpoint_max_ms: 1400            # ...and while it trails off ("and", "um")
   stop_phrases: ["stop"]           # Saying exactly one of these ends the voice chat; [] disables
 
 # Speech-to-Text
@@ -508,18 +635,23 @@ stt:
                                     # transcript followed by a
                                     # "[User sent audio: <path>]" line, so the
                                     # recording stays reachable after STT succeeds
-  provider: "local"                  # "local" (free) | "groq" | "openai" | "mistral" | "xai" | "elevenlabs" | "deepinfra"
+  provider: "local"                  # "local" (free) | "groq" | "openai" | "mistral" | "xai" | "elevenlabs" | "deepinfra" | "gemini"; unset = autodetect
   language: "en"                     # global hint for every provider; set "" to auto-detect
   local:
     model: "base"                    # tiny, base, small, medium, large-v3, turbo
     language: ""                     # optional ISO-639-1 hint; blank = stt.language, then HERMES_LOCAL_STT_LANGUAGE, then auto-detect
   groq:
     language: ""                     # optional ISO-639-1 hint; blank = stt.language, then HERMES_LOCAL_STT_LANGUAGE, then auto-detect
+  elevenlabs:
+    model_id: "scribe_v2"            # scribe_v2 | scribe_v1
+    language_code: ""                # ISO-639-3 hint ("eng", "spa"); blank = stt.language
+    tag_audio_events: false          # mark (laughter), (applause) ... in the transcript
+    diarize: false                   # label who is speaking
   # model: "whisper-1"              # Legacy: used when provider is not set
 
 # Text-to-Speech
 tts:
-  provider: "edge"                 # "edge" (free) | "elevenlabs" | "openai" | "neutts" | "minimax" | "mistral" | "gemini" | "xai" | "kittentts" | "piper"
+  provider: "edge"                 # "edge" (free) | "elevenlabs" | "openai" | "neutts" | "minimax" | "mistral" | "gemini" | "xai" | "deepinfra" | "kittentts" | "piper"
   edge:
     voice: "en-US-AriaNeural"      # 322 voices, 74 languages
   elevenlabs:
@@ -527,7 +659,8 @@ tts:
     model_id: "eleven_multilingual_v2"   # or eleven_v3, eleven_flash_v2_5, ... (Desktop Settings → Voice accepts any model id)
   openai:
     model: "gpt-4o-mini-tts"
-    voice: "alloy"                 # alloy, echo, fable, onyx, nova, shimmer
+    voice: ""                      # unset: marin (gpt-*-tts on OpenAI / Nous), alloy (tts-1, custom base_url)
+    instructions: "Speak warmly and conversationally, at a natural, relaxed pace."  # gpt-*-tts models only
     base_url: "https://api.openai.com/v1"  # optional: override for self-hosted or OpenAI-compatible endpoints
     # The `text_to_speech` tool accepts an optional per-call `instructions`
     # argument (tone, emotion, pacing, accent, whispering) that is forwarded
@@ -539,13 +672,16 @@ tts:
     ref_text: ''
     model: neuphonic/neutts-air-q4-gguf
     device: cpu
+  deepinfra:
+    model: ""                      # blank = the first text-to-speech model DeepInfra lists
+    voice: "default"
 ```
 
 Blank provider language settings inherit the global `stt.language` value (default `"en"`) before consulting the environment. See [STT language resolution](../configuration.md#speech-to-text-stt) for the auto-detection conditions and command-backend limits.
 
-### Environment Variables
+### [Environment Variables](#environment-variables)
 
-``` bash
+``` min-w-full
 # Speech-to-Text providers (local needs no key)
 # PM prepares local Faster-Whisper on supported targets; no STT API key is needed.
 GROQ_API_KEY=...                    # Groq Whisper (fast, free tier)
@@ -566,7 +702,7 @@ DISCORD_BOT_TOKEN=...
 DISCORD_ALLOWED_USERS=...
 ```
 
-### STT Provider Comparison
+### [STT Provider Comparison](#stt-provider-comparison)
 
 | Provider | Model | Speed | Quality | Cost | API Key |
 |----|----|----|----|----|----|
@@ -583,11 +719,11 @@ DISCORD_ALLOWED_USERS=...
 
 Provider priority (automatic fallback): **local** \> **groq** \> **openai**
 
-### Long recordings and upload limits
+### [Long recordings and upload limits](#long-recordings-and-upload-limits)
 
-Cloud providers cap a single request: OpenAI and Groq accept 25 MB, Mistral 500 MB (60 minutes), xAI 500 MB and ElevenLabs just under 5 GB. Some OpenAI models also have a practical length limit per request: about 7.5 minutes for `gpt-4o-transcribe` and `gpt-4o-mini-transcribe` (their 2,000-token output ceiling) and 10 minutes for `whisper-1` (so each request finishes inside the default 60 s timeout). When a voice note, audio attachment or voice-mode recording is over the active provider's limit, Hermes first re-encodes it to compact 16 kHz mono AAC, which fits most recordings into one request. If it is still too large, Hermes splits it at pauses, transcribes the pieces in order and joins the text. Local providers have no upload limit and are never split. ffmpeg is required for both steps.
+Cloud providers cap a single request: OpenAI and Groq accept 25 MB, Mistral 500 MB (60 minutes), xAI 500 MB, Gemini 70 MB and ElevenLabs just under 5 GB. Some OpenAI models also have a practical length limit per request: about 7.5 minutes for `gpt-4o-transcribe` and `gpt-4o-mini-transcribe` (their 2,000-token output ceiling) and 10 minutes for `whisper-1` (so each request finishes inside the default 60 s timeout). When a voice note, audio attachment or voice-mode recording is over the active provider's limit, Hermes first re-encodes it to compact 16 kHz mono AAC, which fits most recordings into one request. If it is still too large, Hermes splits it at pauses, transcribes the pieces in order and joins the text. Local providers have no upload limit and are never split. ffmpeg is required for both steps.
 
-### TTS Provider Comparison
+### [TTS Provider Comparison](#tts-provider-comparison)
 
 | Provider       | Quality   | Cost | Latency            | Key Required |
 |----------------|-----------|------|--------------------|--------------|
@@ -602,20 +738,20 @@ For `openai`, the `text_to_speech` tool accepts an optional `instructions` argum
 
 ------------------------------------------------------------------------
 
-## Troubleshooting
+## [Troubleshooting](#troubleshooting)
 
-### "No audio device found" (CLI)
+### ["No audio device found" (CLI)](#no-audio-device-found-cli)
 
 PortAudio is not installed:
 
-``` bash
+``` min-w-full
 brew install portaudio    # macOS
 sudo apt install portaudio19-dev  # Ubuntu
 ```
 
 If you are running Hermes inside Docker on a Linux desktop, the container also needs access to your host audio socket. See the [Docker audio bridge](../docker.md#optional-linux-desktop-audio-bridge) notes for a PulseAudio/PipeWire-compatible setup.
 
-### Bot doesn't respond in Discord server channels
+### [Bot doesn't respond in Discord server channels](#bot-doesnt-respond-in-discord-server-channels)
 
 The bot requires an @mention by default in server channels. Make sure you:
 
@@ -623,25 +759,25 @@ The bot requires an @mention by default in server channels. Make sure you:
 2.  Or use DMs instead — no mention needed
 3.  Or set `DISCORD_REQUIRE_MENTION=false` in `~/.hermes/.env`
 
-### Bot joins VC but doesn't hear me
+### [Bot joins VC but doesn't hear me](#bot-joins-vc-but-doesnt-hear-me)
 
 - Check your Discord user ID is in `DISCORD_ALLOWED_USERS`
 - Make sure you're not muted in Discord
 - The bot needs a SPEAKING event from Discord before it can map your audio — start speaking within a few seconds of joining
 
-### Bot hears me but doesn't respond
+### [Bot hears me but doesn't respond](#bot-hears-me-but-doesnt-respond)
 
 - Verify STT is available: install `faster-whisper` (no key needed) or set `GROQ_API_KEY` / `VOICE_TOOLS_OPENAI_KEY`
 - Check the LLM model is configured and accessible
 - Review gateway logs: `tail -f ~/.hermes/logs/gateway.log`
 
-### Bot responds in text but not in voice channel
+### [Bot responds in text but not in voice channel](#bot-responds-in-text-but-not-in-voice-channel)
 
 - TTS provider may be failing — check API key and quota
 - Edge TTS (free, no key) is the default fallback
 - Check logs for TTS errors
 
-### Whisper returns garbage text
+### [Whisper returns garbage text](#whisper-returns-garbage-text)
 
 The hallucination filter catches most cases automatically. If you're still getting phantom transcripts:
 

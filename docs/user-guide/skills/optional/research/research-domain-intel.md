@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-domain-intel"
-title: "Domain Intel"
-last_crawled: 2026-12-06
+title: "[Domain Intel](#domain-intel)"
+last_crawled: 2026-12-14
 ---
 
-# Domain Intel
+# [Domain Intel](#domain-intel)
 
 Passive recon of subdomains, SSL certs, WHOIS, and DNS.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -20,21 +20,21 @@ Passive recon of subdomains, SSL certs, WHOIS, and DNS.
 | Platforms | linux, macos, windows |
 | Tags | `Domains`, `OSINT`, `DNS`, `Research` |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# Domain Intelligence — Passive OSINT
+# [Domain Intelligence — Passive OSINT](#domain-intelligence--passive-osint)
 
 Passive domain reconnaissance using only Python stdlib. **Zero dependencies. Zero API keys. Works on Linux, macOS, and Windows.**
 
-## Helper script
+## [Helper script](#helper-script)
 
 This skill includes `scripts/domain_intel.py` — a complete CLI tool for all domain intelligence operations.
 
-``` bash
+``` min-w-full
 # Subdomain discovery via Certificate Transparency logs
 python SKILL_DIR/scripts/domain_intel.py subdomains example.com
 
@@ -57,7 +57,7 @@ python SKILL_DIR/scripts/domain_intel.py bulk example.com github.com --checks ss
 
 `SKILL_DIR` is the directory containing this SKILL.md file. All output is structured JSON.
 
-## Available commands
+## [Available commands](#available-commands)
 
 | Command | What it does | Data source |
 |----|----|----|
@@ -68,7 +68,7 @@ python SKILL_DIR/scripts/domain_intel.py bulk example.com github.com --checks ss
 | `available` | Check if domain is registered | DNS + WHOIS + SSL signals |
 | `bulk` | Run multiple checks on multiple domains | All of the above |
 
-## When to use this vs built-in tools
+## [When to use this vs built-in tools](#when-to-use-this-vs-built-in-tools)
 
 - **Use this skill** for infrastructure questions: subdomains, SSL certs, WHOIS, DNS records, availability
 - **Use `web_search`** for general research about what a domain/company does
@@ -86,7 +86,7 @@ python SKILL_DIR/scripts/domain_intel.py bulk example.com github.com --checks ss
 | "Who registered this domain?" | **This skill** | WHOIS data not in web search |
 | "Is coolstartup.io available?" | **This skill** | Passive availability via DNS+WHOIS+SSL |
 
-## Platform compatibility
+## [Platform compatibility](#platform-compatibility)
 
 Pure Python stdlib (`socket`, `ssl`, `urllib`, `json`, `concurrent.futures`). Works identically on Linux, macOS, and Windows with no dependencies.
 
@@ -95,7 +95,7 @@ Pure Python stdlib (`socket`, `ssl`, `urllib`, `json`, `concurrent.futures`). Wo
 - **DNS queries** use Google DoH (HTTPS) for MX/NS/TXT — firewall-friendly
 - **SSL checks** connect to the target on port 443 — the only "active" operation
 
-## Data sources
+## [Data sources](#data-sources)
 
 All queries are **passive** — no port scanning, no vulnerability testing:
 
@@ -105,7 +105,7 @@ All queries are **passive** — no port scanning, no vulnerability testing:
 - **System DNS** — A/AAAA record resolution
 - **SSL check** is the only "active" operation (TCP connection to target:443)
 
-## Notes
+## [Notes](#notes)
 
 - WHOIS queries use TCP port 43 — may be blocked on restrictive networks
 - Some WHOIS servers redact registrant info (GDPR) — mention this to the user

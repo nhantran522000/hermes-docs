@@ -1,10 +1,10 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/teams-meetings"
-title: "Microsoft Teams Meetings"
-last_crawled: 2026-12-06
+title: "[Microsoft Teams Meetings](#microsoft-teams-meetings)"
+last_crawled: 2026-12-14
 ---
 
-# Microsoft Teams Meetings
+# [Microsoft Teams Meetings](#microsoft-teams-meetings)
 
 Use the Teams meeting pipeline when you want Hermes to ingest Microsoft Graph meeting events, fetch transcripts first, fall back to recordings plus STT when needed, and deliver a structured summary to downstream sinks.
 
@@ -21,7 +21,7 @@ This page focuses on setup and enablement:
 
 For day-2 operations, go-live checks, and the operator worksheet, use the dedicated guide: [Operate the Teams Meeting Pipeline](../../guides/operate-teams-meeting-pipeline.md).
 
-## What This Feature Does
+## [What This Feature Does](#what-this-feature-does)
 
 The pipeline:
 
@@ -35,23 +35,23 @@ The `notion` and `linear` settings below are read but not delivered yet: the plu
 
 The pipeline ships as the official [`teams-pipeline`](https://github.com/NousResearch/hermes-official-plugins/tree/main/teams-pipeline) catalog plugin (opt-in, not installed by default). Install it first; it registers the `teams-pipeline` CLI and binds itself to the core `msgraph_webhook` adapter:
 
-``` bash
+``` min-w-full
 hermes plugins install teams-pipeline --enable
 ```
 
-Profiles that already had the formerly bundled `teams_pipeline` plugin enabled get the catalog plugin installed and enabled automatically by `hermes update` (or on the next agent or gateway start); `teams_pipeline` keeps working as an alias in `plugins.enabled` / `plugins.disabled`.
+Agents that already had the formerly bundled `teams_pipeline` plugin enabled get the catalog plugin installed and enabled automatically by `hermes update` (or on the next agent or gateway start); `teams_pipeline` keeps working as an alias in `plugins.enabled` / `plugins.disabled`.
 
-The plugin binds to the webhook adapter in-process, so it needs `plugins.isolation: in_process` (the default). Under `plugins.isolation: host` it does not load: meeting notifications are acknowledged but not processed (a profile that enables the pipeline never turns them into agent turns), and `hermes teams-pipeline` is unavailable. The migration, every gateway start and the first dropped notification say so.
+The plugin binds to the webhook adapter in-process, so it needs `plugins.isolation: in_process` (the default). Under `plugins.isolation: host` it does not load: meeting notifications are acknowledged but not processed (an agent that enables the pipeline never turns them into agent turns), and `hermes teams-pipeline` is unavailable. The migration, every gateway start and the first dropped notification say so.
 
 Operator actions stay in the CLI:
 
-``` bash
+``` min-w-full
 hermes teams-pipeline validate
 hermes teams-pipeline list
 hermes teams-pipeline maintain-subscriptions
 ```
 
-## Prerequisites
+## [Prerequisites](#prerequisites)
 
 Before enabling the meetings pipeline, make sure you have:
 
@@ -61,11 +61,11 @@ Before enabling the meetings pipeline, make sure you have:
 - a public HTTPS URL that Microsoft Graph can call for webhook delivery
 - `ffmpeg` installed if you want recording-plus-STT fallback
 
-## Step 1: Add Microsoft Graph Credentials
+## [Step 1: Add Microsoft Graph Credentials](#step-1-add-microsoft-graph-credentials)
 
 Add Graph app-only credentials to `~/.hermes/.env`:
 
-``` bash
+``` min-w-full
 MSGRAPH_TENANT_ID=<tenant-id>
 MSGRAPH_CLIENT_ID=<client-id>
 MSGRAPH_CLIENT_SECRET=<client-secret>
@@ -78,11 +78,11 @@ These credentials are used by:
 - meeting resolution and artifact fetches
 - Graph-based Teams outbound delivery when you do not provide a dedicated Teams access token
 
-## Step 2: Enable the Graph Webhook Listener
+## [Step 2: Enable the Graph Webhook Listener](#step-2-enable-the-graph-webhook-listener)
 
 The webhook listener is a gateway platform named `msgraph_webhook`. At minimum, enable it and set a client state value:
 
-``` bash
+``` min-w-full
 MSGRAPH_WEBHOOK_ENABLED=true
 MSGRAPH_WEBHOOK_PORT=8646
 MSGRAPH_WEBHOOK_CLIENT_STATE=<random-shared-secret>
@@ -98,17 +98,17 @@ The listener exposes:
 
 You need to route your public HTTPS endpoint to that listener. For example, if your public domain is `https://ops.example.com`, your Graph notification URL would typically be:
 
-``` text
+``` min-w-full
 https://ops.example.com/msgraph/webhook
 ```
 
-## Step 3: Configure Teams Delivery and Pipeline Behavior
+## [Step 3: Configure Teams Delivery and Pipeline Behavior](#step-3-configure-teams-delivery-and-pipeline-behavior)
 
 The meeting pipeline reads its runtime config from the existing `teams` platform entry. Pipeline-specific knobs live under `teams.extra.meeting_pipeline`. Teams outbound delivery stays on the normal Teams platform config surface.
 
 Example `~/.hermes/config.yaml`:
 
-``` yaml
+``` min-w-full
 platforms:
   msgraph_webhook:
     enabled: true
@@ -145,17 +145,17 @@ platforms:
 
 If you bind the listener to a non-loopback host such as `0.0.0.0`, you must also set `allowed_source_cidrs` to Microsoft's webhook egress ranges. Loopback binds (`127.0.0.1` / `::1`) are the intended dev-tunnel and local reverse-proxy setup.
 
-## Teams Delivery Modes
+## [Teams Delivery Modes](#teams-delivery-modes)
 
 The pipeline supports two Teams summary-delivery modes inside the existing Teams plugin.
 
-### `incoming_webhook`
+### [`incoming_webhook`](#incoming_webhook)
 
 Use this when you want a simple webhook post into Teams without channel-message creation through Graph.
 
 Required config:
 
-``` yaml
+``` min-w-full
 platforms:
   teams:
     enabled: true
@@ -164,7 +164,7 @@ platforms:
       incoming_webhook_url: "https://..."
 ```
 
-### `graph`
+### [`graph`](#graph)
 
 Use this when you want Hermes to post the summary through Microsoft Graph into a Teams chat or channel.
 
@@ -176,7 +176,7 @@ Supported targets:
 
 Example:
 
-``` yaml
+``` min-w-full
 platforms:
   teams:
     enabled: true
@@ -186,11 +186,11 @@ platforms:
       channel_id: "channel-id"
 ```
 
-## Step 4: Start the Gateway
+## [Step 4: Start the Gateway](#step-4-start-the-gateway)
 
 Start Hermes normally after updating config:
 
-``` bash
+``` min-w-full
 hermes gateway run
 ```
 
@@ -198,17 +198,17 @@ Or, if you run Hermes in Docker, start the gateway the same way you already do f
 
 Check the listener:
 
-``` bash
+``` min-w-full
 curl http://localhost:8646/health
 ```
 
-## Step 5: Create Graph Subscriptions
+## [Step 5: Create Graph Subscriptions](#step-5-create-graph-subscriptions)
 
 Use the plugin CLI to create and inspect subscriptions.
 
 Examples:
 
-``` bash
+``` min-w-full
 hermes teams-pipeline subscribe \
   --resource communications/onlineMeetings/getAllTranscripts \
   --notification-url https://ops.example.com/msgraph/webhook \
@@ -226,22 +226,22 @@ Microsoft Graph caps webhook subscriptions at 72 hours and will not auto-renew t
 
 For subscription maintenance and day-2 operator flows, continue with the guide: [Operate the Teams Meeting Pipeline](../../guides/operate-teams-meeting-pipeline.md).
 
-## Validation
+## [Validation](#validation)
 
 Run the built-in validation snapshot:
 
-``` bash
+``` min-w-full
 hermes teams-pipeline validate
 ```
 
 Useful companion checks:
 
-``` bash
+``` min-w-full
 hermes teams-pipeline token-health
 hermes teams-pipeline subscriptions
 ```
 
-## Troubleshooting
+## [Troubleshooting](#troubleshooting)
 
 | Problem | What to check |
 |----|----|
@@ -251,7 +251,7 @@ hermes teams-pipeline subscriptions
 | Recording fallback fails | Confirm `ffmpeg` is installed and the Graph app can access recording artifacts |
 | Teams summary delivery fails | Re-check `delivery_mode`, target IDs, and Teams auth config |
 
-## Related Docs
+## [Related Docs](#related-docs)
 
 - [Microsoft Teams bot setup](teams.md)
 - [Operate the Teams Meeting Pipeline](../../guides/operate-teams-meeting-pipeline.md)

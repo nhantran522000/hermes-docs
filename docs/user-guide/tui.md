@@ -1,18 +1,18 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/tui"
-title: "TUI"
-last_crawled: 2026-12-06
+title: "[TUI](#tui)"
+last_crawled: 2026-12-14
 ---
 
-# TUI
+# [TUI](#tui)
 
 The TUI is the modern front-end for Hermes — a terminal UI backed by the same Python runtime as the [Classic CLI](cli.md). Same agent, same sessions, same slash commands; a cleaner, more responsive surface for interacting with them.
 
 It's the recommended way to run Hermes interactively.
 
-## Launch
+## [Launch](#launch)
 
-``` bash
+``` min-w-full
 # Launch the TUI
 hermes --tui
 
@@ -34,7 +34,7 @@ hermes --tui --dev
 
 You can also enable it via env var:
 
-``` bash
+``` min-w-full
 export HERMES_TUI=1
 hermes          # now uses the TUI
 hermes chat     # same
@@ -42,7 +42,7 @@ hermes chat     # same
 
 Or make it the persistent default in `~/.hermes/config.yaml`:
 
-``` yaml
+``` min-w-full
 display:
   interface: tui   # "cli" (default) or "tui"
 ```
@@ -51,7 +51,7 @@ With `display.interface: tui`, a bare `hermes` (and `hermes chat`) launches the 
 
 The classic CLI remains the shipped default. Anything documented in [CLI Interface](cli.md) — slash commands, quick commands, skill preloading, personalities, multi-line input, interrupts — works in the TUI identically.
 
-## Why the TUI
+## [Why the TUI](#why-the-tui)
 
 - **Instant first frame** — the banner paints before the app finishes loading, so the terminal never feels frozen while Hermes is starting.
 - **Non-blocking input** — type and queue messages before the session is ready. Your first prompt sends the moment the agent comes online.
@@ -63,7 +63,7 @@ The classic CLI remains the shipped default. Anything documented in [CLI Interfa
 
 Same [skins](features/skins.md) and [personalities](features/personality.md) apply. Switch mid-session with `/skin ares`, `/personality pirate`, and the UI repaints live. See [Skins & Themes](features/skins.md) for the full list of customizable keys and which ones apply to classic vs TUI — the TUI honors the banner palette, UI colors, prompt glyph/color, session display, completion menu, selection bg, `tool_prefix`, and `help_header`.
 
-### Collapsible banner sections
+### [Collapsible banner sections](#collapsible-banner-sections)
 
 The TUI startup banner groups runtime info into four collapsible sections, each rendered with a `▸` / `▾` chevron next to the section title:
 
@@ -76,7 +76,7 @@ The TUI startup banner groups runtime info into four collapsible sections, each 
 
 Click anywhere on a section header (or its chevron) to toggle it. The Tools list opens by default because it's the most-checked section at session start; Skills, System Prompt, and MCP Servers collapse by default so the banner stays compact even when you've installed dozens of skills or wired up many MCP servers. State is local to the banner instance, so the next launch resets to the defaults.
 
-## Requirements
+## [Requirements](#requirements)
 
 - **Node.js** ≥ 20 — the TUI runs as a subprocess launched from the Python CLI. `hermes doctor` verifies this.
 - **TTY** — like the classic CLI, piping stdin or running in non-interactive environments falls back to single-query mode.
@@ -87,18 +87,18 @@ Working across git worktrees?
 
 Contributors who run `hermes --tui --dev` from many worktrees can share one `node_modules` instead of installing per checkout — see [TUI & Desktop from Worktrees](../developer-guide/worktree-ui-dev.md).
 
-### External prebuild
+### [External prebuild](#external-prebuild)
 
 Distributions that ship a prebuilt bundle (Nix, system packages) can point Hermes at it:
 
-``` bash
+``` min-w-full
 export HERMES_TUI_DIR=/path/to/prebuilt/ui-tui
 hermes --tui
 ```
 
 The directory must contain `dist/entry.js`.
 
-## Keybindings
+## [Keybindings](#keybindings)
 
 Keybindings match the [Classic CLI](cli.md#keybindings) exactly. The only behavioral differences:
 
@@ -118,7 +118,7 @@ On macOS, `F7` means the physical F7 function key. MacBook keyboards may use tha
 - **Approval prompts** offer **No, and tell Hermes what to do instead** after **Deny**. Pick it (or press its number), type the instruction, and press **Enter**: the instruction is steered into the running turn (as `/steer` would) and the command is denied, so Hermes sees both together and tries again your way. If the turn already ended, the instruction is queued as your next prompt. **Esc** on the typing row goes back to the choices; **Esc** on the choices still denies outright.
 - **`Ctrl+G` / `Ctrl+X Ctrl+E`** — open the current input buffer in `$EDITOR` for multi-line / long-prompt composition; save-and-exit sends the contents back as the prompt.
 
-## Slash commands
+## [Slash commands](#slash-commands)
 
 All slash commands work unchanged. A few are TUI-owned — they produce richer output or render as overlays rather than inline panels:
 
@@ -138,7 +138,7 @@ All slash commands work unchanged. A few are TUI-owned — they produce richer o
 
 Every other slash command (including installed skills, quick commands, and personality toggles) works identically to the classic CLI. See [Slash Commands Reference](../reference/slash-commands.md).
 
-## Live session switcher
+## [Live session switcher](#live-session-switcher)
 
 Use the live session switcher when you want one terminal to act as a dispatcher for several TUI sessions. It lists only sessions that are currently live in this TUI process; closed sessions remain saved transcripts and can still be reopened with `/resume` or `hermes --tui --resume <id-or-title>`.
 
@@ -161,13 +161,13 @@ Inside the switcher:
 - `Esc` closes the switcher.
 - Select `+new`, type a prompt, and press `Enter` to dispatch a new live session. Press `Tab` first if you want to choose a model just for that new session.
 
-## LaTeX math rendering
+## [LaTeX math rendering](#latex-math-rendering)
 
 The TUI's markdown pipeline renders LaTeX math inline: `$E = mc^2$` and `$$\frac{a}{b}$$` render as Unicode-formatted math instead of the raw TeX source. Works for inline and block math; unsupported syntax falls back to showing the literal TeX wrapped in a code span so it remains copyable.
 
 This is always-on — nothing to configure. Classic CLI keeps the raw TeX.
 
-## Light-terminal detection
+## [Light-terminal detection](#light-terminal-detection)
 
 The TUI auto-detects light terminals and swaps to the light theme accordingly. Detection works in three layers:
 
@@ -177,26 +177,26 @@ The TUI auto-detects light terminals and swaps to the light theme accordingly. D
 
 If you want the light theme permanently regardless of terminal:
 
-``` bash
+``` min-w-full
 export HERMES_TUI_THEME=light
 ```
 
-## Busy indicator styles
+## [Busy indicator styles](#busy-indicator-styles)
 
 The status-bar busy indicator is pluggable — the default rotates Hermes' kawaii face palette every 2.5 seconds during agent work. Pick a different style via config or the `/statusbar indicator` slash command:
 
-``` yaml
+``` min-w-full
 display:
   tui_status_indicator: kaomoji   # kaomoji | emoji | unicode | ascii
 ```
 
 Or in-session: `/statusbar indicator emoji` (etc.). Styles ship with matched glyph widths so the rest of the status bar doesn't jitter on rotation.
 
-## Auto-resume
+## [Auto-resume](#auto-resume)
 
 By default, `hermes --tui` starts a fresh session each launch. To re-attach to the most recent TUI session automatically (useful when your terminal or SSH connection drops unexpectedly), opt in:
 
-``` bash
+``` min-w-full
 export HERMES_TUI_RESUME=1          # most-recent TUI session
 # or:
 export HERMES_TUI_RESUME=<session-id>   # specific session
@@ -204,7 +204,7 @@ export HERMES_TUI_RESUME=<session-id>   # specific session
 
 Unset the variable or pass `--resume <id>` explicitly to override on a per-launch basis.
 
-## Status line
+## [Status line](#status-line)
 
 The TUI's status line tracks agent state in real time:
 
@@ -228,13 +228,13 @@ The status line also shows:
 - **`▶ N`** — number of `/bg` tasks currently running in this session. Appears whenever at least one task is in flight.
 - **`⚠ YOLO`** — visible warning whenever YOLO mode is on (`hermes --yolo`, `/yolo`, or `HERMES_YOLO_MODE=1`). The same badge also appears in the startup banner so you cannot launch an auto-approving session without noticing.
 
-## Configuration
+## [Configuration](#configuration)
 
-The TUI respects all standard Hermes config: `~/.hermes/config.yaml`, profiles, personalities, skins, quick commands, credential pools, memory providers, tool/skill enablement. No TUI-specific config file exists.
+The TUI respects all standard Hermes config: `~/.hermes/config.yaml`, agents, personalities, skins, quick commands, credential pools, memory providers, tool/skill enablement. No TUI-specific config file exists.
 
 A handful of keys tune the TUI surface specifically:
 
-``` yaml
+``` min-w-full
 display:
   skin: default              # any built-in or custom skin
   personality: helpful
@@ -277,34 +277,34 @@ Per-section overrides take precedence over both the section default and the glob
 
 Anything set explicitly in `display.sections` wins over the defaults, so existing configs keep working unchanged.
 
-## Sessions
+## [Sessions](#sessions)
 
 Sessions are shared between the TUI and the classic CLI — both write to the same `~/.hermes/state.db`. You can start a session in one, resume in the other. The session picker surfaces sessions from both sources, with a source tag.
 
 See [Sessions](sessions.md) for lifecycle, search, compression, and export.
 
-## How the TUI talks to its gateway
+## [How the TUI talks to its gateway](#how-the-tui-talks-to-its-gateway)
 
-By default the TUI attaches to the profile's shared gateway, the same process that serves `hermes chat`, the Desktop app and your messaging platforms. When no gateway is running, the TUI starts one; a gateway started this way stops itself after it has been idle for a while. The TUI connects to it over a local WebSocket (`/api/ws`) that speaks the `hermes-gateway-v1` protocol, with a single-use ticket from the attach step. There is nothing to configure. Other local programs attach the same way with [`hermes gateway attach --json`](../reference/cli-commands.md#local-runtime-discovery-and-startup).
+By default the TUI attaches to the agent's shared gateway, the same process that serves `hermes chat`, the Desktop app and your messaging platforms. When no gateway is running, the TUI starts one; a gateway started this way stops itself after it has been idle for a while. The TUI connects to it over a local WebSocket (`/api/ws`) that speaks the `hermes-gateway-v1` protocol, with a single-use ticket from the attach step. There is nothing to configure. Other local programs attach the same way with [`hermes gateway attach --json`](../reference/cli-commands.md#local-runtime-discovery-and-startup).
 
 You may see a `HERMES_TUI_GATEWAY_URL` env var referenced in the codebase or logs. This is an **internal wiring detail of the web dashboard**, not a user-facing remote-attach knob. When you open the dashboard's "Chat" tab (`hermes dashboard` → `/chat`), the dashboard's web server spawns an embedded TUI child process and injects `HERMES_TUI_GATEWAY_URL` so that child attaches to the dashboard's own in-process `tui_gateway` over a loopback WebSocket (`/api/ws`). That endpoint lives in the dashboard server (`hermes_cli/web_server.py`) and is bound to that process's lifetime and auth.
 
 There is no general "point any TUI at any gateway port" mode: the gateway's own `/api/ws` admits only a loopback client holding a single-use ticket from the attach step. In particular, the OpenAI-compatible API server (`hermes gateway` / the `api_server` platform) does **not** serve `/api/ws` — it's the model-backend surface (`/v1/chat/completions`, `/v1/models`, …) and deliberately does not expose the TUI's JSON-RPC control channel. Setting `HERMES_TUI_GATEWAY_URL` to that port will 404.
 
-### If the connection drops
+### [If the connection drops](#if-the-connection-drops)
 
 - **The WebSocket drops:** the TUI says *Connection to Hermes lost — reconnecting and reopening your chat…*, reconnects with growing backoff and reattaches to the same session — including a reply that is still streaming on the gateway. Nothing is resubmitted.
 - **The gateway is gone** (a crash, its idle exit, `hermes gateway stop`): the TUI starts it again, at most a few times per minute, and reopens the same saved session. A reply that was in flight when the gateway crashed is lost with it.
 
-The TUI, `hermes chat`, the Desktop app and your messaging platforms already share the profile's gateway and its sessions (see [Sessions](sessions.md)); a hand-set gateway URL adds nothing.
+The TUI, `hermes chat`, the Desktop app and your messaging platforms already share the agent's gateway and its sessions (see [Sessions](sessions.md)); a hand-set gateway URL adds nothing.
 
-## Reverting to the classic CLI
+## [Reverting to the classic CLI](#reverting-to-the-classic-cli)
 
 Launching `hermes` (without `--tui`) stays on the classic CLI by default. To make a machine prefer the TUI, set `display.interface: tui` in `~/.hermes/config.yaml` (persistent) or `HERMES_TUI=1` in your shell profile (per-shell). To go back, set `interface: cli` / unset the env var, or pass `hermes --cli` for a one-off.
 
 If the TUI fails to launch (no Node, missing bundle, TTY issue), Hermes prints a diagnostic and falls back — rather than leaving you stuck.
 
-## See also
+## [See also](#see-also)
 
 - [CLI Interface](cli.md) — full slash command and keybinding reference (shared)
 - [Sessions](sessions.md) — resume, branch, and history

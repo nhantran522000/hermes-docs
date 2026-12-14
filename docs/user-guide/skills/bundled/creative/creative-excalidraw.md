@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/creative/creative-excalidraw"
-title: "Excalidraw"
-last_crawled: 2026-12-06
+title: "[Excalidraw](#excalidraw)"
+last_crawled: 2026-12-14
 ---
 
-# Excalidraw
+# [Excalidraw](#excalidraw)
 
 Hand-drawn Excalidraw JSON diagrams (arch, flow, seq).
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -20,32 +20,32 @@ Hand-drawn Excalidraw JSON diagrams (arch, flow, seq).
 | Platforms | linux, macos, windows |
 | Tags | `Excalidraw`, `Diagrams`, `Flowcharts`, `Architecture`, `Visualization`, `JSON` |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# Excalidraw Diagram Skill
+# [Excalidraw Diagram Skill](#excalidraw-diagram-skill)
 
 Create diagrams by writing standard Excalidraw element JSON and saving as `.excalidraw` files. These files can be drag-and-dropped onto [excalidraw.com](https://excalidraw.com) for viewing and editing. No accounts, no API keys, no rendering libraries -- just JSON.
 
-## When to use
+## [When to use](#when-to-use)
 
 Generate `.excalidraw` files for architecture diagrams, flowcharts, sequence diagrams, concept maps, and more. Files can be opened at excalidraw.com or uploaded for shareable links.
 
-## Workflow
+## [Workflow](#workflow)
 
 1.  **Load this skill** (you already did)
 2.  **Write the elements JSON** -- an array of Excalidraw element objects
 3.  **Save the file** using `write_file` to create a `.excalidraw` file
 4.  **Optionally upload** for a shareable link using `scripts/upload.py` via `terminal`
 
-### Saving a Diagram
+### [Saving a Diagram](#saving-a-diagram)
 
 Wrap your elements array in the standard `.excalidraw` envelope and save with `write_file`:
 
-``` json
+``` min-w-full
 {
   "type": "excalidraw",
   "version": 2,
@@ -59,11 +59,11 @@ Wrap your elements array in the standard `.excalidraw` envelope and save with `w
 
 Save to any path, e.g. `~/diagrams/my_diagram.excalidraw`.
 
-### Uploading for a Shareable Link
+### [Uploading for a Shareable Link](#uploading-for-a-shareable-link)
 
 Run the upload script (located in this skill's `scripts/` directory) via terminal:
 
-``` bash
+``` min-w-full
 python skills/creative/excalidraw/scripts/upload.py ~/diagrams/my_diagram.excalidraw
 ```
 
@@ -71,13 +71,13 @@ This uploads to excalidraw.com (no account needed) and prints a shareable URL. R
 
 ------------------------------------------------------------------------
 
-## Element Format Reference
+## [Element Format Reference](#element-format-reference)
 
-### Required Fields (all elements)
+### [Required Fields (all elements)](#required-fields-all-elements)
 
 `type`, `id` (unique string), `x`, `y`, `width`, `height`
 
-### Defaults (skip these -- they're applied automatically)
+### [Defaults (skip these -- they're applied automatically)](#defaults-skip-these----theyre-applied-automatically)
 
 - `strokeColor`: `"#1e1e1e"`
 - `backgroundColor`: `"transparent"`
@@ -88,11 +88,11 @@ This uploads to excalidraw.com (no account needed) and prints a shareable URL. R
 
 Canvas background is white.
 
-### Element Types
+### [Element Types](#element-types)
 
 **Rectangle**:
 
-``` json
+``` min-w-full
 { "type": "rectangle", "id": "r1", "x": 100, "y": 100, "width": 200, "height": 100 }
 ```
 
@@ -101,13 +101,13 @@ Canvas background is white.
 
 **Ellipse**:
 
-``` json
+``` min-w-full
 { "type": "ellipse", "id": "e1", "x": 100, "y": 100, "width": 150, "height": 150 }
 ```
 
 **Diamond**:
 
-``` json
+``` min-w-full
 { "type": "diamond", "id": "d1", "x": 100, "y": 100, "width": 150, "height": 150 }
 ```
 
@@ -117,7 +117,7 @@ Canvas background is white.
 
 The shape needs `boundElements` listing the text, and the text needs `containerId` pointing back:
 
-``` json
+``` min-w-full
 { "type": "rectangle", "id": "r1", "x": 100, "y": 100, "width": 200, "height": 80,
   "roundness": { "type": 3 }, "backgroundColor": "#a5d8ff", "fillStyle": "solid",
   "boundElements": [{ "id": "t_r1", "type": "text" }] },
@@ -135,7 +135,7 @@ The shape needs `boundElements` listing the text, and the text needs `containerI
 
 **Labeled arrow** -- same container binding approach:
 
-``` json
+``` min-w-full
 { "type": "arrow", "id": "a1", "x": 300, "y": 150, "width": 200, "height": 0,
   "points": [[0,0],[200,0]], "endArrowhead": "arrow",
   "boundElements": [{ "id": "t_a1", "type": "text" }] },
@@ -147,7 +147,7 @@ The shape needs `boundElements` listing the text, and the text needs `containerI
 
 **Standalone text** (titles and annotations only -- no container):
 
-``` json
+``` min-w-full
 { "type": "text", "id": "t1", "x": 150, "y": 138, "text": "Hello", "fontSize": 20,
   "fontFamily": 1, "strokeColor": "#1e1e1e", "originalText": "Hello", "autoResize": true }
 ```
@@ -157,7 +157,7 @@ The shape needs `boundElements` listing the text, and the text needs `containerI
 
 **Arrow**:
 
-``` json
+``` min-w-full
 { "type": "arrow", "id": "a1", "x": 300, "y": 150, "width": 200, "height": 0,
   "points": [[0,0],[200,0]], "endArrowhead": "arrow" }
 ```
@@ -166,9 +166,9 @@ The shape needs `boundElements` listing the text, and the text needs `containerI
 - `endArrowhead`: `null` \| `"arrow"` \| `"bar"` \| `"dot"` \| `"triangle"`
 - `strokeStyle`: `"solid"` (default) \| `"dashed"` \| `"dotted"`
 
-### Arrow Bindings (connect arrows to shapes)
+### [Arrow Bindings (connect arrows to shapes)](#arrow-bindings-connect-arrows-to-shapes)
 
-``` json
+``` min-w-full
 {
   "type": "arrow", "id": "a1", "x": 300, "y": 150, "width": 150, "height": 0,
   "points": [[0,0],[150,0]], "endArrowhead": "arrow",
@@ -179,7 +179,7 @@ The shape needs `boundElements` listing the text, and the text needs `containerI
 
 `fixedPoint` coordinates: `top=[0.5,0]`, `bottom=[0.5,1]`, `left=[0,0.5]`, `right=[1,0.5]`
 
-### Drawing Order (z-order)
+### [Drawing Order (z-order)](#drawing-order-z-order)
 
 - Array order = z-order (first = back, last = front)
 - Emit progressively: background zones → shape → its bound text → its arrows → next shape
@@ -187,7 +187,7 @@ The shape needs `boundElements` listing the text, and the text needs `containerI
 - GOOD: bg_zone → shape1 → text_for_shape1 → arrow1 → arrow_label_text → shape2 → text_for_shape2 → ...
 - Always place the bound text element immediately after its container shape
 
-### Sizing Guidelines
+### [Sizing Guidelines](#sizing-guidelines)
 
 **Font sizes:**
 
@@ -202,7 +202,7 @@ The shape needs `boundElements` listing the text, and the text needs `containerI
 - Leave 20-30px gaps between elements minimum
 - Prefer fewer, larger elements over many tiny ones
 
-### Color Palette
+### [Color Palette](#color-palette)
 
 See `references/colors.md` for full color tables. Quick reference:
 
@@ -216,7 +216,7 @@ See `references/colors.md` for full color tables. Quick reference:
 | Notes / Decisions    | Light Yellow | `#fff3bf` |
 | Storage / Data       | Light Teal   | `#c3fae8` |
 
-### Tips
+### [Tips](#tips)
 
 - Use the color palette consistently across the diagram
 - **Text contrast is CRITICAL** -- never use light gray on white backgrounds. Minimum text color on white: `#757575`

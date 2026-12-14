@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/productivity/productivity-airtable"
 title: "productivity-airtable"
-last_crawled: 2026-12-06
+last_crawled: 2026-12-14
 ---
 
 ## About this skill

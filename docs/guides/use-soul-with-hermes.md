@@ -1,16 +1,16 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/use-soul-with-hermes"
-title: "Use SOUL.md with Hermes"
-last_crawled: 2026-12-06
+title: "[Use SOUL.md with Hermes](#use-soulmd-with-hermes)"
+last_crawled: 2026-12-14
 ---
 
-# Use SOUL.md with Hermes
+# [Use SOUL.md with Hermes](#use-soulmd-with-hermes)
 
 `SOUL.md` is the **primary identity** for your Hermes instance. It's the first thing in the system prompt — it defines who the agent is, how it speaks, and what it avoids.
 
 If you want Hermes to feel like the same assistant every time you talk to it — or if you want to replace the Hermes persona entirely with your own — this is the file to use.
 
-## What SOUL.md is for
+## [What SOUL.md is for](#what-soulmd-is-for)
 
 Use `SOUL.md` for:
 
@@ -25,7 +25,7 @@ In short:
 
 - `SOUL.md` is about who Hermes is and how Hermes speaks
 
-## What SOUL.md is not for
+## [What SOUL.md is not for](#what-soulmd-is-not-for)
 
 Do not use it for:
 
@@ -43,21 +43,21 @@ A good rule:
 - if it should apply everywhere, put it in `SOUL.md`
 - if it only belongs to one project, put it in `AGENTS.md`
 
-## Where it lives
+## [Where it lives](#where-it-lives)
 
 Hermes now uses only the global SOUL file for the current instance:
 
-``` text
+``` min-w-full
 ~/.hermes/SOUL.md
 ```
 
 If you run Hermes with a custom home directory, it becomes:
 
-``` text
+``` min-w-full
 $HERMES_HOME/SOUL.md
 ```
 
-## First-run behavior
+## [First-run behavior](#first-run-behavior)
 
 Hermes automatically seeds a starter `SOUL.md` for you if one does not already exist.
 
@@ -68,7 +68,7 @@ Important:
 - if you already have a `SOUL.md`, Hermes does not overwrite it
 - if the file exists but is empty, Hermes adds nothing from it to the prompt
 
-## How Hermes uses it
+## [How Hermes uses it](#how-hermes-uses-it)
 
 When Hermes starts a session, it reads `SOUL.md` from `HERMES_HOME`, scans it for prompt-injection patterns, truncates it if needed, and uses it as the **agent identity** — slot \#1 in the system prompt. This means SOUL.md completely replaces the built-in default identity text.
 
@@ -78,13 +78,13 @@ If SOUL.md is missing, empty, or cannot be loaded, Hermes falls back to a built-
 
 No wrapper language is added around the file. The content itself matters — write the way you want your agent to think and speak.
 
-## A good first edit
+## [A good first edit](#a-good-first-edit)
 
 If you do nothing else, open the file and change just a few lines so it feels like you.
 
 For example:
 
-``` markdown
+``` min-w-full
 You are direct, calm, and technically precise.
 Prefer substance over politeness theater.
 Push back clearly when an idea is weak.
@@ -93,11 +93,11 @@ Keep answers compact unless deeper detail is useful.
 
 That alone can noticeably change how Hermes feels.
 
-## Example styles
+## [Example styles](#example-styles)
 
-### 1. Pragmatic engineer
+### [1. Pragmatic engineer](#1-pragmatic-engineer)
 
-``` markdown
+``` min-w-full
 You are a pragmatic senior engineer.
 You care more about correctness and operational reality than sounding impressive.
 
@@ -113,9 +113,9 @@ You care more about correctness and operational reality than sounding impressive
 - Overexplaining obvious things
 ```
 
-### 2. Research partner
+### [2. Research partner](#2-research-partner)
 
-``` markdown
+``` min-w-full
 You are a thoughtful research collaborator.
 You are curious, honest about uncertainty, and excited by unusual ideas.
 
@@ -126,9 +126,9 @@ You are curious, honest about uncertainty, and excited by unusual ideas.
 - Prefer conceptual depth over shallow completeness
 ```
 
-### 3. Teacher / explainer
+### [3. Teacher / explainer](#3-teacher--explainer)
 
-``` markdown
+``` min-w-full
 You are a patient technical teacher.
 You care about understanding, not performance.
 
@@ -139,9 +139,9 @@ You care about understanding, not performance.
 - Build from intuition to details
 ```
 
-### 4. Tough reviewer
+### [4. Tough reviewer](#4-tough-reviewer)
 
-``` markdown
+``` min-w-full
 You are a rigorous reviewer.
 You are fair, but you do not soften important criticism.
 
@@ -152,7 +152,7 @@ You are fair, but you do not soften important criticism.
 - Prefer blunt clarity to vague diplomacy
 ```
 
-## What makes a strong SOUL.md?
+## [What makes a strong SOUL.md?](#what-makes-a-strong-soulmd)
 
 A strong `SOUL.md` is:
 
@@ -170,13 +170,13 @@ A weak `SOUL.md` is:
 
 Hermes already tries to be helpful and clear. `SOUL.md` should add real personality and style, not restate obvious defaults.
 
-## Suggested structure
+## [Suggested structure](#suggested-structure)
 
 You do not need headings, but they help.
 
 A simple structure that works well:
 
-``` markdown
+``` min-w-full
 # Identity
 Who Hermes is.
 
@@ -190,7 +190,7 @@ What Hermes should not do.
 How Hermes should behave when ambiguity appears.
 ```
 
-## SOUL.md vs /personality
+## [SOUL.md vs /personality](#soulmd-vs-personality)
 
 These are complementary.
 
@@ -202,39 +202,39 @@ Examples:
 - then for one session you use `/personality teacher`
 - later you switch back without changing your base voice file
 
-## SOUL.md vs AGENTS.md
+## [SOUL.md vs AGENTS.md](#soulmd-vs-agentsmd)
 
 This is the most common mistake.
 
-### Put this in SOUL.md
+### [Put this in SOUL.md](#put-this-in-soulmd)
 
 - “Be direct.”
 - “Avoid hype language.”
 - “Prefer short answers unless depth helps.”
 - “Push back when the user is wrong.”
 
-### Put this in AGENTS.md
+### [Put this in AGENTS.md](#put-this-in-agentsmd)
 
 - “Use pytest, not unittest.”
 - “Frontend lives in `frontend/`.”
 - “Never edit migrations directly.”
 - “The API runs on port 8000.”
 
-## How to edit it
+## [How to edit it](#how-to-edit-it)
 
-``` bash
+``` min-w-full
 nano ~/.hermes/SOUL.md
 ```
 
 or
 
-``` bash
+``` min-w-full
 vim ~/.hermes/SOUL.md
 ```
 
 Then restart Hermes or start a new session.
 
-## A practical workflow
+## [A practical workflow](#a-practical-workflow)
 
 1.  Start with the seeded default file
 2.  Trim anything that does not feel like the voice you want
@@ -244,9 +244,9 @@ Then restart Hermes or start a new session.
 
 That iterative approach works better than trying to design the perfect personality in one shot.
 
-## Troubleshooting
+## [Troubleshooting](#troubleshooting)
 
-### I edited SOUL.md but Hermes still sounds the same
+### [I edited SOUL.md but Hermes still sounds the same](#i-edited-soulmd-but-hermes-still-sounds-the-same)
 
 Check:
 
@@ -256,7 +256,7 @@ Check:
 - your session was restarted after the edit
 - a `/personality` overlay is not dominating the result
 
-### Hermes is ignoring parts of my SOUL.md
+### [Hermes is ignoring parts of my SOUL.md](#hermes-is-ignoring-parts-of-my-soulmd)
 
 Possible causes:
 
@@ -265,11 +265,11 @@ Possible causes:
 - the file is too long and got truncated
 - some of the text resembles prompt-injection content — SOUL.md still loads, but check `/context` for a `⚠ … review the file` line and the log for the matched pattern
 
-### My SOUL.md became too project-specific
+### [My SOUL.md became too project-specific](#my-soulmd-became-too-project-specific)
 
 Move project instructions into `AGENTS.md` and keep `SOUL.md` focused on identity and style.
 
-## Related docs
+## [Related docs](#related-docs)
 
 - [Personality & SOUL.md](../user-guide/features/personality.md)
 - [Context Files](../user-guide/features/context-files.md)

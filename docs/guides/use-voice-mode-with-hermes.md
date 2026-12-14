@@ -1,10 +1,10 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/use-voice-mode-with-hermes"
-title: "Use Voice Mode with Hermes"
-last_crawled: 2026-12-06
+title: "[Use Voice Mode with Hermes](#use-voice-mode-with-hermes)"
+last_crawled: 2026-12-14
 ---
 
-# Use Voice Mode with Hermes
+# [Use Voice Mode with Hermes](#use-voice-mode-with-hermes)
 
 Python dependency commands on this page use a [PM-prepared source checkout](https://hermes-agent.nousresearch.com/docs/reference/package-management#developer-workflow). After a dependency change, reactivate the checkout and restart Hermes.
 
@@ -16,7 +16,7 @@ tip
 
 [Nous Portal](../integrations/nous-portal.md) bundles both the LLM and TTS through one OAuth — voice mode works end-to-end with no extra credentials.
 
-## What voice mode is good for
+## [What voice mode is good for](#what-voice-mode-is-good-for)
 
 Voice mode is especially useful when:
 
@@ -25,7 +25,7 @@ Voice mode is especially useful when:
 - you want Hermes sitting in a Discord voice channel for live conversation
 - you want quick idea capture, debugging, or back-and-forth while walking around instead of typing
 
-## Choose your voice mode setup
+## [Choose your voice mode setup](#choose-your-voice-mode-setup)
 
 There are really three different voice experiences in Hermes.
 
@@ -41,7 +41,7 @@ A good path is:
 2.  enable voice replies second
 3.  move to Discord voice channels last if you want the full experience
 
-## Step 1: make sure normal Hermes works first
+## [Step 1: make sure normal Hermes works first](#step-1-make-sure-normal-hermes-works-first)
 
 Before touching voice mode, verify that:
 
@@ -49,62 +49,62 @@ Before touching voice mode, verify that:
 - your provider is configured
 - the agent can answer text prompts normally
 
-``` bash
+``` min-w-full
 hermes
 ```
 
 Ask something simple:
 
-``` text
+``` min-w-full
 What tools do you have available?
 ```
 
 If that is not solid yet, fix text mode first.
 
-## Step 2: install the right extras
+## [Step 2: install the right extras](#step-2-install-the-right-extras)
 
-### CLI microphone + playback
+### [CLI microphone + playback](#cli-microphone--playback)
 
-``` bash
+``` min-w-full
 cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['voice'], explicit=True)"
 ```
 
-### Messaging platforms
+### [Messaging platforms](#messaging-platforms)
 
-``` bash
+``` min-w-full
 cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['messaging'], explicit=True)"
 ```
 
-### Premium ElevenLabs TTS
+### [Premium ElevenLabs TTS](#premium-elevenlabs-tts)
 
-``` bash
+``` min-w-full
 cd ~/.hermes/hermes-agent && python -c "import pm; pm.sync_venv(['tts-premium'], explicit=True)"
 ```
 
-### Local NeuTTS (optional)
+### [Local NeuTTS (optional)](#local-neutts-optional)
 
 The declared `neutts` dependency requires Python below 3.14. The Hermes runtime requires Python 3.14, so requesting this extra does not install NeuTTS there. Choose a compatible provider. A separately managed NeuTTS command provider needs its own supported Python environment.
 
-### Combined voice and messaging setup
+### [Combined voice and messaging setup](#combined-voice-and-messaging-setup)
 
-``` bash
+``` min-w-full
 python -c "import pm; pm.sync_venv(['voice', 'messaging', 'tts-premium', 'edge-tts'], explicit=True)"
 ```
 
 The `all` extra is not every optional feature. It does not include these voice and messaging extras.
 
-## Step 3: install system dependencies
+## [Step 3: install system dependencies](#step-3-install-system-dependencies)
 
-### macOS
+### [macOS](#macos)
 
-``` bash
+``` min-w-full
 brew install portaudio ffmpeg opus
 brew install espeak-ng
 ```
 
-### Ubuntu / Debian
+### [Ubuntu / Debian](#ubuntu--debian)
 
-``` bash
+``` min-w-full
 sudo apt install portaudio19-dev ffmpeg libopus0
 sudo apt install espeak-ng
 ```
@@ -116,11 +116,11 @@ Why these matter:
 - `opus` → Discord voice codec support
 - `espeak-ng` → phonemizer backend for NeuTTS
 
-## Step 4: choose STT and TTS providers
+## [Step 4: choose STT and TTS providers](#step-4-choose-stt-and-tts-providers)
 
 Hermes supports both local and cloud speech stacks.
 
-### Easiest / cheapest setup
+### [Easiest / cheapest setup](#easiest--cheapest-setup)
 
 Use local STT and free Edge TTS:
 
@@ -129,11 +129,11 @@ Use local STT and free Edge TTS:
 
 This is usually the best place to start.
 
-### Environment file example
+### [Environment file example](#environment-file-example)
 
 Add to `~/.hermes/.env`:
 
-``` bash
+``` min-w-full
 # Cloud STT options (local needs no key)
 GROQ_API_KEY=***
 VOICE_TOOLS_OPENAI_KEY=***
@@ -142,15 +142,15 @@ VOICE_TOOLS_OPENAI_KEY=***
 ELEVENLABS_API_KEY=***
 ```
 
-### Provider recommendations
+### [Provider recommendations](#provider-recommendations)
 
-#### Speech-to-text
+#### [Speech-to-text](#speech-to-text)
 
 - `local` → best default for privacy and zero-cost use
 - `groq` → very fast cloud transcription
 - `openai` → good paid fallback
 
-#### Text-to-speech
+#### [Text-to-speech](#text-to-speech)
 
 - `edge` → free and good enough for most users
 - `neutts` → free local/on-device TTS
@@ -158,7 +158,7 @@ ELEVENLABS_API_KEY=***
 - `openai` → good middle ground
 - `mistral` → multilingual, native Opus
 
-### If you use `hermes setup`
+### [If you use `hermes setup`](#if-you-use-hermes-setup)
 
 Setup requests declared Python extras through PM. It cannot override their Python-version or platform markers:
 
@@ -166,15 +166,16 @@ The declared `neutts` dependency requires Python below 3.14. The Hermes runtime 
 
 Select another provider if a dependency cannot run on your platform.
 
-## Step 5: recommended config
+## [Step 5: recommended config](#step-5-recommended-config)
 
-``` yaml
+``` min-w-full
 voice:
   record_key: "ctrl+b"
   submit_mode: "direct"  # TUI: direct | draft
   max_recording_seconds: 120
   auto_tts: false
   auto_tts_mode: "all"  # all (legacy default) | voice_only
+  concise_responses: true
   beep_enabled: true
   silence_threshold: 200
   silence_duration: 3.0
@@ -199,14 +200,14 @@ In the TUI, `voice.submit_mode` controls what happens after transcription:
 
 For editable voice drafts, set:
 
-``` yaml
+``` min-w-full
 voice:
   submit_mode: "draft"
 ```
 
 If you want local TTS instead, switch the `tts` block to:
 
-``` yaml
+``` min-w-full
 tts:
   provider: "neutts"
   neutts:
@@ -216,23 +217,23 @@ tts:
     device: cpu
 ```
 
-## Use case 1: CLI voice mode
+## [Use case 1: CLI voice mode](#use-case-1-cli-voice-mode)
 
-## Turn it on
+## [Turn it on](#turn-it-on)
 
 Start Hermes:
 
-``` bash
+``` min-w-full
 hermes
 ```
 
 Inside the CLI:
 
-``` text
+``` min-w-full
 /voice on
 ```
 
-### Recording flow
+### [Recording flow](#recording-flow)
 
 Default key:
 
@@ -247,9 +248,9 @@ Workflow:
 5.  if TTS is on, it speaks the answer
 6.  the loop can automatically restart for continuous use
 
-### Useful commands
+### [Useful commands](#useful-commands)
 
-``` text
+``` min-w-full
 /voice
 /voice on
 /voice off
@@ -257,13 +258,13 @@ Workflow:
 /voice status
 ```
 
-### Good CLI workflows
+### [Good CLI workflows](#good-cli-workflows)
 
-#### Walk-up debugging
+#### [Walk-up debugging](#walk-up-debugging)
 
 Say:
 
-``` text
+``` min-w-full
 I keep getting a docker permission error. Help me debug it.
 ```
 
@@ -273,7 +274,7 @@ Then continue hands-free:
 - "Explain the root cause in simpler terms"
 - "Now give me the exact fix"
 
-#### Research / brainstorming
+#### [Research / brainstorming](#research--brainstorming)
 
 Great for:
 
@@ -281,68 +282,68 @@ Great for:
 - dictating half-formed ideas
 - asking Hermes to structure your thoughts in real time
 
-#### Accessibility / low-typing sessions
+#### [Accessibility / low-typing sessions](#accessibility--low-typing-sessions)
 
 If typing is inconvenient, voice mode is one of the fastest ways to stay in the full Hermes loop.
 
-## Tuning CLI behavior
+## [Tuning CLI behavior](#tuning-cli-behavior)
 
-### Silence threshold
+### [Silence threshold](#silence-threshold)
 
 If Hermes starts/stops too aggressively, tune:
 
-``` yaml
+``` min-w-full
 voice:
   silence_threshold: 250
 ```
 
 Higher threshold = less sensitive.
 
-### Silence duration
+### [Silence duration](#silence-duration)
 
 If you pause a lot between sentences, increase:
 
-``` yaml
+``` min-w-full
 voice:
   silence_duration: 4.0
 ```
 
-### Record key
+### [Record key](#record-key)
 
 If `Ctrl+B` conflicts with your terminal or tmux habits:
 
-``` yaml
+``` min-w-full
 voice:
   record_key: "ctrl+space"
 ```
 
-## Use case 2: voice replies in Telegram or Discord
+## [Use case 2: voice replies in Telegram or Discord](#use-case-2-voice-replies-in-telegram-or-discord)
 
 This mode is simpler than full voice channels.
 
 Hermes stays a normal chat bot, but can speak replies.
 
-### Start the gateway
+### [Start the gateway](#start-the-gateway)
 
-``` bash
+``` min-w-full
 hermes gateway
 ```
 
-### Turn on voice replies
+### [Turn on voice replies](#turn-on-voice-replies)
 
 Inside Telegram or Discord:
 
-``` text
+``` min-w-full
 /voice on
 ```
 
 or
 
-``` text
+``` min-w-full
 /voice tts
 ```
 
-### Modes
+### [Modes](#modes)
 
 | Mode         | Meaning                             |
 |--------------|-------------------------------------|
@@ -350,14 +351,14 @@ or
 | `voice_only` | speak only when the user sent voice |
 | `all`        | speak every reply                   |
 
-### When to use which mode
+### [When to use which mode](#when-to-use-which-mode)
 
 - `/voice on` if you want spoken replies only for voice-originating messages
 - `/voice tts` if you want a full spoken assistant all the time
 
-### Good messaging workflows
+### [Good messaging workflows](#good-messaging-workflows)
 
-#### Telegram assistant on your phone
+#### [Telegram assistant on your phone](#telegram-assistant-on-your-phone)
 
 Use when:
 
@@ -365,17 +366,17 @@ Use when:
 - you want to send voice notes and get quick spoken replies
 - you want Hermes to function like a portable research or ops assistant
 
-#### Discord DMs with spoken output
+#### [Discord DMs with spoken output](#discord-dms-with-spoken-output)
 
 Useful when you want private interaction without server-channel mention behavior.
 
-## Use case 3: Discord voice channels
+## [Use case 3: Discord voice channels](#use-case-3-discord-voice-channels)
 
 This is the most advanced mode.
 
 Hermes joins a Discord VC, listens to user speech, transcribes it, runs the normal agent pipeline, and speaks replies back into the channel.
 
-## Required Discord permissions
+## [Required Discord permissions](#required-discord-permissions)
 
 In addition to the normal text-bot setup, make sure the bot has:
 
@@ -389,17 +390,17 @@ Also enable privileged intents in the Developer Portal:
 - Server Members Intent
 - Message Content Intent
 
-## Join and leave
+## [Join and leave](#join-and-leave)
 
 In a Discord text channel where the bot is present:
 
-``` text
+``` min-w-full
 /voice join
 /voice leave
 /voice status
 ```
 
-### What happens when joined
+### [What happens when joined](#what-happens-when-joined)
 
 - users speak in the VC
 - Hermes detects speech boundaries
@@ -407,36 +408,36 @@ In a Discord text channel where the bot is present:
 - Hermes responds in text and audio
 - the text channel is the one where `/voice join` was issued
 
-### Best practices for Discord VC use
+### [Best practices for Discord VC use](#best-practices-for-discord-vc-use)
 
 - keep `DISCORD_ALLOWED_USERS` tight
 - use a dedicated bot/testing channel at first
 - verify STT and TTS work in ordinary text-chat voice mode before trying VC mode
 
-## Voice quality recommendations
+## [Voice quality recommendations](#voice-quality-recommendations)
 
-### Best quality setup
+### [Best quality setup](#best-quality-setup)
 
 - STT: local `large-v3` or Groq `whisper-large-v3`
 - TTS: ElevenLabs
 
-### Best speed / convenience setup
+### [Best speed / convenience setup](#best-speed--convenience-setup)
 
 - STT: local `base` or Groq
 - TTS: Edge
 
-### Best zero-cost setup
+### [Best zero-cost setup](#best-zero-cost-setup)
 
 - STT: local
 - TTS: Edge
 
-## Common failure modes
+## [Common failure modes](#common-failure-modes)
 
-### "No audio device found"
+### ["No audio device found"](#no-audio-device-found)
 
 Install `portaudio`.
 
-### "Bot joins but hears nothing"
+### ["Bot joins but hears nothing"](#bot-joins-but-hears-nothing)
 
 Check:
 
@@ -445,7 +446,7 @@ Check:
 - privileged intents are enabled
 - the bot has Connect/Speak permissions
 
-### "It transcribes but does not speak"
+### ["It transcribes but does not speak"](#it-transcribes-but-does-not-speak)
 
 Check:
 
@@ -453,7 +454,7 @@ Check:
 - API key / quota for ElevenLabs or OpenAI
 - `ffmpeg` install for Edge conversion paths
 
-### "Whisper outputs garbage"
+### ["Whisper outputs garbage"](#whisper-outputs-garbage)
 
 Try:
 
@@ -462,13 +463,13 @@ Try:
 - different STT provider/model
 - shorter, clearer utterances
 
-### "It works in DMs but not in server channels"
+### ["It works in DMs but not in server channels"](#it-works-in-dms-but-not-in-server-channels)
 
 That is often mention policy.
 
 By default, the bot needs an `@mention` in Discord server text channels unless configured otherwise.
 
-## Suggested first-week setup
+## [Suggested first-week setup](#suggested-first-week-setup)
 
 If you want the shortest path to success:
 
@@ -480,7 +481,7 @@ If you want the shortest path to success:
 
 That progression keeps the debugging surface small.
 
-## Where to read next
+## [Where to read next](#where-to-read-next)
 
 - [Voice Mode feature reference](../user-guide/features/voice-mode.md)
 - [Messaging Gateway](../user-guide/messaging/index.md)

@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/yuanbao/yuanbao-yuanbao"
 title: "Required"
-last_crawled: 2026-12-06
+last_crawled: 2026-12-14
 ---
 
 ## Yuanbao
 
-> **Labs plugin: works, but unsupported.** Yuanbao is now a Hermes Labs plugin: built by Nous Research, not supported, and likely not maintained going forward. Fixes from the community are welcome. See [what "labs" means](https://github.com/NousResearch/hermes-labs-plugins/blob/9ab596a4bf468598147b2545653811f64414abce/README.md#what-labs-means).
+> **Labs plugin: works, but unsupported.** Yuanbao is now a Hermes Labs plugin: built by Nous Research, not supported, and likely not maintained going forward. Fixes from the community are welcome. See [what "labs" means](https://github.com/NousResearch/hermes-labs-plugins/blob/49f0c0fa124107ab6e672dfe187ddd669f648bd6/README.md#what-labs-means).
 
-Part of [Hermes Labs Plugins](https://github.com/NousResearch/hermes-labs-plugins/blob/9ab596a4bf468598147b2545653811f64414abce/README.md): built by Nous Research, **not supported**. Formerly built into\
+Part of [Hermes Labs Plugins](https://github.com/NousResearch/hermes-labs-plugins/blob/49f0c0fa124107ab6e672dfe187ddd669f648bd6/README.md): built by Nous Research, **not supported**. Formerly built into\
 [hermes-agent](https://github.com/NousResearch/hermes-agent) core (`plugins/platforms/yuanbao` and\
 `tools/yuanbao_tools.py`); this directory carries their full history.
 
@@ -186,4 +186,4 @@ registry entry are skipped.
 
 MIT
 
-README from the reviewed commit [9ab596a](https://github.com/NousResearch/hermes-labs-plugins/tree/main/yuanbao); it updates when the author re-pins.
+README from the reviewed commit [49f0c0f](https://github.com/NousResearch/hermes-labs-plugins/tree/main/yuanbao); it updates when the author re-pins.

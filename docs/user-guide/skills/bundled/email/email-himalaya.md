@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/email/email-himalaya"
-title: "Himalaya"
-last_crawled: 2026-12-06
+title: "[Himalaya](#himalaya)"
+last_crawled: 2026-12-14
 ---
 
-# Himalaya
+# [Himalaya](#himalaya)
 
 Himalaya CLI: IMAP/SMTP email from terminal.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |           |                                                 |
 |-----------|-------------------------------------------------|
@@ -20,32 +20,32 @@ Himalaya CLI: IMAP/SMTP email from terminal.
 | Platforms | linux, macos, windows                           |
 | Tags      | `Email`, `IMAP`, `SMTP`, `CLI`, `Communication` |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# Himalaya Email CLI
+# [Himalaya Email CLI](#himalaya-email-cli)
 
 Himalaya is a CLI email client that lets you manage emails from the terminal using IMAP, SMTP, Notmuch, or Sendmail backends.
 
 This skill is separate from the Hermes Email gateway adapter. The gateway adapter lets people email the agent and uses Hermes' built-in IMAP/SMTP adapter; this skill lets the agent operate a mailbox from terminal tools and requires the external `himalaya` CLI.
 
-## References
+## [References](#references)
 
 - `references/configuration.md` (config file setup + IMAP/SMTP authentication)
 - `references/message-composition.md` (MML syntax for composing emails)
 
-## Prerequisites
+## [Prerequisites](#prerequisites)
 
 1.  Himalaya CLI installed (`himalaya --version` to verify)
 2.  A configuration file at `~/.config/himalaya/config.toml`
 3.  IMAP/SMTP credentials configured (password stored securely)
 
-### Installation
+### [Installation](#installation)
 
-``` bash
+``` min-w-full
 # Pre-built binary (Linux/macOS — recommended)
 curl -sSL https://raw.githubusercontent.com/pimalaya/himalaya/master/install.sh | PREFIX=~/.local sh
 
@@ -56,17 +56,17 @@ brew install himalaya
 cargo install himalaya --locked
 ```
 
-## Configuration Setup
+## [Configuration Setup](#configuration-setup)
 
 Run the interactive wizard to set up an account:
 
-``` bash
+``` min-w-full
 himalaya account configure
 ```
 
 Or create `~/.config/himalaya/config.toml` manually:
 
-``` toml
+``` min-w-full
 [accounts.personal]
 email = "you@example.com"
 display-name = "Your Name"
@@ -100,73 +100,73 @@ folder.aliases.trash = "Trash"
 
 > **Heads up on the alias syntax.** Pre-v1.2.0 docs used a `[accounts.NAME.folder.alias]` sub-section (singular `alias`). v1.2.0 silently ignores that form — TOML parses fine, but the alias resolver never reads it, so every lookup falls through to the canonical name. On Gmail this means save-to-Sent fails *after* SMTP delivery succeeds, and `himalaya message send` exits non-zero. Any caller (agent, script, user) that retries on that exit code will re-run the entire send — including SMTP — producing duplicate emails to recipients. Always use `folder.aliases.X` (plural, dotted keys, directly under `[accounts.NAME]`).
 
-## Hermes Integration Notes
+## [Hermes Integration Notes](#hermes-integration-notes)
 
 - **Reading, listing, searching, moving, deleting** all work directly through the terminal tool
 - **Composing/replying/forwarding** — piped input (`cat << EOF | himalaya template send`) is recommended for reliability. Interactive `$EDITOR` mode works with `pty=true` + background + process tool, but requires knowing the editor and its commands
 - Use `--output json` for structured output that's easier to parse programmatically
 - The `himalaya account configure` wizard requires interactive input — use PTY mode: `terminal(command="himalaya account configure", pty=true)`
 
-## Common Operations
+## [Common Operations](#common-operations)
 
-### List Folders
+### [List Folders](#list-folders)
 
-``` bash
+``` min-w-full
 himalaya folder list
 ```
 
-### List Emails
+### [List Emails](#list-emails)
 
 List emails in INBOX (default):
 
-``` bash
+``` min-w-full
 himalaya envelope list
 ```
 
 List emails in a specific folder:
 
-``` bash
+``` min-w-full
 himalaya envelope list --folder "Sent"
 ```
 
 List with pagination:
 
-``` bash
+``` min-w-full
 himalaya envelope list --page 1 --page-size 20
 ```
 
-### Search Emails
+### [Search Emails](#search-emails)
 
-``` bash
+``` min-w-full
 himalaya envelope list from john@example.com subject meeting
 ```
 
-### Read an Email
+### [Read an Email](#read-an-email)
 
 Read email by ID (shows plain text):
 
-``` bash
+``` min-w-full
 himalaya message read 42
 ```
 
 Export raw MIME:
 
-``` bash
+``` min-w-full
 himalaya message export 42 --full
 ```
 
-### Reply to an Email
+### [Reply to an Email](#reply-to-an-email)
 
 To reply non-interactively from Hermes, read the original message, compose a reply, and pipe it:
 
-``` bash
+``` min-w-full
 # Get the reply template, edit it, and send
 himalaya template reply 42 | sed 's/^$/\nYour reply text here\n/' | himalaya template send
 ```
 
 Or build the reply manually:
 
-``` bash
+``` min-w-full
 cat << 'EOF' | himalaya template send
 From: you@example.com
 To: sender@example.com
@@ -179,22 +179,22 @@ EOF
 
 Reply-all (interactive — needs \$EDITOR, use template approach above instead):
 
-``` bash
+``` min-w-full
 himalaya message reply 42 --all
 ```
 
-### Forward an Email
+### [Forward an Email](#forward-an-email)
 
-``` bash
+``` min-w-full
 # Get forward template and pipe with modifications
 himalaya template forward 42 | sed 's/^To:.*/To: newrecipient@example.com/' | himalaya template send
 ```
 
-### Write a New Email
+### [Write a New Email](#write-a-new-email)
 
 **Non-interactive (use this from Hermes)** — pipe the message via stdin:
 
-``` bash
+``` min-w-full
 cat << 'EOF' | himalaya template send
 From: you@example.com
 To: recipient@example.com
@@ -206,98 +206,98 @@ EOF
 
 Or with headers flag:
 
-``` bash
+``` min-w-full
 himalaya message write -H "To:recipient@example.com" -H "Subject:Test" "Message body here"
 ```
 
 Note: `himalaya message write` without piped input opens `$EDITOR`. This works with `pty=true` + background mode, but piping is simpler and more reliable.
 
-### Move/Copy Emails
+### [Move/Copy Emails](#movecopy-emails)
 
 Move to folder (target folder comes first, then the message ID):
 
-``` bash
+``` min-w-full
 himalaya message move "Archive" 42
 ```
 
 Copy to folder (target folder comes first, then the message ID):
 
-``` bash
+``` min-w-full
 himalaya message copy "Important" 42
 ```
 
-### Delete an Email
+### [Delete an Email](#delete-an-email)
 
-``` bash
+``` min-w-full
 himalaya message delete 42
 ```
 
-### Manage Flags
+### [Manage Flags](#manage-flags)
 
 Add flag:
 
-``` bash
+``` min-w-full
 himalaya flag add 42 --flag seen
 ```
 
 Remove flag:
 
-``` bash
+``` min-w-full
 himalaya flag remove 42 --flag seen
 ```
 
-## Multiple Accounts
+## [Multiple Accounts](#multiple-accounts)
 
 List accounts:
 
-``` bash
+``` min-w-full
 himalaya account list
 ```
 
 Use a specific account:
 
-``` bash
+``` min-w-full
 himalaya --account work envelope list
 ```
 
-## Attachments
+## [Attachments](#attachments)
 
 Save attachments from a message:
 
-``` bash
+``` min-w-full
 himalaya attachment download 42
 ```
 
 Save to specific directory:
 
-``` bash
+``` min-w-full
 himalaya attachment download 42 --downloads-dir ~/Downloads
 ```
 
-## Output Formats
+## [Output Formats](#output-formats)
 
 Most commands support `--output` for structured output:
 
-``` bash
+``` min-w-full
 himalaya envelope list --output json
 himalaya envelope list --output plain
 ```
 
-## Debugging
+## [Debugging](#debugging)
 
 Enable debug logging:
 
-``` bash
+``` min-w-full
 RUST_LOG=debug himalaya envelope list
 ```
 
 Full trace with backtrace:
 
-``` bash
+``` min-w-full
 RUST_LOG=trace RUST_BACKTRACE=1 himalaya envelope list
 ```
 
-## Tips
+## [Tips](#tips)
 
 - Use `himalaya --help` or `himalaya <command> --help` for detailed usage.
 - Message IDs are relative to the current folder; re-list after folder changes.

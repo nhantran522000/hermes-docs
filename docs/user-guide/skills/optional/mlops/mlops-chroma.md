@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mlops/mlops-chroma"
-title: "Chroma"
-last_crawled: 2026-12-06
+title: "[Chroma](#chroma)"
+last_crawled: 2026-12-14
 ---
 
-# Chroma
+# [Chroma](#chroma)
 
 Embedding database for RAG and semantic search.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -21,17 +21,17 @@ Embedding database for RAG and semantic search.
 | Platforms | linux, macos, windows |
 | Tags | `RAG`, `Chroma`, `Vector Database`, `Embeddings`, `Semantic Search`, `Open Source`, `Self-Hosted`, `Document Retrieval`, `Metadata Filtering` |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# Chroma - Open-Source Embedding Database
+# [Chroma - Open-Source Embedding Database](#chroma---open-source-embedding-database)
 
 The AI-native database for building LLM applications with memory.
 
-## When to use Chroma
+## [When to use Chroma](#when-to-use-chroma)
 
 **Use Chroma when:**
 
@@ -56,11 +56,11 @@ The AI-native database for building LLM applications with memory.
 - **Weaviate**: Production ML-native database
 - **Qdrant**: High performance, Rust-based
 
-## Quick start
+## [Quick start](#quick-start)
 
-### Installation
+### [Installation](#installation)
 
-``` bash
+``` min-w-full
 # Python
 pip install chromadb
 
@@ -68,9 +68,9 @@ pip install chromadb
 npm install chromadb @chroma-core/default-embed
 ```
 
-### Basic usage (Python)
+### [Basic usage (Python)](#basic-usage-python)
 
-``` python
+``` min-w-full
 import chromadb
 
 # Create client
@@ -95,11 +95,11 @@ results = collection.query(
 print(results)
 ```
 
-## Core operations
+## [Core operations](#core-operations)
 
-### 1. Create collection
+### [1. Create collection](#1-create-collection)
 
-``` python
+``` min-w-full
 # Simple collection
 collection = client.create_collection("my_docs")
 
@@ -123,9 +123,9 @@ collection = client.get_collection("my_docs")
 client.delete_collection("my_docs")
 ```
 
-### 2. Add documents
+### [2. Add documents](#2-add-documents)
 
-``` python
+``` min-w-full
 # Add with auto-generated IDs
 collection.add(
     documents=["Doc 1", "Doc 2", "Doc 3"],
@@ -145,9 +145,9 @@ collection.add(
 )
 ```
 
-### 3. Query (similarity search)
+### [3. Query (similarity search)](#3-query-similarity-search)
 
-``` python
+``` min-w-full
 # Basic query
 results = collection.query(
     query_texts=["machine learning tutorial"],
@@ -179,9 +179,9 @@ print(results["distances"])      # Similarity scores
 print(results["ids"])            # Document IDs
 ```
 
-### 4. Get documents
+### [4. Get documents](#4-get-documents)
 
-``` python
+``` min-w-full
 # Get by IDs
 docs = collection.get(
     ids=["id1", "id2"]
@@ -197,9 +197,9 @@ docs = collection.get(
 docs = collection.get()
 ```
 
-### 5. Update documents
+### [5. Update documents](#5-update-documents)
 
-``` python
+``` min-w-full
 # Update document content
 collection.update(
     ids=["id1"],
@@ -208,9 +208,9 @@ collection.update(
 )
 ```
 
-### 6. Delete documents
+### [6. Delete documents](#6-delete-documents)
 
-``` python
+``` min-w-full
 # Delete by IDs
 collection.delete(ids=["id1", "id2"])
 
@@ -220,9 +220,9 @@ collection.delete(
 )
 ```
 
-## Persistent storage
+## [Persistent storage](#persistent-storage)
 
-``` python
+``` min-w-full
 # Persist to disk
 client = chromadb.PersistentClient(path="./chroma_db")
 
@@ -235,19 +235,19 @@ client = chromadb.PersistentClient(path="./chroma_db")
 collection = client.get_collection("my_docs")
 ```
 
-## Embedding functions
+## [Embedding functions](#embedding-functions)
 
-### Default (Sentence Transformers)
+### [Default (Sentence Transformers)](#default-sentence-transformers)
 
-``` python
+``` min-w-full
 # Uses sentence-transformers by default
 collection = client.create_collection("my_docs")
 # Default model: all-MiniLM-L6-v2
 ```
 
-### OpenAI
+### [OpenAI](#openai)
 
-``` python
+``` min-w-full
 from chromadb.utils import embedding_functions
 
 openai_ef = embedding_functions.OpenAIEmbeddingFunction(
@@ -261,9 +261,9 @@ collection = client.create_collection(
 )
 ```
 
-### HuggingFace
+### [HuggingFace](#huggingface)
 
-``` python
+``` min-w-full
 huggingface_ef = embedding_functions.HuggingFaceEmbeddingFunction(
     api_key="your-key",
     model_name="sentence-transformers/all-mpnet-base-v2"
@@ -275,9 +275,9 @@ collection = client.create_collection(
 )
 ```
 
-### Custom embedding function
+### [Custom embedding function](#custom-embedding-function)
 
-``` python
+``` min-w-full
 from chromadb import Documents, EmbeddingFunction, Embeddings
 
 class MyEmbeddingFunction(EmbeddingFunction):
@@ -292,9 +292,9 @@ collection = client.create_collection(
 )
 ```
 
-## Metadata filtering
+## [Metadata filtering](#metadata-filtering)
 
-``` python
+``` min-w-full
 # Exact match
 results = collection.query(
     query_texts=["query"],
@@ -325,9 +325,9 @@ results = collection.query(
 )
 ```
 
-## LangChain integration
+## [LangChain integration](#langchain-integration)
 
-``` python
+``` min-w-full
 from langchain_chroma import Chroma
 from langchain_openai import OpenAIEmbeddings
 from langchain.text_splitter import RecursiveCharacterTextSplitter
@@ -350,9 +350,9 @@ results = vectorstore.similarity_search("machine learning", k=3)
 retriever = vectorstore.as_retriever(search_kwargs={"k": 5})
 ```
 
-## LlamaIndex integration
+## [LlamaIndex integration](#llamaindex-integration)
 
-``` python
+``` min-w-full
 from llama_index.vector_stores.chroma import ChromaVectorStore
 from llama_index.core import VectorStoreIndex, StorageContext
 import chromadb
@@ -376,9 +376,9 @@ query_engine = index.as_query_engine()
 response = query_engine.query("What is machine learning?")
 ```
 
-## Server mode
+## [Server mode](#server-mode)
 
-``` python
+``` min-w-full
 # Run Chroma server
 # Terminal: chroma run --path ./chroma_db --port 8000
 
@@ -396,7 +396,7 @@ client = chromadb.HttpClient(
 collection = client.get_or_create_collection("my_docs")
 ```
 
-## Best practices
+## [Best practices](#best-practices)
 
 1.  **Use persistent client** - Don't lose data on restart
 2.  **Add metadata** - Enables filtering and tracking
@@ -409,7 +409,7 @@ collection = client.get_or_create_collection("my_docs")
 9.  **Test embedding functions** - Ensure quality
 10. **Use server mode for production** - Better for multi-user
 
-## Performance
+## [Performance](#performance)
 
 | Operation       | Latency   | Notes                      |
 |-----------------|-----------|----------------------------|
@@ -417,7 +417,7 @@ collection = client.get_or_create_collection("my_docs")
 | Query (top 10)  | ~50-200ms | Depends on collection size |
 | Metadata filter | ~10-50ms  | Fast with proper indexing  |
 
-## Resources
+## [Resources](#resources)
 
 - **GitHub**: [https://github.com/chroma-core/chroma](https://github.com/chroma-core/chroma) ⭐ 24,300+
 - **Docs**: [https://docs.trychroma.com](https://docs.trychroma.com)

@@ -1,20 +1,20 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/python-library"
-title: "Using Hermes as a Python Library"
-last_crawled: 2026-12-06
+title: "[Using Hermes as a Python Library](#using-hermes-as-a-python-library)"
+last_crawled: 2026-12-14
 ---
 
-# Using Hermes as a Python Library
+# [Using Hermes as a Python Library](#using-hermes-as-a-python-library)
 
 Hermes isn't just a CLI tool. You can import `AIAgent` directly and use it programmatically in your own Python scripts, web applications, or automation pipelines. This guide shows you how.
 
 ------------------------------------------------------------------------
 
-## Installation
+## [Installation](#installation)
 
 Clone Hermes and prepare its source environment through PM. The Bash recipe is:
 
-``` bash
+``` min-w-full
 git clone https://github.com/NousResearch/hermes-agent.git
 cd hermes-agent
 source ./activate
@@ -28,11 +28,11 @@ The same environment variables used by the CLI are required when using Hermes as
 
 ------------------------------------------------------------------------
 
-## Basic Usage
+## [Basic Usage](#basic-usage)
 
 The simplest way to use Hermes is the `chat()` method — pass a message, get a string back:
 
-``` python
+``` min-w-full
 from run_agent import AIAgent
 
 agent = AIAgent(
@@ -51,11 +51,11 @@ Always set `quiet_mode=True` when embedding Hermes in your own code. Without it,
 
 ------------------------------------------------------------------------
 
-## Full Conversation Control
+## [Full Conversation Control](#full-conversation-control)
 
 For more control over the conversation, use `run_conversation()` directly. It returns a dictionary with the full response, message history, and metadata:
 
-``` python
+``` min-w-full
 agent = AIAgent(
     model="anthropic/claude-sonnet-4.6",
     quiet_mode=True,
@@ -79,7 +79,7 @@ The returned dictionary contains:
 
 You can also pass a custom system message that overrides the ephemeral system prompt for that call:
 
-``` python
+``` min-w-full
 result = agent.run_conversation(
     user_message="Explain quicksort",
     system_message="You are a computer science tutor. Use simple analogies.",
@@ -88,11 +88,11 @@ result = agent.run_conversation(
 
 ------------------------------------------------------------------------
 
-## Configuring Tools
+## [Configuring Tools](#configuring-tools)
 
 Control which toolsets the agent has access to using `enabled_toolsets` or `disabled_toolsets`:
 
-``` python
+``` min-w-full
 # Only enable web tools (browsing, search)
 agent = AIAgent(
     model="anthropic/claude-sonnet-4.6",
@@ -114,11 +114,11 @@ Use `enabled_toolsets` when you want a minimal, locked-down agent (e.g., only we
 
 ------------------------------------------------------------------------
 
-## Multi-turn Conversations
+## [Multi-turn Conversations](#multi-turn-conversations)
 
 Maintain conversation state across multiple turns by passing the message history back in:
 
-``` python
+``` min-w-full
 agent = AIAgent(
     model="anthropic/claude-sonnet-4.6",
     quiet_mode=True,
@@ -140,11 +140,11 @@ The `conversation_history` parameter accepts the `messages` list from a previous
 
 ------------------------------------------------------------------------
 
-## Saving Trajectories
+## [Saving Trajectories](#saving-trajectories)
 
 Enable trajectory saving to capture conversations in ShareGPT format — useful for generating training data or debugging:
 
-``` python
+``` min-w-full
 agent = AIAgent(
     model="anthropic/claude-sonnet-4.6",
     save_trajectories=True,
@@ -159,11 +159,11 @@ Each conversation is appended as a single JSONL line, making it easy to collect 
 
 ------------------------------------------------------------------------
 
-## Custom System Prompts
+## [Custom System Prompts](#custom-system-prompts)
 
 Use `ephemeral_system_prompt` to set a custom system prompt that guides the agent's behavior but is **not** saved to trajectory files (keeping your training data clean):
 
-``` python
+``` min-w-full
 agent = AIAgent(
     model="anthropic/claude-sonnet-4",
     ephemeral_system_prompt="You are a SQL expert. Only answer database questions.",
@@ -178,17 +178,17 @@ This is ideal for building specialized agents — a code reviewer, a documentati
 
 ------------------------------------------------------------------------
 
-## Batch Processing
+## [Batch Processing](#batch-processing)
 
 For running many prompts in parallel, Hermes includes `batch_runner.py`. It manages concurrent `AIAgent` instances with proper resource isolation:
 
-``` bash
+``` min-w-full
 python batch_runner.py --input prompts.jsonl --output results.jsonl
 ```
 
 Each prompt gets its own `task_id` and isolated environment. If you need custom batch logic, you can build your own using `AIAgent` directly:
 
-``` python
+``` min-w-full
 import concurrent.futures
 from run_agent import AIAgent
 
@@ -220,11 +220,11 @@ Always create a **new `AIAgent` instance per thread or task**. The agent maintai
 
 ------------------------------------------------------------------------
 
-## Integration Examples
+## [Integration Examples](#integration-examples)
 
-### FastAPI Endpoint
+### [FastAPI Endpoint](#fastapi-endpoint)
 
-``` python
+``` min-w-full
 from fastapi import FastAPI
 from pydantic import BaseModel
 from run_agent import AIAgent
@@ -247,9 +247,9 @@ async def chat(request: ChatRequest):
     return {"response": response}
 ```
 
-### Discord Bot
+### [Discord Bot](#discord-bot)
 
-``` python
+``` min-w-full
 import discord
 from run_agent import AIAgent
 
@@ -274,9 +274,9 @@ async def on_message(message):
 client.run("YOUR_DISCORD_TOKEN")
 ```
 
-### CI/CD Pipeline Step
+### [CI/CD Pipeline Step](#cicd-pipeline-step)
 
-``` python
+``` min-w-full
 #!/usr/bin/env python3
 """CI step: auto-review a PR diff."""
 import subprocess
@@ -300,7 +300,7 @@ print(review)
 
 ------------------------------------------------------------------------
 
-## Key Constructor Parameters
+## [Key Constructor Parameters](#key-constructor-parameters)
 
 | Parameter | Type | Default | Description |
 |----|----|----|----|
@@ -319,7 +319,7 @@ print(review)
 
 ------------------------------------------------------------------------
 
-## Important Notes
+## [Important Notes](#important-notes)
 
 tip
 

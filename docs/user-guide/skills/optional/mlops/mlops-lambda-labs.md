@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mlops/mlops-lambda-labs"
-title: "Lambda Labs"
-last_crawled: 2026-12-06
+title: "[Lambda Labs](#lambda-labs)"
+last_crawled: 2026-12-14
 ---
 
-# Lambda Labs
+# [Lambda Labs](#lambda-labs)
 
 On-demand GPU cloud instances for ML training.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -21,17 +21,17 @@ On-demand GPU cloud instances for ML training.
 | Platforms | linux, macos, windows |
 | Tags | `Infrastructure`, `GPU Cloud`, `Training`, `Inference`, `Lambda Labs` |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# Lambda Labs GPU Cloud
+# [Lambda Labs GPU Cloud](#lambda-labs-gpu-cloud)
 
 Guide to running ML workloads on Lambda Labs GPU cloud with on-demand instances and 1-Click Clusters.
 
-## When to use Lambda Labs
+## [When to use Lambda Labs](#when-to-use-lambda-labs)
 
 **Use Lambda Labs when:**
 
@@ -58,16 +58,16 @@ Guide to running ML workloads on Lambda Labs GPU cloud with on-demand instances 
 - **RunPod**: For cheaper spot instances and serverless endpoints
 - **Vast.ai**: For GPU marketplace with lowest prices
 
-## Quick start
+## [Quick start](#quick-start)
 
-### Account setup
+### [Account setup](#account-setup)
 
 1.  Create account at [https://lambda.ai](https://lambda.ai)
 2.  Add payment method
 3.  Generate API key from dashboard
 4.  Add SSH key (required before launching instances)
 
-### Launch via console
+### [Launch via console](#launch-via-console)
 
 1.  Go to [https://cloud.lambda.ai/instances](https://cloud.lambda.ai/instances)
 2.  Click "Launch instance"
@@ -76,9 +76,9 @@ Guide to running ML workloads on Lambda Labs GPU cloud with on-demand instances 
 5.  Optionally attach filesystem
 6.  Launch and wait 3-15 minutes
 
-### Connect via SSH
+### [Connect via SSH](#connect-via-ssh)
 
-``` bash
+``` min-w-full
 # Get instance IP from console
 ssh ubuntu@<INSTANCE-IP>
 
@@ -86,9 +86,9 @@ ssh ubuntu@<INSTANCE-IP>
 ssh -i ~/.ssh/lambda_key ubuntu@<INSTANCE-IP>
 ```
 
-## GPU instances
+## [GPU instances](#gpu-instances)
 
-### Available GPUs
+### [Available GPUs](#available-gpus)
 
 | GPU       | VRAM   | Price/GPU/hr | Best For                         |
 |-----------|--------|--------------|----------------------------------|
@@ -102,25 +102,25 @@ ssh -i ~/.ssh/lambda_key ubuntu@<INSTANCE-IP>
 | A6000     | 48 GB  | \$0.80       | Good VRAM/price ratio            |
 | V100      | 16 GB  | \$0.55       | Budget training                  |
 
-### Instance configurations
+### [Instance configurations](#instance-configurations)
 
-``` text
+``` min-w-full
 8x GPU: Best for distributed training (DDP, FSDP)
 4x GPU: Large models, multi-GPU training
 2x GPU: Medium workloads
 1x GPU: Fine-tuning, inference, development
 ```
 
-### Launch times
+### [Launch times](#launch-times)
 
 - Single-GPU: 3-5 minutes
 - Multi-GPU: 10-15 minutes
 
-## Lambda Stack
+## [Lambda Stack](#lambda-stack)
 
 All instances come with Lambda Stack pre-installed:
 
-``` bash
+``` min-w-full
 # Included software
 - Ubuntu 22.04 LTS
 - NVIDIA drivers (latest)
@@ -133,9 +133,9 @@ All instances come with Lambda Stack pre-installed:
 - JupyterLab
 ```
 
-### Verify installation
+### [Verify installation](#verify-installation)
 
-``` bash
+``` min-w-full
 # Check GPU
 nvidia-smi
 
@@ -146,17 +146,17 @@ python -c "import torch; print(torch.cuda.is_available())"
 nvcc --version
 ```
 
-## Python API
+## [Python API](#python-api)
 
-### Installation
+### [Installation](#installation)
 
-``` bash
+``` min-w-full
 pip install lambda-cloud-client
 ```
 
-### Authentication
+### [Authentication](#authentication)
 
-``` python
+``` min-w-full
 import os
 import lambda_cloud_client
 
@@ -167,9 +167,9 @@ configuration = lambda_cloud_client.Configuration(
 )
 ```
 
-### List available instances
+### [List available instances](#list-available-instances)
 
-``` python
+``` min-w-full
 with lambda_cloud_client.ApiClient(configuration) as api_client:
     api = lambda_cloud_client.DefaultApi(api_client)
 
@@ -179,9 +179,9 @@ with lambda_cloud_client.ApiClient(configuration) as api_client:
         print(f"{name}: {info.instance_type.description}")
 ```
 
-### Launch instance
+### [Launch instance](#launch-instance)
 
-``` python
+``` min-w-full
 from lambda_cloud_client.models import LaunchInstanceRequest
 
 request = LaunchInstanceRequest(
@@ -197,17 +197,17 @@ instance_id = response.data.instance_ids[0]
 print(f"Launched: {instance_id}")
 ```
 
-### List running instances
+### [List running instances](#list-running-instances)
 
-``` python
+``` min-w-full
 instances = api.list_instances()
 for instance in instances.data:
     print(f"{instance.name}: {instance.ip} ({instance.status})")
 ```
 
-### Terminate instance
+### [Terminate instance](#terminate-instance)
 
-``` python
+``` min-w-full
 from lambda_cloud_client.models import TerminateInstanceRequest
 
 request = TerminateInstanceRequest(
@@ -216,9 +216,9 @@ request = TerminateInstanceRequest(
 api.terminate_instance(request)
 ```
 
-### SSH key management
+### [SSH key management](#ssh-key-management)
 
-``` python
+``` min-w-full
 from lambda_cloud_client.models import AddSshKeyRequest
 
 # Add SSH key
@@ -235,18 +235,18 @@ keys = api.list_ssh_keys()
 api.delete_ssh_key(key_id)
 ```
 
-## CLI with curl
+## [CLI with curl](#cli-with-curl)
 
-### List instance types
+### [List instance types](#list-instance-types)
 
-``` bash
+``` min-w-full
 curl -u $LAMBDA_API_KEY: \
   https://cloud.lambdalabs.com/api/v1/instance-types | jq
 ```
 
-### Launch instance
+### [Launch instance](#launch-instance-1)
 
-``` bash
+``` min-w-full
 curl -u $LAMBDA_API_KEY: \
   -X POST https://cloud.lambdalabs.com/api/v1/instance-operations/launch \
   -H "Content-Type: application/json" \
@@ -257,22 +257,22 @@ curl -u $LAMBDA_API_KEY: \
   }' | jq
 ```
 
-### Terminate instance
+### [Terminate instance](#terminate-instance-1)
 
-``` bash
+``` min-w-full
 curl -u $LAMBDA_API_KEY: \
   -X POST https://cloud.lambdalabs.com/api/v1/instance-operations/terminate \
   -H "Content-Type: application/json" \
   -d '{"instance_ids": ["<INSTANCE-ID>"]}' | jq
 ```
 
-## Persistent storage
+## [Persistent storage](#persistent-storage)
 
-### Filesystems
+### [Filesystems](#filesystems)
 
 Filesystems persist data across instance restarts:
 
-``` bash
+``` min-w-full
 # Mount location
 /lambda/nfs/<FILESYSTEM_NAME>
 
@@ -280,23 +280,23 @@ Filesystems persist data across instance restarts:
 python train.py --checkpoint-dir /lambda/nfs/my-storage/checkpoints
 ```
 
-### Create filesystem
+### [Create filesystem](#create-filesystem)
 
 1.  Go to Storage in Lambda console
 2.  Click "Create filesystem"
 3.  Select region (must match instance region)
 4.  Name and create
 
-### Attach to instance
+### [Attach to instance](#attach-to-instance)
 
 Filesystems must be attached at instance launch time:
 
 - Via console: Select filesystem when launching
 - Via API: Include `file_system_names` in launch request
 
-### Best practices
+### [Best practices](#best-practices)
 
-``` bash
+``` min-w-full
 # Store on filesystem (persists)
 /lambda/nfs/storage/
   ├── datasets/
@@ -309,11 +309,11 @@ Filesystems must be attached at instance launch time:
   └── working/  # Temporary files
 ```
 
-## SSH configuration
+## [SSH configuration](#ssh-configuration)
 
-### Add SSH key
+### [Add SSH key](#add-ssh-key)
 
-``` bash
+``` min-w-full
 # Generate key locally
 ssh-keygen -t ed25519 -f ~/.ssh/lambda_key
 
@@ -321,23 +321,23 @@ ssh-keygen -t ed25519 -f ~/.ssh/lambda_key
 # Or via API
 ```
 
-### Multiple keys
+### [Multiple keys](#multiple-keys)
 
-``` bash
+``` min-w-full
 # On instance, add more keys
 echo 'ssh-rsa AAAA...' >> ~/.ssh/authorized_keys
 ```
 
-### Import from GitHub
+### [Import from GitHub](#import-from-github)
 
-``` bash
+``` min-w-full
 # On instance
 ssh-import-id gh:username
 ```
 
-### SSH tunneling
+### [SSH tunneling](#ssh-tunneling)
 
-``` bash
+``` min-w-full
 # Forward Jupyter
 ssh -L 8888:localhost:8888 ubuntu@<IP>
 
@@ -348,17 +348,17 @@ ssh -L 6006:localhost:6006 ubuntu@<IP>
 ssh -L 8888:localhost:8888 -L 6006:localhost:6006 ubuntu@<IP>
 ```
 
-## JupyterLab
+## [JupyterLab](#jupyterlab)
 
-### Launch from console
+### [Launch from console](#launch-from-console)
 
 1.  Go to Instances page
 2.  Click "Launch" in Cloud IDE column
 3.  JupyterLab opens in browser
 
-### Manual access
+### [Manual access](#manual-access)
 
-``` bash
+``` min-w-full
 # On instance
 jupyter lab --ip=0.0.0.0 --port=8888
 
@@ -367,11 +367,11 @@ ssh -L 8888:localhost:8888 ubuntu@<IP>
 # Open http://localhost:8888
 ```
 
-## Training workflows
+## [Training workflows](#training-workflows)
 
-### Single-GPU training
+### [Single-GPU training](#single-gpu-training)
 
-``` bash
+``` min-w-full
 # SSH to instance
 ssh ubuntu@<IP>
 
@@ -386,9 +386,9 @@ pip install -r requirements.txt
 python train.py --epochs 100 --checkpoint-dir /lambda/nfs/storage/checkpoints
 ```
 
-### Multi-GPU training (single node)
+### [Multi-GPU training (single node)](#multi-gpu-training-single-node)
 
-``` python
+``` min-w-full
 # train_ddp.py
 import torch
 import torch.distributed as dist
@@ -408,14 +408,14 @@ if __name__ == "__main__":
     main()
 ```
 
-``` bash
+``` min-w-full
 # Launch with torchrun (8 GPUs)
 torchrun --nproc_per_node=8 train_ddp.py
 ```
 
-### Checkpoint to filesystem
+### [Checkpoint to filesystem](#checkpoint-to-filesystem)
 
-``` python
+``` min-w-full
 import os
 
 checkpoint_dir = "/lambda/nfs/my-storage/checkpoints"
@@ -430,9 +430,9 @@ torch.save({
 }, f"{checkpoint_dir}/checkpoint_{epoch}.pt")
 ```
 
-## 1-Click Clusters
+## [1-Click Clusters](#1-click-clusters)
 
-### Overview
+### [Overview](#overview)
 
 High-performance Slurm clusters with:
 
@@ -441,7 +441,7 @@ High-performance Slurm clusters with:
 - GPUDirect RDMA at 3200 Gb/s
 - Pre-installed distributed ML stack
 
-### Included software
+### [Included software](#included-software)
 
 - Ubuntu 22.04 LTS + Lambda Stack
 - NCCL, Open MPI
@@ -449,14 +449,14 @@ High-performance Slurm clusters with:
 - TensorFlow
 - OFED drivers
 
-### Storage
+### [Storage](#storage)
 
 - 24 TB NVMe per compute node (ephemeral)
 - Lambda filesystems for persistent data
 
-### Multi-node training
+### [Multi-node training](#multi-node-training)
 
-``` bash
+``` min-w-full
 # On Slurm cluster
 srun --nodes=4 --ntasks-per-node=8 --gpus-per-node=8 \
   torchrun --nnodes=4 --nproc_per_node=8 \
@@ -464,31 +464,31 @@ srun --nodes=4 --ntasks-per-node=8 --gpus-per-node=8 \
   train.py
 ```
 
-## Networking
+## [Networking](#networking)
 
-### Bandwidth
+### [Bandwidth](#bandwidth)
 
 - Inter-instance (same region): up to 200 Gbps
 - Internet outbound: 20 Gbps max
 
-### Firewall
+### [Firewall](#firewall)
 
 - Default: Only port 22 (SSH) open
 - Configure additional ports in Lambda console
 - ICMP traffic allowed by default
 
-### Private IPs
+### [Private IPs](#private-ips)
 
-``` bash
+``` min-w-full
 # Find private IP
 ip addr show | grep 'inet '
 ```
 
-## Common workflows
+## [Common workflows](#common-workflows)
 
-### Workflow 1: Fine-tuning LLM
+### [Workflow 1: Fine-tuning LLM](#workflow-1-fine-tuning-llm)
 
-``` bash
+``` min-w-full
 # 1. Launch 8x H100 instance with filesystem
 
 # 2. SSH and setup
@@ -509,9 +509,9 @@ accelerate launch --num_processes 8 train.py \
   --checkpoint_dir /lambda/nfs/storage/checkpoints
 ```
 
-### Workflow 2: Batch inference
+### [Workflow 2: Batch inference](#workflow-2-batch-inference)
 
-``` bash
+``` min-w-full
 # 1. Launch A10 instance (cost-effective for inference)
 
 # 2. Run inference
@@ -521,9 +521,9 @@ python inference.py \
   --output /lambda/nfs/storage/data/outputs.jsonl
 ```
 
-## Cost optimization
+## [Cost optimization](#cost-optimization)
 
-### Choose right GPU
+### [Choose right GPU](#choose-right-gpu)
 
 | Task                  | Recommended GPU |
 |-----------------------|-----------------|
@@ -533,19 +533,19 @@ python inference.py \
 | Development           | V100, A10       |
 | Maximum performance   | B200            |
 
-### Reduce costs
+### [Reduce costs](#reduce-costs)
 
 1.  **Use filesystems**: Avoid re-downloading data
 2.  **Checkpoint frequently**: Resume interrupted training
 3.  **Right-size**: Don't over-provision GPUs
 4.  **Terminate idle**: No auto-stop, manually terminate
 
-### Monitor usage
+### [Monitor usage](#monitor-usage)
 
 - Dashboard shows real-time GPU utilization
 - API for programmatic monitoring
 
-## Common issues
+## [Common issues](#common-issues)
 
 | Issue                     | Solution                                     |
 |---------------------------|----------------------------------------------|
@@ -555,12 +555,12 @@ python inference.py \
 | Slow data transfer        | Use filesystem in same region                |
 | GPU not detected          | Reboot instance, check drivers               |
 
-## References
+## [References](#references)
 
 - **[Advanced Usage](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/lambda-labs/references/advanced-usage.md)** - Multi-node training, API automation
 - **[Troubleshooting](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/lambda-labs/references/troubleshooting.md)** - Common issues and solutions
 
-## Resources
+## [Resources](#resources)
 
 - **Documentation**: [https://docs.lambda.ai](https://docs.lambda.ai)
 - **Console**: [https://cloud.lambda.ai](https://cloud.lambda.ai)

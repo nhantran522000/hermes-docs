@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-parallel-cli"
-title: "Parallel Cli"
-last_crawled: 2026-12-06
+title: "[Parallel Cli](#parallel-cli)"
+last_crawled: 2026-12-14
 ---
 
-# Parallel Cli
+# [Parallel Cli](#parallel-cli)
 
 Agent-native web search, deep research, and enrichment.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -21,13 +21,13 @@ Agent-native web search, deep research, and enrichment.
 | Tags | `Research`, `Web`, `Search`, `Deep-Research`, `Enrichment`, `CLI` |
 | Related skills | [`mcporter`](../mcp/mcp-mcporter.md) |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# Parallel CLI
+# [Parallel CLI](#parallel-cli-1)
 
 Use `parallel-cli` when the user explicitly wants Parallel, or when a terminal-native workflow would benefit from Parallel's vendor-specific stack for web search, extraction, deep research, enrichment, entity discovery, or monitoring.
 
@@ -47,7 +47,7 @@ Important expectations:
 - Context chaining with `--previous-interaction-id`
 - Search, extract, research, enrichment, entity discovery, and monitoring in one CLI
 
-## When to use it
+## [When to use it](#when-to-use-it)
 
 Prefer this skill when:
 
@@ -58,70 +58,70 @@ Prefer this skill when:
 
 Prefer Hermes native `web_search` / `web_extract` for quick one-off lookups when Parallel is not specifically requested.
 
-## Installation
+## [Installation](#installation)
 
 Try the least invasive install path available for the environment.
 
-### Homebrew
+### [Homebrew](#homebrew)
 
-``` bash
+``` min-w-full
 brew install parallel-web/tap/parallel-cli
 ```
 
-### npm
+### [npm](#npm)
 
-``` bash
+``` min-w-full
 npm install -g parallel-web-cli
 ```
 
-### Python package
+### [Python package](#python-package)
 
-``` bash
+``` min-w-full
 pip install "parallel-web-tools[cli]"
 ```
 
-### Standalone installer
+### [Standalone installer](#standalone-installer)
 
-``` bash
+``` min-w-full
 curl -fsSL https://parallel.ai/install.sh | bash
 ```
 
 If you want an isolated Python install, `pipx` can also work:
 
-``` bash
+``` min-w-full
 pipx install "parallel-web-tools[cli]"
 pipx ensurepath
 ```
 
-## Authentication
+## [Authentication](#authentication)
 
 Interactive login:
 
-``` bash
+``` min-w-full
 parallel-cli login
 ```
 
 Headless / SSH / CI:
 
-``` bash
+``` min-w-full
 parallel-cli login --device
 ```
 
 API key environment variable:
 
-``` bash
+``` min-w-full
 export PARALLEL_API_KEY="***"
 ```
 
 Verify current auth status:
 
-``` bash
+``` min-w-full
 parallel-cli auth
 ```
 
 If auth requires browser interaction, run with `pty=true`.
 
-## Core rule set
+## [Core rule set](#core-rule-set)
 
 1.  Always prefer `--json` when you need machine-readable output.
 2.  Prefer explicit arguments and non-interactive flows.
@@ -131,9 +131,9 @@ If auth requires browser interaction, run with `pty=true`.
 6.  Use background processes only for genuinely long-running workflows; otherwise run in foreground.
 7.  Prefer Hermes native tools unless the user wants Parallel specifically or needs Parallel-only workflows.
 
-## Quick reference
+## [Quick reference](#quick-reference)
 
-``` text
+``` min-w-full
 parallel-cli
 ├── auth
 ├── login
@@ -146,7 +146,7 @@ parallel-cli
 └── monitor create|list|get|update|delete|events|event-group|simulate
 ```
 
-## Common flags and patterns
+## [Common flags and patterns](#common-flags-and-patterns)
 
 Commonly useful flags:
 
@@ -161,16 +161,16 @@ Commonly useful flags:
 
 Read from stdin when convenient:
 
-``` bash
+``` min-w-full
 echo "What is the latest funding for Anthropic?" | parallel-cli search - --json
 echo "Research question" | parallel-cli research run - --json
 ```
 
-## Search
+## [Search](#search)
 
 Use for current web lookups with structured results.
 
-``` bash
+``` min-w-full
 parallel-cli search "What is Anthropic's latest AI model?" --json
 parallel-cli search "SEC filings for Apple" --include-domains sec.gov --json
 parallel-cli search "bitcoin price" --after-date 2026-01-01 --max-results 10 --json
@@ -187,7 +187,7 @@ Useful constraints:
 
 If you expect follow-up questions, save output:
 
-``` bash
+``` min-w-full
 parallel-cli search "latest React 19 changes" --json -o ~/.hermes/cache/scratch/react-19-search.json
 ```
 
@@ -198,11 +198,11 @@ When summarizing results:
 - cite only returned sources
 - avoid inventing URLs or source titles
 
-## Extraction
+## [Extraction](#extraction)
 
 Use to pull clean content or markdown from a URL.
 
-``` bash
+``` min-w-full
 parallel-cli extract https://example.com --json
 parallel-cli extract https://company.com --objective "Find pricing info" --json
 parallel-cli extract https://example.com --full-content --json
@@ -211,7 +211,7 @@ parallel-cli fetch https://example.com --json
 
 Use `--objective` when the page is broad and you only need one slice of information.
 
-## Deep research
+## [Deep research](#deep-research)
 
 Use for deeper multi-step research tasks that may take time.
 
@@ -221,18 +221,18 @@ Common processor tiers:
 - `core` / `pro` for more thorough synthesis
 - `ultra` for the heaviest research jobs
 
-### Synchronous
+### [Synchronous](#synchronous)
 
-``` bash
+``` min-w-full
 parallel-cli research run \
   "Compare the leading AI coding agents by pricing, model support, and enterprise controls" \
   --processor core \
   --json
 ```
 
-### Async launch + poll
+### [Async launch + poll](#async-launch--poll)
 
-``` bash
+``` min-w-full
 parallel-cli research run \
   "Compare the leading AI coding agents by pricing, model support, and enterprise controls" \
   --processor ultra \
@@ -244,9 +244,9 @@ parallel-cli research poll trun_xxx --json
 parallel-cli research processors --json
 ```
 
-### Context chaining / follow-up
+### [Context chaining / follow-up](#context-chaining--follow-up)
 
-``` bash
+``` min-w-full
 parallel-cli research run "What are the top AI coding agents?" --json
 parallel-cli research run \
   "What enterprise controls does the top-ranked one offer?" \
@@ -262,34 +262,34 @@ Recommended Hermes workflow:
 4.  later call `status` or `poll`
 5.  summarize the final report with citations from the returned sources
 
-## Enrichment
+## [Enrichment](#enrichment)
 
 Use when the user has CSV/JSON/tabular inputs and wants additional columns inferred from web research.
 
-### Suggest columns
+### [Suggest columns](#suggest-columns)
 
-``` bash
+``` min-w-full
 parallel-cli enrich suggest "Find the CEO and annual revenue" --json
 ```
 
-### Plan a config
+### [Plan a config](#plan-a-config)
 
-``` bash
+``` min-w-full
 parallel-cli enrich plan -o config.yaml
 ```
 
-### Inline data
+### [Inline data](#inline-data)
 
-``` bash
+``` min-w-full
 parallel-cli enrich run \
   --data '[{"company": "Anthropic"}, {"company": "Mistral"}]' \
   --intent "Find headquarters and employee count" \
   --json
 ```
 
-### Non-interactive file run
+### [Non-interactive file run](#non-interactive-file-run)
 
-``` bash
+``` min-w-full
 parallel-cli enrich run \
   --source-type csv \
   --source companies.csv \
@@ -298,26 +298,26 @@ parallel-cli enrich run \
   --intent "Find the CEO and annual revenue"
 ```
 
-### YAML config run
+### [YAML config run](#yaml-config-run)
 
-``` bash
+``` min-w-full
 parallel-cli enrich run config.yaml
 ```
 
-### Status / polling
+### [Status / polling](#status--polling)
 
-``` bash
+``` min-w-full
 parallel-cli enrich status <task_group_id> --json
 parallel-cli enrich poll <task_group_id> --json
 ```
 
 Use explicit JSON arrays for column definitions when operating non-interactively. Validate the output file before reporting success.
 
-## FindAll
+## [FindAll](#findall)
 
 Use for web-scale entity discovery when the user wants a discovered dataset rather than a short answer.
 
-``` bash
+``` min-w-full
 parallel-cli findall run "Find AI coding agent startups with enterprise offerings" --json
 parallel-cli findall run "AI startups in healthcare" -n 25 --json
 parallel-cli findall status <run_id> --json
@@ -328,11 +328,11 @@ parallel-cli findall schema <run_id> --json
 
 This is a better fit than ordinary search when the user wants a discovered set of entities that can be reviewed, filtered, or enriched later.
 
-## Monitor
+## [Monitor](#monitor)
 
 Use for ongoing change detection over time.
 
-``` bash
+``` min-w-full
 parallel-cli monitor list --json
 parallel-cli monitor get <monitor_id> --json
 parallel-cli monitor events <monitor_id> --json
@@ -341,34 +341,34 @@ parallel-cli monitor delete <monitor_id> --json
 
 Creation is usually the sensitive part because cadence and delivery matter:
 
-``` bash
+``` min-w-full
 parallel-cli monitor create --help
 ```
 
 Use this when the user wants recurring tracking of a page or source rather than a one-time fetch.
 
-## Recommended Hermes usage patterns
+## [Recommended Hermes usage patterns](#recommended-hermes-usage-patterns)
 
-### Fast answer with citations
+### [Fast answer with citations](#fast-answer-with-citations)
 
 1.  Run `parallel-cli search ... --json`
 2.  Parse titles, URLs, dates, excerpts
 3.  Summarize with inline citations from the returned URLs only
 
-### URL investigation
+### [URL investigation](#url-investigation)
 
 1.  Run `parallel-cli extract URL --json`
 2.  If needed, rerun with `--objective` or `--full-content`
 3.  Quote or summarize the extracted markdown
 
-### Long research workflow
+### [Long research workflow](#long-research-workflow)
 
 1.  Run `parallel-cli research run ... --no-wait --json`
 2.  Store the returned ID
 3.  Continue other work or periodically poll
 4.  Summarize the final report with citations
 
-### Structured enrichment workflow
+### [Structured enrichment workflow](#structured-enrichment-workflow)
 
 1.  Inspect the input file and columns
 2.  Use `enrich suggest` or provide explicit enriched columns
@@ -376,7 +376,7 @@ Use this when the user wants recurring tracking of a page or source rather than 
 4.  Poll for completion if needed
 5.  Validate the output file before reporting success
 
-## Error handling and exit codes
+## [Error handling and exit codes](#error-handling-and-exit-codes)
 
 The CLI documents these exit codes:
 
@@ -392,24 +392,24 @@ If you hit auth errors:
 2.  confirm `PARALLEL_API_KEY` or run `parallel-cli login` / `parallel-cli login --device`
 3.  verify `parallel-cli` is on `PATH`
 
-## Maintenance
+## [Maintenance](#maintenance)
 
 Check current auth / install state:
 
-``` bash
+``` min-w-full
 parallel-cli auth
 parallel-cli --help
 ```
 
 Update commands:
 
-``` bash
+``` min-w-full
 parallel-cli update
 pip install --upgrade parallel-web-tools
 parallel-cli config auto-update-check off
 ```
 
-## Pitfalls
+## [Pitfalls](#pitfalls)
 
 - Do not omit `--json` unless the user explicitly wants human-formatted output.
 - Do not cite sources not present in the CLI output.

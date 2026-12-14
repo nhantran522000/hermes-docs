@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mlops/mlops-accelerate"
-title: "Accelerate"
-last_crawled: 2026-12-06
+title: "[Accelerate](#accelerate)"
+last_crawled: 2026-12-14
 ---
 
-# Accelerate
+# [Accelerate](#accelerate)
 
 Run PyTorch training across GPUs with minimal changes.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -21,27 +21,27 @@ Run PyTorch training across GPUs with minimal changes.
 | Platforms | linux, macos, windows |
 | Tags | `Distributed Training`, `HuggingFace`, `Accelerate`, `DeepSpeed`, `FSDP`, `Mixed Precision`, `PyTorch`, `DDP`, `Unified API`, `Simple` |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# HuggingFace Accelerate - Unified Distributed Training
+# [HuggingFace Accelerate - Unified Distributed Training](#huggingface-accelerate---unified-distributed-training)
 
-## Quick start
+## [Quick start](#quick-start)
 
 Accelerate simplifies distributed training to 4 lines of code.
 
 **Installation**:
 
-``` bash
+``` min-w-full
 pip install accelerate
 ```
 
 **Convert PyTorch script** (4 lines):
 
-``` python
+``` min-w-full
 import torch
 + from accelerate import Accelerator
 
@@ -63,17 +63,17 @@ import torch
 
 **Run** (single command):
 
-``` bash
+``` min-w-full
 accelerate launch train.py
 ```
 
-## Common workflows
+## [Common workflows](#common-workflows)
 
-### Workflow 1: From single GPU to multi-GPU
+### [Workflow 1: From single GPU to multi-GPU](#workflow-1-from-single-gpu-to-multi-gpu)
 
 **Original script**:
 
-``` python
+``` min-w-full
 # train.py
 import torch
 
@@ -92,7 +92,7 @@ for epoch in range(10):
 
 **With Accelerate** (4 lines added):
 
-``` python
+``` min-w-full
 # train.py
 import torch
 from accelerate import Accelerator  # +1
@@ -116,7 +116,7 @@ for epoch in range(10):
 
 **Configure** (interactive):
 
-``` bash
+``` min-w-full
 accelerate config
 ```
 
@@ -129,7 +129,7 @@ accelerate config
 
 **Launch** (works on any setup):
 
-``` bash
+``` min-w-full
 # Single GPU
 accelerate launch train.py
 
@@ -143,11 +143,11 @@ accelerate launch --multi_gpu --num_processes 16 \
   train.py
 ```
 
-### Workflow 2: Mixed precision training
+### [Workflow 2: Mixed precision training](#workflow-2-mixed-precision-training)
 
 **Enable FP16/BF16**:
 
-``` python
+``` min-w-full
 from accelerate import Accelerator
 
 # FP16 (with gradient scaling)
@@ -168,11 +168,11 @@ for batch in dataloader:
     accelerator.backward(loss)
 ```
 
-### Workflow 3: DeepSpeed ZeRO integration
+### [Workflow 3: DeepSpeed ZeRO integration](#workflow-3-deepspeed-zero-integration)
 
 **Enable DeepSpeed ZeRO-2** (pass a `DeepSpeedPlugin`, not a raw dict):
 
-``` python
+``` min-w-full
 from accelerate import Accelerator, DeepSpeedPlugin
 
 deepspeed_plugin = DeepSpeedPlugin(
@@ -192,7 +192,7 @@ model, optimizer, dataloader = accelerator.prepare(model, optimizer, dataloader)
 
 **Or point at a full DeepSpeed JSON config via the plugin**:
 
-``` python
+``` min-w-full
 from accelerate import Accelerator, DeepSpeedPlugin
 
 # hf_ds_config accepts a path to a DeepSpeed config JSON (or a dict)
@@ -202,7 +202,7 @@ accelerator = Accelerator(mixed_precision='bf16', deepspeed_plugin=deepspeed_plu
 
 **ds_config.json** (a raw DeepSpeed config — passed via the plugin, NOT via `--config_file`):
 
-``` json
+``` min-w-full
 {
     "fp16": {"enabled": false},
     "bf16": {"enabled": true},
@@ -217,7 +217,7 @@ accelerator = Accelerator(mixed_precision='bf16', deepspeed_plugin=deepspeed_plu
 
 **Or via interactive config**:
 
-``` bash
+``` min-w-full
 accelerate config
 # Select: DeepSpeed → ZeRO-2
 # This writes an accelerate YAML config (default: ~/.cache/huggingface/accelerate/default_config.yaml)
@@ -225,7 +225,7 @@ accelerate config
 
 **Launch** (`--config_file` expects an accelerate YAML, not a raw DeepSpeed JSON):
 
-``` bash
+``` min-w-full
 # Uses the default accelerate config written by `accelerate config`
 accelerate launch train.py
 
@@ -233,11 +233,11 @@ accelerate launch train.py
 accelerate launch --config_file accelerate_deepspeed.yaml train.py
 ```
 
-### Workflow 4: FSDP (Fully Sharded Data Parallel)
+### [Workflow 4: FSDP (Fully Sharded Data Parallel)](#workflow-4-fsdp-fully-sharded-data-parallel)
 
 **Enable FSDP**:
 
-``` python
+``` min-w-full
 from accelerate import Accelerator, FullyShardedDataParallelPlugin
 
 fsdp_plugin = FullyShardedDataParallelPlugin(
@@ -256,16 +256,16 @@ model, optimizer, dataloader = accelerator.prepare(model, optimizer, dataloader)
 
 **Or via config**:
 
-``` bash
+``` min-w-full
 accelerate config
 # Select: FSDP → Full Shard → No CPU Offload
 ```
 
-### Workflow 5: Gradient accumulation
+### [Workflow 5: Gradient accumulation](#workflow-5-gradient-accumulation)
 
 **Accumulate gradients**:
 
-``` python
+``` min-w-full
 from accelerate import Accelerator
 
 accelerator = Accelerator(gradient_accumulation_steps=4)
@@ -282,7 +282,7 @@ for batch in dataloader:
 
 **Effective batch size**: `batch_size * num_gpus * gradient_accumulation_steps`
 
-## When to use vs alternatives
+## [When to use vs alternatives](#when-to-use-vs-alternatives)
 
 **Use Accelerate when**:
 
@@ -307,13 +307,13 @@ for batch in dataloader:
 - **DeepSpeed**: Direct API control, advanced features
 - **Raw DDP**: Maximum control, minimal abstraction
 
-## Common issues
+## [Common issues](#common-issues)
 
 **Issue: Wrong device placement**
 
 Don't manually move to device:
 
-``` python
+``` min-w-full
 # WRONG
 batch = batch.to('cuda')
 
@@ -325,7 +325,7 @@ batch = batch.to('cuda')
 
 Use context manager:
 
-``` python
+``` min-w-full
 # CORRECT
 with accelerator.accumulate(model):
     optimizer.zero_grad()
@@ -337,7 +337,7 @@ with accelerator.accumulate(model):
 
 Use accelerator methods:
 
-``` python
+``` min-w-full
 # Save only on main process
 if accelerator.is_main_process:
     accelerator.save_state('checkpoint/')
@@ -350,12 +350,12 @@ accelerator.load_state('checkpoint/')
 
 Ensure same random seed:
 
-``` python
+``` min-w-full
 from accelerate.utils import set_seed
 set_seed(42)
 ```
 
-## Advanced topics
+## [Advanced topics](#advanced-topics)
 
 **Megatron integration**: See [references/megatron-integration.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/accelerate/references/megatron-integration.md) for tensor parallelism, pipeline parallelism, and sequence parallelism setup.
 
@@ -363,7 +363,7 @@ set_seed(42)
 
 **Performance tuning**: See [references/performance.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/mlops/accelerate/references/performance.md) for profiling, memory optimization, and best practices.
 
-## Hardware requirements
+## [Hardware requirements](#hardware-requirements)
 
 - **CPU**: Works (slow)
 - **Single GPU**: Works
@@ -379,7 +379,7 @@ set_seed(42)
 - **FSDP**: PyTorch 1.12+ (built-in)
 - **Megatron**: Custom setup
 
-## Resources
+## [Resources](#resources)
 
 - Docs: [https://huggingface.co/docs/accelerate](https://huggingface.co/docs/accelerate)
 - GitHub: [https://github.com/huggingface/accelerate](https://github.com/huggingface/accelerate)

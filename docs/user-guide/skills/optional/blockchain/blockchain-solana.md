@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/blockchain/blockchain-solana"
-title: "Solana"
-last_crawled: 2026-12-06
+title: "[Solana](#solana)"
+last_crawled: 2026-12-14
 ---
 
-# Solana
+# [Solana](#solana)
 
 Query Solana wallets, tokens, txs, and NFTs in USD.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -20,13 +20,13 @@ Query Solana wallets, tokens, txs, and NFTs in USD.
 | Platforms | linux, macos, windows |
 | Tags | `Solana`, `Blockchain`, `Crypto`, `Web3`, `RPC`, `DeFi`, `NFT` |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# Solana Blockchain Skill
+# [Solana Blockchain Skill](#solana-blockchain-skill)
 
 Query Solana on-chain data enriched with USD pricing via CoinGecko. 8 commands: wallet portfolio, token info, transactions, activity, NFTs, whale detection, network stats, and price lookup.
 
@@ -34,7 +34,7 @@ No API key needed. Uses only Python standard library (urllib, json, argparse).
 
 ------------------------------------------------------------------------
 
-## When to Use
+## [When to Use](#when-to-use)
 
 - User asks for a Solana wallet balance, token holdings, or portfolio value
 - User wants to inspect a specific transaction by signature
@@ -47,7 +47,7 @@ No API key needed. Uses only Python standard library (urllib, json, argparse).
 
 ------------------------------------------------------------------------
 
-## Prerequisites
+## [Prerequisites](#prerequisites)
 
 The helper script uses only Python standard library (urllib, json, argparse). No external packages required.
 
@@ -55,13 +55,13 @@ Pricing data comes from CoinGecko's free API (no key needed, rate-limited to ~10
 
 ------------------------------------------------------------------------
 
-## Quick Reference
+## [Quick Reference](#quick-reference)
 
 RPC endpoint (default): [https://api.mainnet-beta.solana.com](https://api.mainnet-beta.solana.com) Override: export SOLANA_RPC_URL=[https://your-private-rpc.com](https://your-private-rpc.com)
 
 Helper script path: ~/.hermes/skills/blockchain/solana/scripts/solana_client.py
 
-``` text
+``` min-w-full
 python solana_client.py wallet   <address> [--limit N] [--all] [--no-prices]
 python solana_client.py tx       <signature>
 python solana_client.py token    <mint_address>
@@ -74,11 +74,11 @@ python solana_client.py price    <mint_or_symbol>
 
 ------------------------------------------------------------------------
 
-## Procedure
+## [Procedure](#procedure)
 
-### 0. Setup Check
+### [0. Setup Check](#0-setup-check)
 
-``` bash
+``` min-w-full
 python --version
 
 # Optional: set a private RPC for better rate limits
@@ -88,11 +88,11 @@ export SOLANA_RPC_URL="https://api.mainnet-beta.solana.com"
 python ~/.hermes/skills/blockchain/solana/scripts/solana_client.py stats
 ```
 
-### 1. Wallet Portfolio
+### [1. Wallet Portfolio](#1-wallet-portfolio)
 
 Get SOL balance, SPL token holdings with USD values, NFT count, and portfolio total. Tokens sorted by value, dust filtered, known tokens labeled by name (BONK, JUP, USDC, etc.).
 
-``` bash
+``` min-w-full
 python ~/.hermes/skills/blockchain/solana/scripts/solana_client.py \
   wallet 9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM
 ```
@@ -105,72 +105,72 @@ Flags:
 
 Output includes: SOL balance + USD value, token list with prices sorted by value, dust count, NFT summary, total portfolio value in USD.
 
-### 2. Transaction Details
+### [2. Transaction Details](#2-transaction-details)
 
 Inspect a full transaction by its base58 signature. Shows balance changes in both SOL and USD.
 
-``` bash
+``` min-w-full
 python ~/.hermes/skills/blockchain/solana/scripts/solana_client.py \
   tx 5j7s8K...your_signature_here
 ```
 
 Output: slot, timestamp, fee, status, balance changes (SOL + USD), program invocations.
 
-### 3. Token Info
+### [3. Token Info](#3-token-info)
 
 Get SPL token metadata, current price, market cap, supply, decimals, mint/freeze authorities, and top 5 holders.
 
-``` bash
+``` min-w-full
 python ~/.hermes/skills/blockchain/solana/scripts/solana_client.py \
   token DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263
 ```
 
 Output: name, symbol, decimals, supply, price, market cap, top 5 holders with percentages.
 
-### 4. Recent Activity
+### [4. Recent Activity](#4-recent-activity)
 
 List recent transactions for an address (default: last 10, max: 25).
 
-``` bash
+``` min-w-full
 python ~/.hermes/skills/blockchain/solana/scripts/solana_client.py \
   activity 9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM --limit 25
 ```
 
-### 5. NFT Portfolio
+### [5. NFT Portfolio](#5-nft-portfolio)
 
 List NFTs owned by a wallet (heuristic: SPL tokens with amount=1, decimals=0).
 
-``` bash
+``` min-w-full
 python ~/.hermes/skills/blockchain/solana/scripts/solana_client.py \
   nft 9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM
 ```
 
 Note: Compressed NFTs (cNFTs) are not detected by this heuristic.
 
-### 6. Whale Detector
+### [6. Whale Detector](#6-whale-detector)
 
 Scan the most recent block for large SOL transfers with USD values.
 
-``` bash
+``` min-w-full
 python ~/.hermes/skills/blockchain/solana/scripts/solana_client.py \
   whales --min-sol 500
 ```
 
 Note: scans the latest block only — point-in-time snapshot, not historical.
 
-### 7. Network Stats
+### [7. Network Stats](#7-network-stats)
 
 Live Solana network health: current slot, epoch, TPS, supply, validator version, SOL price, and market cap.
 
-``` bash
+``` min-w-full
 python ~/.hermes/skills/blockchain/solana/scripts/solana_client.py stats
 ```
 
-### 8. Price Lookup
+### [8. Price Lookup](#8-price-lookup)
 
 Quick price check for any token by mint address or known symbol.
 
-``` bash
+``` min-w-full
 python ~/.hermes/skills/blockchain/solana/scripts/solana_client.py price BONK
 python ~/.hermes/skills/blockchain/solana/scripts/solana_client.py price JUP
 python ~/.hermes/skills/blockchain/solana/scripts/solana_client.py price SOL
@@ -181,7 +181,7 @@ Known symbols: SOL, USDC, USDT, BONK, JUP, WETH, JTO, mSOL, stSOL, PYTH, HNT, RN
 
 ------------------------------------------------------------------------
 
-## Pitfalls
+## [Pitfalls](#pitfalls)
 
 - **CoinGecko rate-limits** — free tier allows ~10-30 requests/minute. Price lookups use 1 request per token. Wallets with many tokens may not get prices for all of them. Use `--no-prices` for speed.
 - **Public RPC rate-limits** — Solana mainnet public RPC limits requests. For production use, set SOLANA_RPC_URL to a private endpoint (Helius, QuickNode, Triton).
@@ -193,9 +193,9 @@ Known symbols: SOL, USDC, USDT, BONK, JUP, WETH, JTO, mSOL, stSOL, PYTH, HNT, RN
 
 ------------------------------------------------------------------------
 
-## Verification
+## [Verification](#verification)
 
-``` bash
+``` min-w-full
 # Should print current Solana slot, TPS, and SOL price
 python ~/.hermes/skills/blockchain/solana/scripts/solana_client.py stats
 ```

@@ -1,19 +1,19 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/productivity/productivity-google-workspace"
-title: "Google Workspace"
-last_crawled: 2026-12-06
+title: "[Google Workspace](#google-workspace)"
+last_crawled: 2026-12-14
 ---
 
-# Google Workspace
+# [Google Workspace](#google-workspace)
 
 Gmail, Calendar, Drive, Docs, Sheets via gws CLI or Python.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
-| Source | Bundled (installed by default) |
-| Path | `skills/productivity/google-workspace` |
+| Source | Optional — install with `hermes skills install official/productivity/google-workspace` |
+| Path | `optional-skills/productivity/google-workspace` |
 | Version | `1.2.0` |
 | Author | Nous Research |
 | License | MIT |
@@ -21,27 +21,29 @@ Gmail, Calendar, Drive, Docs, Sheets via gws CLI or Python.
 | Tags | `Google`, `Gmail`, `Calendar`, `Drive`, `Sheets`, `Docs`, `Contacts`, `Email`, `OAuth` |
 | Related skills | [`himalaya`](../email/email-himalaya.md) |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# Google Workspace
+# [Google Workspace](#google-workspace-1)
 
 Gmail, Calendar, Drive, Contacts, Sheets, and Docs — through Hermes-managed OAuth and a thin CLI wrapper. When `gws` is installed, the skill uses it as the execution backend for broader Google Workspace coverage; otherwise it falls back to the bundled Python client implementation.
 
-## References
+Signed in to Nous Portal? The hosted Gmail, Google Calendar, Drive, Docs, Sheets, Slides and Tasks connectors cover the same ground with no Google Cloud project or OAuth client to set up (`manage_connections`). Use this skill when you want your own OAuth client, Contacts, or the `gws` CLI.
+
+## [References](#references)
 
 - `references/gmail-search-syntax.md` — Gmail search operators (is:unread, from:, newer_than:, etc.)
 - `references/daily-brief.md` — daily/morning brief procedure: schedule + conflicts + meeting prep + urgent mail from Gmail and Calendar. Load it when the user asks for a morning brief, meeting preparation, or "what's on my calendar and what email needs attention."
 
-## Scripts
+## [Scripts](#scripts)
 
 - `scripts/setup.py` — OAuth2 setup (run once to authorize)
 - `scripts/google_api.py` — compatibility wrapper CLI. It prefers `gws` for operations when available, while preserving Hermes' existing JSON output contract.
 
-## First-Time Setup
+## [First-Time Setup](#first-time-setup)
 
 The setup is fully non-interactive — you drive it step by step so it works on CLI, Telegram, Discord, or any platform.
 
@@ -49,19 +51,19 @@ Run the setup script with Python from the Hermes environment, not an unrelated s
 
 Define a shorthand first:
 
-``` bash
+``` min-w-full
 GSETUP="python ${HERMES_HOME:-$HOME/.hermes}/skills/productivity/google-workspace/scripts/setup.py"
 ```
 
-### Step 0: Check if already set up
+### [Step 0: Check if already set up](#step-0-check-if-already-set-up)
 
-``` bash
+``` min-w-full
 $GSETUP --check
 ```
 
 If it prints `AUTHENTICATED`, skip to Usage — setup is already done.
 
-### Step 1: Triage — ask the user what they need
+### [Step 1: Triage — ask the user what they need](#step-1-triage--ask-the-user-what-they-need)
 
 Before starting OAuth setup, ask the user TWO questions:
 
@@ -80,7 +82,7 @@ Before starting OAuth setup, ask the user TWO questions:
 - **No / Not sure** → Normal setup. Continue below.
 - **Yes** → Their Workspace admin must add the OAuth client ID to the org's allowed apps list before Step 4 will work. Let them know upfront.
 
-### Step 2: Create OAuth credentials (one-time, ~5 minutes)
+### [Step 2: Create OAuth credentials (one-time, ~5 minutes)](#step-2-create-oauth-credentials-one-time-5-minutes)
 
 Tell the user:
 
@@ -97,17 +99,17 @@ Tell the user:
 
 Once they provide the path:
 
-``` bash
+``` min-w-full
 $GSETUP --client-secret /path/to/client_secret.json
 ```
 
 If they paste the raw client ID / client secret values instead of a file path, write a valid Desktop OAuth JSON file for them yourself, save it somewhere explicit (for example `~/Downloads/hermes-google-client-secret.json`), then run `--client-secret` against that file.
 
-### Step 3: Get authorization URL
+### [Step 3: Get authorization URL](#step-3-get-authorization-url)
 
 Use the service set chosen in Step 1. Examples:
 
-``` bash
+``` min-w-full
 $GSETUP --auth-url --services email,calendar --format json
 $GSETUP --auth-url --services calendar,drive,sheets,docs --format json
 $GSETUP --auth-url --services all --format json
@@ -122,42 +124,42 @@ Agent rules for this step:
 - Tell them to copy the ENTIRE redirected URL from the browser address bar.
 - If the user gets `Error 403: access_denied`, send them directly to `https://console.cloud.google.com/auth/audience` to add themselves as a test user.
 
-### Step 4: Exchange the code
+### [Step 4: Exchange the code](#step-4-exchange-the-code)
 
 The user will paste back either a URL like `http://localhost:1/?code=4/0A...&scope=...` or just the code string. Either works. The `--auth-url` step stores a temporary pending OAuth session locally so `--auth-code` can complete the PKCE exchange later, even on headless systems:
 
-``` bash
+``` min-w-full
 $GSETUP --auth-code "THE_URL_OR_CODE_THE_USER_PASTED" --format json
 ```
 
 If `--auth-code` fails because the code expired, was already used, or came from an older browser tab, it now returns a fresh `fresh_auth_url`. In that case, immediately send the new URL to the user and have them retry with the newest browser redirect only.
 
-### Step 5: Verify
+### [Step 5: Verify](#step-5-verify)
 
-``` bash
+``` min-w-full
 $GSETUP --check
 ```
 
 Should print `AUTHENTICATED`. Setup is complete — token refreshes automatically from now on.
 
-### Notes
+### [Notes](#notes)
 
 - Token is stored at `~/.hermes/google_token.json` and auto-refreshes.
 - Pending OAuth session state/verifier are stored temporarily at `~/.hermes/google_oauth_pending.json` until exchange completes.
 - If `gws` is installed, `google_api.py` points it at the same `~/.hermes/google_token.json` credentials file. Users do not need to run a separate `gws auth login` flow.
 - To revoke: `$GSETUP --revoke`
 
-## Usage
+## [Usage](#usage)
 
 All commands go through the API script. Set `GAPI` as a shorthand:
 
-``` bash
+``` min-w-full
 GAPI="python ${HERMES_HOME:-$HOME/.hermes}/skills/productivity/google-workspace/scripts/google_api.py"
 ```
 
-### Gmail
+### [Gmail](#gmail)
 
-``` bash
+``` min-w-full
 # Search (returns JSON array with id, from, subject, date, snippet)
 $GAPI gmail search "is:unread" --max 10
 $GAPI gmail search "from:boss@company.com newer_than:1d"
@@ -181,9 +183,9 @@ $GAPI gmail modify MESSAGE_ID --add-labels LABEL_ID
 $GAPI gmail modify MESSAGE_ID --remove-labels UNREAD
 ```
 
-### Calendar
+### [Calendar](#calendar)
 
-``` bash
+``` min-w-full
 # List events (defaults to next 7 days)
 $GAPI calendar list
 $GAPI calendar list --start 2026-03-01T00:00:00Z --end 2026-03-07T23:59:59Z
@@ -197,9 +199,9 @@ $GAPI calendar create --summary "Review" --start 2026-03-01T14:00:00Z --end 2026
 $GAPI calendar delete EVENT_ID
 ```
 
-### Drive
+### [Drive](#drive)
 
-``` bash
+``` min-w-full
 # Search existing files
 $GAPI drive search "quarterly report" --max 10
 $GAPI drive search "mimeType='application/pdf'" --raw-query --max 5
@@ -232,15 +234,15 @@ $GAPI drive delete FILE_ID
 $GAPI drive delete FILE_ID --permanent
 ```
 
-### Contacts
+### [Contacts](#contacts)
 
-``` bash
+``` min-w-full
 $GAPI contacts list --max 20
 ```
 
-### Sheets
+### [Sheets](#sheets)
 
-``` bash
+``` min-w-full
 # Create a new spreadsheet
 $GAPI sheets create --title "Q4 Budget"
 $GAPI sheets create --title "Inventory" --sheet-name "Stock"
@@ -255,9 +257,9 @@ $GAPI sheets update SHEET_ID "Sheet1!A1:B2" --values '[["Name","Score"],["Alice"
 $GAPI sheets append SHEET_ID "Sheet1!A:C" --values '[["new","row","data"]]'
 ```
 
-### Docs
+### [Docs](#docs)
 
-``` bash
+``` min-w-full
 # Read (a tabbed Doc returns a "tabs" array; single-tab and legacy Docs also return "body")
 $GAPI docs get DOC_ID
 $GAPI docs get DOC_ID --tab TAB_ID     # read one tab of a tabbed Doc
@@ -271,7 +273,7 @@ $GAPI docs append DOC_ID --text "Additional content to append"
 $GAPI docs append DOC_ID --tab TAB_ID --text "..."   # --tab required when the Doc has multiple tabs
 ```
 
-## Output Format
+## [Output Format](#output-format)
 
 All commands return JSON. Parse with `jq` or read directly. Key fields:
 
@@ -293,7 +295,7 @@ All commands return JSON. Parse with `jq` or read directly. Key fields:
 - **Docs create**: `{status: "created", documentId, title, url}`
 - **Docs append**: `{status: "appended", documentId, inserted_at, characters}`
 
-## Rules
+## [Rules](#rules)
 
 1.  **Never send email, create/delete calendar events, delete Drive files, share files, or modify Docs/Sheets without confirming with the user first.** Show what will be done (recipients, file IDs, content, share role) and ask for approval. For `drive delete`, prefer the default trash (reversible) over `--permanent`.
 2.  **Check auth before first use** — run `setup.py --check`. If it fails, guide the user through setup.
@@ -301,7 +303,7 @@ All commands return JSON. Parse with `jq` or read directly. Key fields:
 4.  **Calendar times must include timezone** — always use ISO 8601 with offset (e.g., `2026-03-01T10:00:00-06:00`) or UTC (`Z`).
 5.  **Respect rate limits** — avoid rapid-fire sequential API calls. Batch reads when possible.
 
-## Troubleshooting
+## [Troubleshooting](#troubleshooting)
 
 | Problem | Fix |
 |----|----|
@@ -313,8 +315,8 @@ All commands return JSON. Parse with `jq` or read directly. Key fields:
 | `ModuleNotFoundError` | Run `$GSETUP --install-deps` |
 | Advanced Protection blocks auth | Workspace admin must allowlist the OAuth client ID |
 
-## Revoking Access
+## [Revoking Access](#revoking-access)
 
-``` bash
+``` min-w-full
 $GSETUP --revoke
 ```

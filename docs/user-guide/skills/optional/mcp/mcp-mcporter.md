@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mcp/mcp-mcporter"
-title: "Mcporter"
-last_crawled: 2026-12-06
+title: "[Mcporter](#mcporter)"
+last_crawled: 2026-12-14
 ---
 
-# Mcporter
+# [Mcporter](#mcporter)
 
 List, auth, and call MCP servers/tools from the terminal.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -20,21 +20,21 @@ List, auth, and call MCP servers/tools from the terminal.
 | Platforms | linux, macos, windows |
 | Tags | `MCP`, `Tools`, `API`, `Integrations`, `Interop` |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# mcporter
+# [mcporter](#mcporter-1)
 
 Use `mcporter` to discover, call, and manage [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) servers and tools directly from the terminal.
 
-## Prerequisites
+## [Prerequisites](#prerequisites)
 
 Requires Node.js:
 
-``` bash
+``` min-w-full
 # No install needed (runs via npx)
 npx mcporter list
 
@@ -42,9 +42,9 @@ npx mcporter list
 npm install -g mcporter
 ```
 
-## Quick Start
+## [Quick Start](#quick-start)
 
-``` bash
+``` min-w-full
 # List MCP servers already configured on this machine
 mcporter list
 
@@ -55,11 +55,11 @@ mcporter list <server> --schema
 mcporter call <server.tool> key=value
 ```
 
-## Discovering MCP Servers
+## [Discovering MCP Servers](#discovering-mcp-servers)
 
 mcporter auto-discovers servers configured by other MCP clients (Claude Desktop, Cursor, etc.) on the machine. To find new servers to use, browse registries like [mcpfinder.dev](https://mcpfinder.dev) or [mcp.so](https://mcp.so), then connect ad-hoc:
 
-``` bash
+``` min-w-full
 # Connect to any MCP server by URL (no config needed)
 mcporter list --http-url https://some-mcp-server.com --name my_server
 
@@ -67,9 +67,9 @@ mcporter list --http-url https://some-mcp-server.com --name my_server
 mcporter list --stdio "npx -y @modelcontextprotocol/server-filesystem" --name fs
 ```
 
-## Calling Tools
+## [Calling Tools](#calling-tools)
 
-``` bash
+``` min-w-full
 # Key=value syntax
 mcporter call linear.list_issues team=ENG limit:5
 
@@ -89,9 +89,9 @@ mcporter call <server.tool> --args '{"limit": 5}'
 mcporter call <server.tool> key=value --output json
 ```
 
-## Auth and Config
+## [Auth and Config](#auth-and-config)
 
-``` bash
+``` min-w-full
 # OAuth login for a server
 mcporter auth <server | url> [--reset]
 
@@ -105,20 +105,20 @@ mcporter config import <path>
 
 Config file location: `./config/mcporter.json` (override with `--config`).
 
-## Daemon
+## [Daemon](#daemon)
 
 For persistent server connections:
 
-``` bash
+``` min-w-full
 mcporter daemon start
 mcporter daemon status
 mcporter daemon stop
 mcporter daemon restart
 ```
 
-## Code Generation
+## [Code Generation](#code-generation)
 
-``` bash
+``` min-w-full
 # Generate a CLI wrapper for an MCP server
 mcporter generate-cli --server <name>
 mcporter generate-cli --command <url>
@@ -131,7 +131,7 @@ mcporter emit-ts <server> --mode client
 mcporter emit-ts <server> --mode types
 ```
 
-## Notes
+## [Notes](#notes)
 
 - Use `--output json` for structured output that's easier to parse
 - Ad-hoc servers (HTTP URL or `--stdio` command) work without any config — useful for one-off calls

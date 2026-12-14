@@ -1,27 +1,27 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/getting-started/quickstart"
-title: "Hermes Agent Quickstart"
-last_crawled: 2026-12-06
+title: "[Hermes Agent Quickstart](#hermes-agent-quickstart)"
+last_crawled: 2026-12-14
 ---
 
-# Hermes Agent Quickstart
+# [Hermes Agent Quickstart](#hermes-agent-quickstart)
 
 Python dependency commands on this page use a [PM-prepared source checkout](https://hermes-agent.nousresearch.com/docs/reference/package-management#developer-workflow). After a dependency change, reactivate the checkout and restart Hermes.
 
 This guide gets you from zero to a working Hermes setup that survives real use. Install, choose a provider, verify a working chat, and know exactly what to do when something breaks.
 
-## Prefer to watch?
+## [Prefer to watch?](#prefer-to-watch)
 
 **Onchain AI Garage** put together a Masterclass walkthrough of installation, setup, and basic commands — a good companion to this page if you'd rather follow along on video. For more, see the full [Hermes Agent Tutorials & Use Cases](https://www.youtube.com/playlist?list=PLmpUb_PWAkDxewld5ZYyKifuHxgIbiq2d) playlist.
 
-## Who this is for
+## [Who this is for](#who-this-is-for)
 
 - Brand new and want the shortest path to a working setup
 - Switching providers and don't want to lose time to config mistakes
 - Setting up Hermes for a team, bot, or always-on workflow
 - Tired of "it installed, but it still does nothing"
 
-## The fastest path
+## [The fastest path](#the-fastest-path)
 
 Pick the row that matches your goal:
 
@@ -37,45 +37,45 @@ Pick the row that matches your goal:
 
 ------------------------------------------------------------------------
 
-## 1. Install Hermes Agent
+## [1. Install Hermes Agent](#1-install-hermes-agent)
 
-### With the Hermes Desktop installer on macOS or Windows (recommended)
+### [With the Hermes Desktop installer on macOS or Windows (recommended)](#with-the-hermes-desktop-installer-on-macos-or-windows-recommended)
 
-To easily install the command-line and desktop applications, [download the Hermes Desktop installer](https://hermes-agent.nousresearch.com/) from our website and run it.
+To easily install the command-line and desktop applications, [download the Hermes Desktop installer](https://hermesagent.com/) from our website and run it.
 
-### Without Hermes Desktop:
+### [Without Hermes Desktop:](#without-hermes-desktop)
 
 For a command-line only install without Hermes Desktop, run:
 
 For aarch64 Android devices, use the separate [Termux APT guide](termux.md).
 
-#### Linux / macOS / WSL2
+#### [Linux / macOS / WSL2](#linux--macos--wsl2)
 
-``` bash
-curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash
+``` min-w-full
+curl -fsSL https://hermesagent.com/install.sh | bash
 ```
 
-#### Windows (native)
+#### [Windows (native)](#windows-native)
 
 Run in powershell:
 
-``` powershell
-iex (irm https://hermes-agent.nousresearch.com/install.ps1) 
+``` min-w-full
+iex (irm https://hermesagent.com/install.ps1) 
 ```
 
 After it finishes, reload your shell:
 
-``` bash
+``` min-w-full
 source ~/.bashrc   # or source ~/.zshrc
 ```
 
 For detailed installation options, prerequisites, and troubleshooting, see the [Installation guide](installation.md).
 
-## 2. Choose a Provider
+## [2. Choose a Provider](#2-choose-a-provider)
 
 The single most important setup step. Use `hermes model` to walk through the choice interactively:
 
-``` bash
+``` min-w-full
 hermes model
 ```
 
@@ -83,7 +83,7 @@ Easiest path: Nous Portal
 
 One subscription covers 300+ models plus the [Tool Gateway](../user-guide/features/tool-gateway.md) (web search, image generation, TTS, cloud browser). On a fresh install:
 
-``` bash
+``` min-w-full
 hermes setup --portal
 ```
 
@@ -127,7 +127,7 @@ Good defaults:
 | **Hugging Face** | 20+ open models via unified router (Qwen, DeepSeek, Kimi, etc.) | Set `HF_TOKEN` |
 | **AWS Bedrock** | Claude, Nova, Llama, DeepSeek via native Converse API | IAM role or `aws configure` ([guide](../guides/aws-bedrock.md)) |
 | **Azure Foundry** | Azure AI Foundry-hosted models | Set `AZURE_FOUNDRY_API_KEY` + `AZURE_FOUNDRY_BASE_URL` |
-| **Google AI Studio** | Gemini models via direct API | Set `GOOGLE_API_KEY` / `GEMINI_API_KEY` |
+| **Google (Google AI Ultra plan or Gemini API key)** | Gemini models from Google via your Google AI Ultra plan or a Gemini API key | `hermes model` → `Sign in with Google (AI Ultra)`, or set `GOOGLE_API_KEY` / `GEMINI_API_KEY` ([guide](https://hermes-agent.nousresearch.com/docs/guides/google-gemini)) |
 | **xAI** | Grok models via direct API | Set `XAI_API_KEY` |
 | **xAI Grok OAuth** | SuperGrok / Premium+ subscription, no API key needed | `hermes model` → xAI Grok OAuth |
 | **NovitaAI** | Multi-model API gateway | Set `NOVITA_API_KEY` |
@@ -158,7 +158,7 @@ tip
 
 You can switch providers at any time with `hermes model` — no lock-in. For a full list of all supported providers and setup details, see [AI Providers](../integrations/providers.md).
 
-### How settings are stored
+### [How settings are stored](#how-settings-are-stored)
 
 Hermes separates secrets from normal config:
 
@@ -167,7 +167,7 @@ Hermes separates secrets from normal config:
 
 The easiest way to set values correctly is through the CLI:
 
-``` bash
+``` min-w-full
 hermes config set model anthropic/claude-opus-4.6
 hermes config set terminal.backend docker
 hermes config set OPENROUTER_API_KEY sk-or-...
@@ -175,9 +175,9 @@ hermes config set OPENROUTER_API_KEY sk-or-...
 
 The right value goes to the right file automatically.
 
-## 3. Run Your First Chat
+## [3. Run Your First Chat](#3-run-your-first-chat)
 
-``` bash
+``` min-w-full
 hermes            # classic CLI
 hermes --tui      # modern TUI (recommended)
 ```
@@ -188,15 +188,15 @@ Pick your interface
 
 Hermes ships with two terminal interfaces: the classic `prompt_toolkit` CLI and a newer [TUI](../user-guide/tui.md) with modal overlays, mouse selection, and non-blocking input. Both share the same sessions, slash commands, and config — try each with `hermes` vs `hermes --tui`.
 
-``` text
+``` min-w-full
 Summarize this repo in 5 bullets and tell me what the main entrypoint is.
 ```
 
-``` text
+``` min-w-full
 Check my current directory and tell me what looks like the main project file.
 ```
 
-``` text
+``` min-w-full
 Help me set up a clean GitHub PR workflow for this codebase.
 ```
 
@@ -209,28 +209,28 @@ Help me set up a clean GitHub PR workflow for this codebase.
 
 If that works, you're past the hardest part.
 
-## 4. Verify Sessions Work
+## [4. Verify Sessions Work](#4-verify-sessions-work)
 
 Before moving on, make sure resume works:
 
-``` bash
+``` min-w-full
 hermes --continue    # Resume the most recent session
 hermes -c            # Short form
 ```
 
-That should bring you back to the session you just had. If it doesn't, check whether you're in the same profile and whether the session actually saved. This matters later when you're juggling multiple setups or machines.
+That should bring you back to the session you just had. If it doesn't, check whether you're in the same agent and whether the session actually saved. This matters later when you're juggling multiple setups or machines.
 
-## 5. Try Key Features
+## [5. Try Key Features](#5-try-key-features)
 
-### Use the terminal
+### [Use the terminal](#use-the-terminal)
 
-``` text
+``` min-w-full
 ❯ What's my disk usage? Show the top 5 largest directories.
 ```
 
 The agent runs terminal commands on your behalf and shows results.
 
-### Slash commands
+### [Slash commands](#slash-commands)
 
 Type `/` to see an autocomplete dropdown of all commands:
 
@@ -242,48 +242,48 @@ Type `/` to see an autocomplete dropdown of all commands:
 | `/personality pirate` | Try a fun personality       |
 | `/save`               | Save the conversation       |
 
-### Multi-line input
+### [Multi-line input](#multi-line-input)
 
 Press `Alt+Enter`, `Ctrl+J`, or `Shift+Enter` to add a new line. `Shift+Enter` requires a terminal that sends it as a distinct sequence (Kitty / foot / WezTerm / Ghostty by default; iTerm2 / Alacritty / VS Code terminal once the Kitty keyboard protocol is enabled). `Alt+Enter` and `Ctrl+J` work in every terminal.
 
-### Interrupt the agent
+### [Interrupt the agent](#interrupt-the-agent)
 
 If the agent is taking too long, type a new message and press Enter — it interrupts the current task and switches to your new instructions. `Ctrl+C` also works.
 
-## 6. Add the Next Layer
+## [6. Add the Next Layer](#6-add-the-next-layer)
 
 Only after the base chat works. Pick what you need:
 
-### Bot or shared assistant
+### [Bot or shared assistant](#bot-or-shared-assistant)
 
-``` bash
+``` min-w-full
 hermes gateway setup    # Interactive platform configuration
 ```
 
 Connect [Telegram](../user-guide/messaging/telegram.md), [Discord](../user-guide/messaging/discord.md), [Slack](../user-guide/messaging/slack.md), [WhatsApp](../user-guide/messaging/whatsapp.md), [Signal](../user-guide/messaging/signal.md), [Email](../user-guide/messaging/email.md), [Home Assistant](../user-guide/messaging/homeassistant.md) (plugin), or [Microsoft Teams](../user-guide/messaging/teams.md).
 
-### Automation and tools
+### [Automation and tools](#automation-and-tools)
 
 - `hermes tools` — tune tool access per platform
 - `hermes skills` — browse and install reusable workflows
 - Cron — only after your bot or CLI setup is stable
 
-### Sandboxed terminal
+### [Sandboxed terminal](#sandboxed-terminal)
 
 For safety, run the agent in a Docker container or on a remote server:
 
-``` bash
+``` min-w-full
 hermes config set terminal.backend docker    # Docker isolation
 hermes config set terminal.backend ssh       # Remote server
 ```
 
 For Docker sandboxes, you can also enable the **egress credential-injection proxy** so the sandbox never sees your real API keys — only opaque proxy tokens that work exclusively from behind a local TLS-intercepting daemon. See [Egress proxy](https://hermes-agent.nousresearch.com/docs/user-guide/egress/iron-proxy). Setup is `hermes egress setup && hermes egress start`; `hermes setup terminal` also points Docker users at it. Modal, SSH, Daytona, and Singularity are not wired yet.
 
-### Voice mode
+### [Voice mode](#voice-mode)
 
 Run `hermes tools` and configure the Voice providers. Then enable `/voice on` in the CLI and press `Ctrl+B` to record. PM handles missing supported requirements; a dependency change can require a restart. Local Faster-Whisper is not available on every architecture. See [Voice Mode](../user-guide/features/voice-mode.md).
 
-### Skills
+### [Skills](#skills)
 
 Skills are on-demand instruction documents that teach Hermes how to do a specific task — deploy to Kubernetes, open a GitHub PR, fine-tune a model, search for GIFs. Each is a `SKILL.md` file with a name, a description, and a step-by-step procedure. The agent reads the short descriptions for free and only loads a skill's full content when a task actually calls for it, so adding skills doesn't bloat every request.
 
@@ -291,7 +291,7 @@ Hermes ships with a catalog of bundled skills already installed in `~/.hermes/sk
 
 **Browse and install from the hub:**
 
-``` bash
+``` min-w-full
 hermes skills browse                      # list everything available
 hermes skills search kubernetes           # find skills by keyword
 hermes skills install openai/skills/k8s   # install one (runs a security scan first)
@@ -301,7 +301,7 @@ The install argument is a `source/path` slug from the hub — `openai/skills/k8s
 
 **Use a skill** — every installed skill becomes a slash command automatically:
 
-``` bash
+``` min-w-full
 /k8s deploy the staging manifest          # run the skill with a request
 /k8s                                       # load it and let Hermes ask what you need
 ```
@@ -310,9 +310,9 @@ This works in the CLI and in any connected messaging platform. You don't have to
 
 See [Skills System](../user-guide/features/skills.md) for writing your own, external skill directories, and the full hub source list.
 
-### MCP servers
+### [MCP servers](#mcp-servers)
 
-``` yaml
+``` min-w-full
 # Add to ~/.hermes/config.yaml
 mcp_servers:
   github:
@@ -322,11 +322,11 @@ mcp_servers:
       GITHUB_PERSONAL_ACCESS_TOKEN: "ghp_xxx"
 ```
 
-### Editor integration (ACP)
+### [Editor integration (ACP)](#editor-integration-acp)
 
 ACP support ships with the standard `[all]` extras, so the curl installer already includes it. Just run:
 
-``` bash
+``` min-w-full
 hermes acp
 ```
 
@@ -336,7 +336,7 @@ See [ACP Editor Integration](../user-guide/features/acp.md).
 
 ------------------------------------------------------------------------
 
-## Common Failure Modes
+## [Common Failure Modes](#common-failure-modes)
 
 These are the problems that waste the most time:
 
@@ -345,11 +345,11 @@ These are the problems that waste the most time:
 | Hermes opens but gives empty or broken replies | Provider auth or model selection is wrong | Run `hermes model` again and confirm provider, model, and auth |
 | Custom endpoint "works" but returns garbage | Wrong base URL, model name, or not actually OpenAI-compatible | Verify the endpoint in a separate client first |
 | Gateway starts but nobody can message it | Bot token, allowlist, or platform setup is incomplete | Re-run `hermes gateway setup` and check `hermes gateway status` |
-| `hermes --continue` can't find old session | Switched profiles or session never saved | Check `hermes sessions list` and confirm you're in the right profile |
+| `hermes --continue` can't find old session | Switched agents or session never saved | Check `hermes sessions list` and confirm you're in the right agent |
 | Model unavailable or odd fallback behavior | Provider routing or fallback settings are too aggressive | Keep routing off until the base provider is stable |
 | `hermes doctor` flags config problems | Config values are missing or stale | Fix the config, retest a plain chat before adding features |
 
-## Recovery Toolkit
+## [Recovery Toolkit](#recovery-toolkit)
 
 When something feels off, use this order:
 
@@ -364,7 +364,7 @@ That sequence gets you from "broken vibes" back to a known state fast.
 
 ------------------------------------------------------------------------
 
-## Quick Reference
+## [Quick Reference](#quick-reference)
 
 | Command             | Description                                       |
 |---------------------|---------------------------------------------------|
@@ -377,7 +377,7 @@ That sequence gets you from "broken vibes" back to a known state fast.
 | `hermes gateway`    | Start the messaging gateway                       |
 | `hermes --continue` | Resume last session                               |
 
-## Next Steps
+## [Next Steps](#next-steps)
 
 - **[User Stories](../user-stories.md)**: real setups from the community, a good place to start if you're not sure what to hand Hermes first
 - **[CLI Guide](../user-guide/cli.md)** — Master the terminal interface
@@ -387,4 +387,4 @@ That sequence gets you from "broken vibes" back to a known state fast.
 - **[AI Providers](../integrations/providers.md)** — Full provider list and setup details
 - **[Skills System](../user-guide/features/skills.md)** — Reusable workflows and knowledge
 - **[Tips & Best Practices](../guides/tips.md)** — Power user tips
-- **[Moving to another machine](../reference/faq.md#exporting-hermes-to-another-machine)** — `hermes backup` migrates your whole setup (or [a single profile](../reference/faq.md#moving-a-single-profile-to-another-machine)); no need to rebuild from scratch
+- **[Moving to another machine](../reference/faq.md#exporting-hermes-to-another-machine)** — `hermes backup` migrates your whole setup (or [a single agent](../reference/faq.md#moving-a-single-profile-to-another-machine)); no need to rebuild from scratch

@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mlops/mlops-research-dspy"
-title: "Dspy"
-last_crawled: 2026-12-06
+title: "[Dspy](#dspy)"
+last_crawled: 2026-12-14
 ---
 
-# Dspy
+# [Dspy](#dspy)
 
 DSPy: declarative LM programs, auto-optimize prompts, RAG.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -21,15 +21,15 @@ DSPy: declarative LM programs, auto-optimize prompts, RAG.
 | Platforms | linux, macos, windows |
 | Tags | `Prompt Engineering`, `DSPy`, `Declarative Programming`, `RAG`, `Agents`, `Prompt Optimization`, `LM Programming`, `Stanford NLP`, `Automatic Optimization`, `Modular AI` |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# DSPy: Declarative Language Model Programming
+# [DSPy: Declarative Language Model Programming](#dspy-declarative-language-model-programming)
 
-## When to Use This Skill
+## [When to Use This Skill](#when-to-use-this-skill)
 
 Use DSPy when you need to:
 
@@ -42,9 +42,9 @@ Use DSPy when you need to:
 
 **GitHub Stars**: 22,000+ \| **Created By**: Stanford NLP
 
-## Installation
+## [Installation](#installation)
 
-``` bash
+``` min-w-full
 # Stable release
 pip install dspy
 
@@ -57,11 +57,11 @@ pip install dspy[anthropic]     # Anthropic Claude
 pip install dspy[all]           # All providers
 ```
 
-## Quick Start
+## [Quick Start](#quick-start)
 
-### Basic Example: Question Answering
+### [Basic Example: Question Answering](#basic-example-question-answering)
 
-``` python
+``` min-w-full
 import dspy
 
 # Configure your language model
@@ -82,9 +82,9 @@ response = qa(question="What is the capital of France?")
 print(response.answer)  # "Paris"
 ```
 
-### Chain of Thought Reasoning
+### [Chain of Thought Reasoning](#chain-of-thought-reasoning)
 
-``` python
+``` min-w-full
 import dspy
 
 lm = dspy.Claude(model="claude-sonnet-4-5-20250929")
@@ -104,13 +104,13 @@ print(response.rationale)  # Shows reasoning steps
 print(response.answer)     # "3"
 ```
 
-## Core Concepts
+## [Core Concepts](#core-concepts)
 
-### 1. Signatures
+### [1. Signatures](#1-signatures)
 
 Signatures define the structure of your AI task (inputs → outputs):
 
-``` python
+``` min-w-full
 # Inline signature (simple)
 qa = dspy.Predict("question -> answer")
 
@@ -128,36 +128,36 @@ summarizer = dspy.ChainOfThought(Summarize)
 - **Inline**: Quick prototyping, simple tasks
 - **Class**: Complex tasks, type hints, better documentation
 
-### 2. Modules
+### [2. Modules](#2-modules)
 
 Modules are reusable components that transform inputs to outputs:
 
-#### dspy.Predict
+#### [dspy.Predict](#dspypredict)
 
 Basic prediction module:
 
-``` python
+``` min-w-full
 predictor = dspy.Predict("context, question -> answer")
 result = predictor(context="Paris is the capital of France",
                    question="What is the capital?")
 ```
 
-#### dspy.ChainOfThought
+#### [dspy.ChainOfThought](#dspychainofthought)
 
 Generates reasoning steps before answering:
 
-``` python
+``` min-w-full
 cot = dspy.ChainOfThought("question -> answer")
 result = cot(question="Why is the sky blue?")
 print(result.rationale)  # Reasoning steps
 print(result.answer)     # Final answer
 ```
 
-#### dspy.ReAct
+#### [dspy.ReAct](#dspyreact)
 
 Agent-like reasoning with tools:
 
-``` python
+``` min-w-full
 from dspy.predict import ReAct
 
 class SearchQA(dspy.Signature):
@@ -174,25 +174,25 @@ react = ReAct(SearchQA, tools=[search_tool])
 result = react(question="When was Python created?")
 ```
 
-#### dspy.ProgramOfThought
+#### [dspy.ProgramOfThought](#dspyprogramofthought)
 
 Generates and executes code for reasoning:
 
-``` python
+``` min-w-full
 pot = dspy.ProgramOfThought("question -> answer")
 result = pot(question="What is 15% of 240?")
 # Generates: answer = 240 * 0.15
 ```
 
-### 3. Optimizers
+### [3. Optimizers](#3-optimizers)
 
 Optimizers improve your modules automatically using training data:
 
-#### BootstrapFewShot
+#### [BootstrapFewShot](#bootstrapfewshot)
 
 Learns from examples:
 
-``` python
+``` min-w-full
 from dspy.teleprompt import BootstrapFewShot
 
 # Training data
@@ -212,11 +212,11 @@ optimized_qa = optimizer.compile(qa, trainset=trainset)
 # Now optimized_qa performs better!
 ```
 
-#### MIPRO (Most Important Prompt Optimization)
+#### [MIPRO (Most Important Prompt Optimization)](#mipro-most-important-prompt-optimization)
 
 Iteratively improves prompts:
 
-``` python
+``` min-w-full
 from dspy.teleprompt import MIPRO
 
 optimizer = MIPRO(
@@ -232,11 +232,11 @@ optimized_cot = optimizer.compile(
 )
 ```
 
-#### BootstrapFinetune
+#### [BootstrapFinetune](#bootstrapfinetune)
 
 Creates datasets for model fine-tuning:
 
-``` python
+``` min-w-full
 from dspy.teleprompt import BootstrapFinetune
 
 optimizer = BootstrapFinetune(metric=validate_answer)
@@ -245,11 +245,11 @@ optimized_module = optimizer.compile(qa, trainset=trainset)
 # Exports training data for fine-tuning
 ```
 
-### 4. Building Complex Systems
+### [4. Building Complex Systems](#4-building-complex-systems)
 
-#### Multi-Stage Pipeline
+#### [Multi-Stage Pipeline](#multi-stage-pipeline)
 
-``` python
+``` min-w-full
 import dspy
 
 class MultiHopQA(dspy.Module):
@@ -276,9 +276,9 @@ qa_system = MultiHopQA()
 result = qa_system(question="Who wrote the book that inspired the movie Blade Runner?")
 ```
 
-#### RAG System with Optimization
+#### [RAG System with Optimization](#rag-system-with-optimization)
 
-``` python
+``` min-w-full
 import dspy
 from dspy.retrieve.chromadb_rm import ChromadbRM
 
@@ -308,11 +308,11 @@ optimizer = BootstrapFewShot(metric=validate_answer)
 optimized_rag = optimizer.compile(rag, trainset=trainset)
 ```
 
-## LM Provider Configuration
+## [LM Provider Configuration](#lm-provider-configuration)
 
-### Anthropic Claude
+### [Anthropic Claude](#anthropic-claude)
 
-``` python
+``` min-w-full
 import dspy
 
 lm = dspy.Claude(
@@ -324,9 +324,9 @@ lm = dspy.Claude(
 dspy.settings.configure(lm=lm)
 ```
 
-### OpenAI
+### [OpenAI](#openai)
 
-``` python
+``` min-w-full
 lm = dspy.OpenAI(
     model="gpt-4",
     api_key="your-api-key",
@@ -335,9 +335,9 @@ lm = dspy.OpenAI(
 dspy.settings.configure(lm=lm)
 ```
 
-### Local Models (Ollama)
+### [Local Models (Ollama)](#local-models-ollama)
 
-``` python
+``` min-w-full
 lm = dspy.OllamaLocal(
     model="llama3.1",
     base_url="http://localhost:11434"
@@ -345,9 +345,9 @@ lm = dspy.OllamaLocal(
 dspy.settings.configure(lm=lm)
 ```
 
-### Multiple Models
+### [Multiple Models](#multiple-models)
 
-``` python
+``` min-w-full
 # Different models for different tasks
 cheap_lm = dspy.OpenAI(model="gpt-3.5-turbo")
 strong_lm = dspy.Claude(model="claude-sonnet-4-5-20250929")
@@ -360,11 +360,11 @@ with dspy.settings.context(lm=strong_lm):
     answer = generator(context=context, question=question)
 ```
 
-## Common Patterns
+## [Common Patterns](#common-patterns)
 
-### Pattern 1: Structured Output
+### [Pattern 1: Structured Output](#pattern-1-structured-output)
 
-``` python
+``` min-w-full
 from pydantic import BaseModel, Field
 
 class PersonInfo(BaseModel):
@@ -383,9 +383,9 @@ print(result.person.name)  # "John Doe"
 print(result.person.age)   # 35
 ```
 
-### Pattern 2: Assertion-Driven Optimization
+### [Pattern 2: Assertion-Driven Optimization](#pattern-2-assertion-driven-optimization)
 
-``` python
+``` min-w-full
 import dspy
 from dspy.primitives.assertions import assert_transform_module, backtrack_handler
 
@@ -407,9 +407,9 @@ class MathQA(dspy.Module):
         return dspy.Prediction(solution=solution)
 ```
 
-### Pattern 3: Self-Consistency
+### [Pattern 3: Self-Consistency](#pattern-3-self-consistency)
 
-``` python
+``` min-w-full
 import dspy
 from collections import Counter
 
@@ -431,9 +431,9 @@ class ConsistentQA(dspy.Module):
         return dspy.Prediction(answer=most_common)
 ```
 
-### Pattern 4: Retrieval with Reranking
+### [Pattern 4: Retrieval with Reranking](#pattern-4-retrieval-with-reranking)
 
-``` python
+``` min-w-full
 class RerankedRAG(dspy.Module):
     def __init__(self):
         super().__init__()
@@ -459,11 +459,11 @@ class RerankedRAG(dspy.Module):
         return self.answer(context=context, question=question)
 ```
 
-## Evaluation and Metrics
+## [Evaluation and Metrics](#evaluation-and-metrics)
 
-### Custom Metrics
+### [Custom Metrics](#custom-metrics)
 
-``` python
+``` min-w-full
 def exact_match(example, pred, trace=None):
     """Exact match metric."""
     return example.answer.lower() == pred.answer.lower()
@@ -485,9 +485,9 @@ def f1_score(example, pred, trace=None):
     return 2 * (precision * recall) / (precision + recall)
 ```
 
-### Evaluation
+### [Evaluation](#evaluation)
 
-``` python
+``` min-w-full
 from dspy.evaluate import Evaluate
 
 # Create evaluator
@@ -508,11 +508,11 @@ score_after = evaluator(optimized_qa)
 print(f"Improvement: {score_after - score_before:.2%}")
 ```
 
-## Best Practices
+## [Best Practices](#best-practices)
 
-### 1. Start Simple, Iterate
+### [1. Start Simple, Iterate](#1-start-simple-iterate)
 
-``` python
+``` min-w-full
 # Start with Predict
 qa = dspy.Predict("question -> answer")
 
@@ -523,9 +523,9 @@ qa = dspy.ChainOfThought("question -> answer")
 optimized_qa = optimizer.compile(qa, trainset=data)
 ```
 
-### 2. Use Descriptive Signatures
+### [2. Use Descriptive Signatures](#2-use-descriptive-signatures)
 
-``` python
+``` min-w-full
 # ❌ Bad: Vague
 class Task(dspy.Signature):
     input = dspy.InputField()
@@ -538,9 +538,9 @@ class SummarizeArticle(dspy.Signature):
     summary = dspy.OutputField(desc="bullet points, 3-5 items")
 ```
 
-### 3. Optimize with Representative Data
+### [3. Optimize with Representative Data](#3-optimize-with-representative-data)
 
-``` python
+``` min-w-full
 # Create diverse training examples
 trainset = [
     dspy.Example(question="factual", answer="...).with_inputs("question"),
@@ -553,9 +553,9 @@ def metric(example, pred, trace=None):
     return example.answer in pred.answer
 ```
 
-### 4. Save and Load Optimized Models
+### [4. Save and Load Optimized Models](#4-save-and-load-optimized-models)
 
-``` python
+``` min-w-full
 # Save
 optimized_qa.save("models/qa_v1.json")
 
@@ -564,9 +564,9 @@ loaded_qa = dspy.ChainOfThought("question -> answer")
 loaded_qa.load("models/qa_v1.json")
 ```
 
-### 5. Monitor and Debug
+### [5. Monitor and Debug](#5-monitor-and-debug)
 
-``` python
+``` min-w-full
 # Enable tracing
 dspy.settings.configure(lm=lm, trace=[])
 
@@ -579,7 +579,7 @@ for call in dspy.settings.trace:
     print(f"Response: {call['response']}")
 ```
 
-## Comparison to Other Approaches
+## [Comparison to Other Approaches](#comparison-to-other-approaches)
 
 | Feature            | Manual Prompting | LangChain | DSPy             |
 |--------------------|------------------|-----------|------------------|
@@ -603,7 +603,7 @@ for call in dspy.settings.trace:
 - Simple chains with existing tools (LangChain)
 - Custom optimization logic needed
 
-## Resources
+## [Resources](#resources)
 
 - **Documentation**: [https://dspy.ai](https://dspy.ai)
 - **GitHub**: [https://github.com/stanfordnlp/dspy](https://github.com/stanfordnlp/dspy) (22k+ stars)
@@ -611,7 +611,7 @@ for call in dspy.settings.trace:
 - **Twitter**: @DSPyOSS
 - **Paper**: "DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines"
 
-## See Also
+## [See Also](#see-also)
 
 - `references/modules.md` - Detailed module guide (Predict, ChainOfThought, ReAct, ProgramOfThought)
 - `references/optimizers.md` - Optimization algorithms (BootstrapFewShot, MIPRO, BootstrapFinetune)

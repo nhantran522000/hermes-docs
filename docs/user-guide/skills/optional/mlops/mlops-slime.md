@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mlops/mlops-slime"
-title: "Slime"
-last_crawled: 2026-12-06
+title: "[Slime](#slime)"
+last_crawled: 2026-12-14
 ---
 
-# Slime
+# [Slime](#slime)
 
 RL post-training for LLMs with Megatron and SGLang.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -21,17 +21,17 @@ RL post-training for LLMs with Megatron and SGLang.
 | Platforms | linux, macos |
 | Tags | `Reinforcement Learning`, `Megatron-LM`, `SGLang`, `GRPO`, `Post-Training`, `GLM` |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# slime: LLM Post-Training Framework for RL Scaling
+# [slime: LLM Post-Training Framework for RL Scaling](#slime-llm-post-training-framework-for-rl-scaling)
 
 slime is an LLM post-training framework from Tsinghua's THUDM team, powering GLM-4.5, GLM-4.6, and GLM-4.7. It connects Megatron-LM for training with SGLang for high-throughput rollout generation.
 
-## When to Use slime
+## [When to Use slime](#when-to-use-slime)
 
 **Choose slime when you need:**
 
@@ -46,16 +46,16 @@ slime is an LLM post-training framework from Tsinghua's THUDM team, powering GLM
 - You want flexible backend swapping → use **verl**
 - You need PyTorch-native abstractions → use **torchforge**
 
-## Key Features
+## [Key Features](#key-features)
 
 - **Training**: Megatron-LM with full parallelism support (TP, PP, DP, SP)
 - **Rollout**: SGLang-based high-throughput generation with router
 - **Data Buffer**: Flexible prompt management and sample storage
 - **Models**: GLM-4.x, Qwen3, DeepSeek V3/R1, Llama 3
 
-## Architecture Overview
+## [Architecture Overview](#architecture-overview)
 
-``` text
+``` min-w-full
 ┌─────────────────────────────────────────────────────────┐
 │                    Data Buffer                          │
 │ - Prompt initialization and management                  │
@@ -71,9 +71,9 @@ slime is an LLM post-training framework from Tsinghua's THUDM team, powering GLM
 └─────────────────────────┘ └─────────────────────────────┘
 ```
 
-## Installation
+## [Installation](#installation)
 
-``` bash
+``` min-w-full
 # Recommended: Docker
 docker pull slimerl/slime:latest
 docker run --rm --gpus all --ipc=host --shm-size=16g \
@@ -83,18 +83,18 @@ docker run --rm --gpus all --ipc=host --shm-size=16g \
 cd /root/slime && pip install -e . --no-deps
 ```
 
-### From Source
+### [From Source](#from-source)
 
-``` bash
+``` min-w-full
 git clone https://github.com/THUDM/slime.git
 cd slime
 pip install -r requirements.txt
 pip install -e .
 ```
 
-## Quick Start: GRPO Training
+## [Quick Start: GRPO Training](#quick-start-grpo-training)
 
-``` bash
+``` min-w-full
 # Source model configuration
 source scripts/models/qwen3-4B.sh
 
@@ -115,19 +115,19 @@ python train.py \
 
 ------------------------------------------------------------------------
 
-## Workflow 1: Standard GRPO Training
+## [Workflow 1: Standard GRPO Training](#workflow-1-standard-grpo-training)
 
 Use this workflow for training reasoning models with group-relative advantages.
 
-### Prerequisites Checklist
+### [Prerequisites Checklist](#prerequisites-checklist)
 
 - [ ] Docker environment or Megatron-LM + SGLang installed
 - [ ] Model checkpoint (HuggingFace or Megatron format)
 - [ ] Training data in JSONL format
 
-### Step 1: Prepare Data
+### [Step 1: Prepare Data](#step-1-prepare-data)
 
-``` python
+``` min-w-full
 # data.jsonl format
 {"prompt": "What is 2 + 2?", "label": "4"}
 {"prompt": "Solve: 3x = 12", "label": "x = 4"}
@@ -135,7 +135,7 @@ Use this workflow for training reasoning models with group-relative advantages.
 
 Or with chat format:
 
-``` python
+``` min-w-full
 {
     "prompt": [
         {"role": "system", "content": "You are a math tutor."},
@@ -145,11 +145,11 @@ Or with chat format:
 }
 ```
 
-### Step 2: Configure Model
+### [Step 2: Configure Model](#step-2-configure-model)
 
 Choose a pre-configured model script:
 
-``` bash
+``` min-w-full
 # List available models
 ls scripts/models/
 # glm4-9B.sh, qwen3-4B.sh, qwen3-30B-A3B.sh, deepseek-v3.sh, llama3-8B.sh, ...
@@ -158,9 +158,9 @@ ls scripts/models/
 source scripts/models/qwen3-4B.sh
 ```
 
-### Step 3: Launch Training
+### [Step 3: Launch Training](#step-3-launch-training)
 
-``` bash
+``` min-w-full
 python train.py \
     --actor-num-nodes 1 \
     --actor-num-gpus-per-node 8 \
@@ -181,7 +181,7 @@ python train.py \
     ${MODEL_ARGS[@]}
 ```
 
-### Step 4: Monitor Training
+### [Step 4: Monitor Training](#step-4-monitor-training)
 
 - [ ] Check TensorBoard: `tensorboard --logdir outputs/`
 - [ ] Verify reward curves are increasing
@@ -189,19 +189,19 @@ python train.py \
 
 ------------------------------------------------------------------------
 
-## Workflow 2: Asynchronous Training
+## [Workflow 2: Asynchronous Training](#workflow-2-asynchronous-training)
 
 Use async mode for higher throughput by overlapping rollout and training.
 
-### When to Use Async
+### [When to Use Async](#when-to-use-async)
 
 - Large models with long generation times
 - High GPU idle time in synchronous mode
 - Sufficient memory for buffering
 
-### Launch Async Training
+### [Launch Async Training](#launch-async-training)
 
-``` bash
+``` min-w-full
 python train_async.py \
     --actor-num-nodes 1 \
     --actor-num-gpus-per-node 8 \
@@ -212,27 +212,27 @@ python train_async.py \
     ${MODEL_ARGS[@]}
 ```
 
-### Async-Specific Parameters
+### [Async-Specific Parameters](#async-specific-parameters)
 
-``` bash
+``` min-w-full
 --async-buffer-size 4        # Number of rollouts to buffer
 --update-weights-interval 2  # Sync weights every N rollouts
 ```
 
 ------------------------------------------------------------------------
 
-## Workflow 3: Multi-Turn Agentic Training
+## [Workflow 3: Multi-Turn Agentic Training](#workflow-3-multi-turn-agentic-training)
 
 Use this workflow for training agents with tool use or multi-step reasoning.
 
-### Prerequisites
+### [Prerequisites](#prerequisites)
 
 - [ ] Custom generate function for multi-turn logic
 - [ ] Tool/environment interface
 
-### Step 1: Define Custom Generate Function
+### [Step 1: Define Custom Generate Function](#step-1-define-custom-generate-function)
 
-``` python
+``` min-w-full
 # custom_generate.py
 async def custom_generate(args, samples, evaluation=False):
     """Multi-turn generation with tool calling."""
@@ -258,9 +258,9 @@ async def custom_generate(args, samples, evaluation=False):
     return samples
 ```
 
-### Step 2: Launch with Custom Function
+### [Step 2: Launch with Custom Function](#step-2-launch-with-custom-function)
 
-``` bash
+``` min-w-full
 python train.py \
     --custom-generate-function-path custom_generate.py \
     --max-turns 5 \
@@ -272,15 +272,15 @@ See `examples/search-r1/` for a complete multi-turn search example.
 
 ------------------------------------------------------------------------
 
-## Configuration Reference
+## [Configuration Reference](#configuration-reference)
 
-### Three Argument Categories
+### [Three Argument Categories](#three-argument-categories)
 
 slime uses three types of arguments:
 
 **1. Megatron Arguments** (passed directly):
 
-``` bash
+``` min-w-full
 --tensor-model-parallel-size 2
 --pipeline-model-parallel-size 1
 --num-layers 32
@@ -289,7 +289,7 @@ slime uses three types of arguments:
 
 **2. SGLang Arguments** (prefixed with `--sglang-`):
 
-``` bash
+``` min-w-full
 --sglang-mem-fraction-static 0.8
 --sglang-context-length 8192
 --sglang-log-level INFO
@@ -297,7 +297,7 @@ slime uses three types of arguments:
 
 **3. slime Arguments**:
 
-``` bash
+``` min-w-full
 # Resource allocation
 --actor-num-nodes 1
 --actor-num-gpus-per-node 8
@@ -321,9 +321,9 @@ slime uses three types of arguments:
 --kl-loss-coef 0.001
 ```
 
-### Key Constraints
+### [Key Constraints](#key-constraints)
 
-``` text
+``` min-w-full
 rollout_batch_size × n_samples_per_prompt = global_batch_size × num_steps_per_rollout
 ```
 
@@ -331,13 +331,13 @@ Example: 32 × 8 = 256 × 1
 
 ------------------------------------------------------------------------
 
-## Data Buffer System
+## [Data Buffer System](#data-buffer-system)
 
 slime's data buffer enables flexible data management:
 
-### Basic Data Source
+### [Basic Data Source](#basic-data-source)
 
-``` python
+``` min-w-full
 class RolloutDataSource:
     def get_samples(self, num_samples):
         """Fetch prompts from dataset."""
@@ -348,9 +348,9 @@ class RolloutDataSource:
         pass
 ```
 
-### Buffered Data Source (Off-Policy)
+### [Buffered Data Source (Off-Policy)](#buffered-data-source-off-policy)
 
-``` python
+``` min-w-full
 class RolloutDataSourceWithBuffer(RolloutDataSource):
     def __init__(self):
         self.buffer = []
@@ -366,15 +366,15 @@ class RolloutDataSourceWithBuffer(RolloutDataSource):
 
 ------------------------------------------------------------------------
 
-## Common Issues and Solutions
+## [Common Issues and Solutions](#common-issues-and-solutions)
 
-### Issue: SGLang Engine Crash
+### [Issue: SGLang Engine Crash](#issue-sglang-engine-crash)
 
 **Symptoms**: Inference engine dies mid-training
 
 **Solutions**:
 
-``` bash
+``` min-w-full
 # Enable fault tolerance
 --use-fault-tolerance
 
@@ -385,13 +385,13 @@ class RolloutDataSourceWithBuffer(RolloutDataSource):
 --rollout-batch-size 16
 ```
 
-### Issue: Weight Sync Timeout
+### [Issue: Weight Sync Timeout](#issue-weight-sync-timeout)
 
 **Symptoms**: Training hangs after rollout
 
 **Solutions**:
 
-``` bash
+``` min-w-full
 # Increase sync interval
 --update-weights-interval 5
 
@@ -399,13 +399,13 @@ class RolloutDataSourceWithBuffer(RolloutDataSource):
 --colocate
 ```
 
-### Issue: OOM During Training
+### [Issue: OOM During Training](#issue-oom-during-training)
 
 **Symptoms**: CUDA OOM in backward pass
 
 **Solutions**:
 
-``` bash
+``` min-w-full
 # Enable gradient checkpointing
 --recompute-activations
 
@@ -416,13 +416,13 @@ class RolloutDataSourceWithBuffer(RolloutDataSource):
 --sequence-parallel
 ```
 
-### Issue: Slow Data Loading
+### [Issue: Slow Data Loading](#issue-slow-data-loading)
 
 **Symptoms**: GPU idle during data fetch
 
 **Solutions**:
 
-``` bash
+``` min-w-full
 # Increase data workers
 --num-data-workers 4
 
@@ -432,7 +432,7 @@ class RolloutDataSourceWithBuffer(RolloutDataSource):
 
 ------------------------------------------------------------------------
 
-## Supported Models
+## [Supported Models](#supported-models)
 
 | Model Family | Configurations                              |
 |--------------|---------------------------------------------|
@@ -446,13 +446,13 @@ Each model has pre-configured scripts in `scripts/models/`.
 
 ------------------------------------------------------------------------
 
-## Advanced Topics
+## [Advanced Topics](#advanced-topics)
 
-### Co-location Mode
+### [Co-location Mode](#co-location-mode)
 
 Share GPUs between training and inference to reduce memory:
 
-``` bash
+``` min-w-full
 python train.py \
     --colocate \
     --actor-num-gpus-per-node 8 \
@@ -460,9 +460,9 @@ python train.py \
     ${MODEL_ARGS[@]}
 ```
 
-### Custom Reward Model
+### [Custom Reward Model](#custom-reward-model)
 
-``` python
+``` min-w-full
 # custom_rm.py
 class CustomRewardModel:
     def __init__(self, model_path):
@@ -474,13 +474,13 @@ class CustomRewardModel:
         return scores.tolist()
 ```
 
-``` bash
+``` min-w-full
 --custom-rm-path custom_rm.py
 ```
 
-### Evaluation Multi-Task
+### [Evaluation Multi-Task](#evaluation-multi-task)
 
-``` bash
+``` min-w-full
 --eval-prompt-data aime /path/to/aime.jsonl \
 --eval-prompt-data gsm8k /path/to/gsm8k.jsonl \
 --n-samples-per-eval-prompt 16
@@ -488,7 +488,7 @@ class CustomRewardModel:
 
 ------------------------------------------------------------------------
 
-## Resources
+## [Resources](#resources)
 
 - **Documentation**: [https://thudm.github.io/slime/](https://thudm.github.io/slime/)
 - **GitHub**: [https://github.com/THUDM/slime](https://github.com/THUDM/slime)

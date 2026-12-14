@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/media/media-heartmula"
-title: "Heartmula"
-last_crawled: 2026-12-06
+title: "[Heartmula](#heartmula)"
+last_crawled: 2026-12-14
 ---
 
-# Heartmula
+# [Heartmula](#heartmula)
 
 HeartMuLa: Suno-like song generation from lyrics + tags.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -21,15 +21,15 @@ HeartMuLa: Suno-like song generation from lyrics + tags.
 | Tags | `music`, `audio`, `generation`, `ai`, `heartmula`, `heartcodec`, `lyrics`, `songs` |
 | Related skills | [`songwriting-and-ai-music`](../creative/creative-songwriting-and-ai-music.md) |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# HeartMuLa - Open-Source Music Generation
+# [HeartMuLa - Open-Source Music Generation](#heartmula---open-source-music-generation)
 
-## Overview
+## [Overview](#overview)
 
 HeartMuLa is a family of open-source music foundation models (Apache-2.0) that generates music conditioned on lyrics and tags, with multilingual support. Generates full songs from lyrics + tags. Comparable to Suno for open-source. Includes:
 
@@ -38,43 +38,43 @@ HeartMuLa is a family of open-source music foundation models (Apache-2.0) that g
 - **HeartTranscriptor** - Whisper-based lyrics transcription
 - **HeartCLAP** - Audio-text alignment model
 
-## When to Use
+## [When to Use](#when-to-use)
 
 - User wants to generate music/songs from text descriptions
 - User wants an open-source Suno alternative
 - User wants local/offline music generation
 - User asks about HeartMuLa, heartlib, or AI music generation
 
-## Hardware Requirements
+## [Hardware Requirements](#hardware-requirements)
 
 - **Minimum**: 8GB VRAM with `--lazy_load true` (loads/unloads models sequentially)
 - **Recommended**: 16GB+ VRAM for comfortable single-GPU usage
 - **Multi-GPU**: Use `--mula_device cuda:0 --codec_device cuda:1` to split across GPUs
 - 3B model with lazy_load peaks at ~6.2GB VRAM
 
-## Installation Steps
+## [Installation Steps](#installation-steps)
 
-### 1. Clone Repository
+### [1. Clone Repository](#1-clone-repository)
 
-``` bash
+``` min-w-full
 cd ~/  # or desired directory
 git clone https://github.com/HeartMuLa/heartlib.git
 cd heartlib
 ```
 
-### 2. Create Virtual Environment (Python 3.10 required)
+### [2. Create Virtual Environment (Python 3.10 required)](#2-create-virtual-environment-python-310-required)
 
-``` bash
+``` min-w-full
 uv venv --python 3.10 .venv
 . .venv/bin/activate
 uv pip install -e .
 ```
 
-### 3. Fix Dependency Compatibility Issues
+### [3. Fix Dependency Compatibility Issues](#3-fix-dependency-compatibility-issues)
 
 **IMPORTANT**: As of Feb 2026, the pinned dependencies have conflicts with newer packages. Apply these fixes:
 
-``` bash
+``` min-w-full
 # Upgrade datasets (old version incompatible with current pyarrow)
 uv pip install --upgrade datasets
 
@@ -82,13 +82,13 @@ uv pip install --upgrade datasets
 uv pip install --upgrade transformers
 ```
 
-### 4. Patch Source Code (Required for transformers 5.x)
+### [4. Patch Source Code (Required for transformers 5.x)](#4-patch-source-code-required-for-transformers-5x)
 
 **Patch 1 - RoPE cache fix** in `src/heartlib/heartmula/modeling_heartmula.py`:
 
 In the `setup_caches` method of the `HeartMuLa` class, add RoPE reinitialization after the `reset_caches` try/except block and before the `with device:` block:
 
-``` python
+``` min-w-full
 # Re-initialize RoPE caches that were skipped during meta-device loading
 from torchtune.models.llama3_1._position_embeddings import Llama3ScaledRoPE
 for module in self.modules():
@@ -105,9 +105,9 @@ Add `ignore_mismatched_sizes=True` to ALL `HeartCodec.from_pretrained()` calls (
 
 **Why**: VQ codebook `initted` buffers have shape `[1]` in checkpoint vs `[]` in model. Same data, just scalar vs 0-d tensor. Safe to ignore.
 
-### 5. Download Model Checkpoints
+### [5. Download Model Checkpoints](#5-download-model-checkpoints)
 
-``` bash
+``` min-w-full
 cd heartlib  # project root
 hf download --local-dir './ckpt' 'HeartMuLa/HeartMuLaGen'
 hf download --local-dir './ckpt/HeartMuLa-oss-3B' 'HeartMuLa/HeartMuLa-oss-3B-happy-new-year'
@@ -116,7 +116,7 @@ hf download --local-dir './ckpt/HeartCodec-oss' 'HeartMuLa/HeartCodec-oss-202601
 
 All 3 can be downloaded in parallel. Total size is several GB.
 
-## GPU / CUDA
+## [GPU / CUDA](#gpu--cuda)
 
 HeartMuLa uses CUDA by default (`--mula_device cuda --codec_device cuda`). No extra setup needed if the user has an NVIDIA GPU with PyTorch CUDA support installed.
 
@@ -125,11 +125,11 @@ HeartMuLa uses CUDA by default (`--mula_device cuda --codec_device cuda`). No ex
 - To verify GPU is being used, look for "CUDA memory" lines in the output (e.g. "CUDA memory before unloading: 6.20 GB")
 - **No GPU?** You can run on CPU with `--mula_device cpu --codec_device cpu`, but expect generation to be **extremely slow** (potentially 30-60+ minutes for a single song vs ~4 minutes on GPU). CPU mode also requires significant RAM (~12GB+ free). If the user has no NVIDIA GPU, recommend using a cloud GPU service (Google Colab free tier with T4, Lambda Labs, etc.) or the online demo at [https://heartmula.github.io/](https://heartmula.github.io/) instead.
 
-## Usage
+## [Usage](#usage)
 
-### Basic Generation
+### [Basic Generation](#basic-generation)
 
-``` bash
+``` min-w-full
 cd heartlib
 . .venv/bin/activate
 python ./examples/run_music_generation.py \
@@ -141,23 +141,23 @@ python ./examples/run_music_generation.py \
   --lazy_load true
 ```
 
-### Input Formatting
+### [Input Formatting](#input-formatting)
 
 **Tags** (comma-separated, no spaces):
 
-``` text
+``` min-w-full
 piano,happy,wedding,synthesizer,romantic
 ```
 
 or
 
-``` text
+``` min-w-full
 rock,energetic,guitar,drums,male-vocal
 ```
 
 **Lyrics** (use bracketed structural tags):
 
-``` text
+``` min-w-full
 [Intro]
 
 [Verse]
@@ -172,7 +172,7 @@ Bridge lyrics...
 [Outro]
 ```
 
-### Key Parameters
+### [Key Parameters](#key-parameters)
 
 | Parameter | Default | Description |
 |----|----|----|
@@ -184,12 +184,12 @@ Bridge lyrics...
 | `--mula_dtype` | bfloat16 | Dtype for HeartMuLa (bf16 recommended) |
 | `--codec_dtype` | float32 | Dtype for HeartCodec (fp32 recommended for quality) |
 
-### Performance
+### [Performance](#performance)
 
 - RTF (Real-Time Factor) ≈ 1.0 — a 4-minute song takes ~4 minutes to generate
 - Output: MP3, 48kHz stereo, 128kbps
 
-## Pitfalls
+## [Pitfalls](#pitfalls)
 
 1.  **Do NOT use bf16 for HeartCodec** — degrades audio quality. Use fp32 (default).
 2.  **Tags may be ignored** — known issue (#90). Lyrics tend to dominate; experiment with tag ordering.
@@ -197,7 +197,7 @@ Bridge lyrics...
 4.  **RTX 5080 incompatibility** reported in upstream issues.
 5.  The dependency pin conflicts require the manual upgrades and patches described above.
 
-## Links
+## [Links](#links)
 
 - Repo: [https://github.com/HeartMuLa/heartlib](https://github.com/HeartMuLa/heartlib)
 - Models: [https://huggingface.co/HeartMuLa](https://huggingface.co/HeartMuLa)

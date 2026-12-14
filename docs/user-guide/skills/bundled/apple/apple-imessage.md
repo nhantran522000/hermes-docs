@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/apple/apple-imessage"
-title: "Imessage"
-last_crawled: 2026-12-06
+title: "[Imessage](#imessage)"
+last_crawled: 2026-12-14
 ---
 
-# Imessage
+# [Imessage](#imessage)
 
 Send and receive iMessages/SMS via the imsg CLI on macOS.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |           |                                                  |
 |-----------|--------------------------------------------------|
@@ -20,47 +20,47 @@ Send and receive iMessages/SMS via the imsg CLI on macOS.
 | Platforms | macos                                            |
 | Tags      | `iMessage`, `SMS`, `messaging`, `macOS`, `Apple` |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# iMessage
+# [iMessage](#imessage-1)
 
 Use `imsg` to read and send iMessage/SMS via macOS Messages.app.
 
-## Prerequisites
+## [Prerequisites](#prerequisites)
 
 - **macOS** with Messages.app signed in
 - Install: `brew install steipete/tap/imsg`
 - Grant Full Disk Access for terminal (System Settings → Privacy → Full Disk Access)
 - Grant Automation permission for Messages.app when prompted
 
-## When to Use
+## [When to Use](#when-to-use)
 
 - User asks to send an iMessage or text message
 - Reading iMessage conversation history
 - Checking recent Messages.app chats
 - Sending to phone numbers or Apple IDs
 
-## When NOT to Use
+## [When NOT to Use](#when-not-to-use)
 
 - Telegram/Discord/Slack/WhatsApp messages → use the appropriate gateway channel
 - Group chat management (adding/removing members) → not supported
 - Bulk/mass messaging → always confirm with user first
 
-## Quick Reference
+## [Quick Reference](#quick-reference)
 
-### List Chats
+### [List Chats](#list-chats)
 
-``` bash
+``` min-w-full
 imsg chats --limit 10 --json
 ```
 
-### View History
+### [View History](#view-history)
 
-``` bash
+``` min-w-full
 # By chat ID
 imsg history --chat-id 1 --limit 20 --json
 
@@ -68,9 +68,9 @@ imsg history --chat-id 1 --limit 20 --json
 imsg history --chat-id 1 --limit 20 --attachments --json
 ```
 
-### Send Messages
+### [Send Messages](#send-messages)
 
-``` bash
+``` min-w-full
 # Text only
 imsg send --to "+14155551212" --text "Hello!"
 
@@ -82,30 +82,30 @@ imsg send --to "+14155551212" --text "Hi" --service imessage
 imsg send --to "+14155551212" --text "Hi" --service sms
 ```
 
-### Watch for New Messages
+### [Watch for New Messages](#watch-for-new-messages)
 
-``` bash
+``` min-w-full
 imsg watch --chat-id 1 --attachments
 ```
 
-## Service Options
+## [Service Options](#service-options)
 
 - `--service imessage` — Force iMessage (requires recipient has iMessage)
 - `--service sms` — Force SMS (green bubble)
 - `--service auto` — Let Messages.app decide (default)
 
-## Rules
+## [Rules](#rules)
 
 1.  **Always confirm recipient and message content** before sending
 2.  **Never send to unknown numbers** without explicit user approval
 3.  **Verify file paths** exist before attaching
 4.  **Don't spam** — rate-limit yourself
 
-## Example Workflow
+## [Example Workflow](#example-workflow)
 
 User: "Text mom that I'll be late"
 
-``` bash
+``` min-w-full
 # 1. Find mom's chat
 imsg chats --limit 20 --json | jq '.[] | select(.displayName | contains("Mom"))'
 

@@ -1,10 +1,10 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/getting-started/termux"
-title: "Hermes on Android with Termux"
-last_crawled: 2026-12-06
+title: "[Hermes on Android with Termux](#hermes-on-android-with-termux)"
+last_crawled: 2026-12-14
 ---
 
-# Hermes on Android with Termux
+# [Hermes on Android with Termux](#hermes-on-android-with-termux)
 
 Termux is currently broken
 
@@ -20,19 +20,19 @@ The steps below use `canary`. The `stable` channel (`hermes-stable` suite with t
 
 The package includes Python, Node.js, npm, uv, ripgrep, ffmpeg, and their runtime libraries. The first `hermes dashboard` downloads pnpm and installs the web UI's JavaScript dependencies. CI builds the native Python wheels and the TUI before it creates the package. The device does not compile core dependencies or assemble its base Python environment during installation. The package uses Python 3.14 with the bionic interpreter pin; it does not require the same patch version as desktop CPython. The wheel closure is core plus `acp`, not all desktop extras.
 
-## Install
+## [Install](#install)
 
 Use the standard [Termux](https://termux.dev/) application. The package requires its standard prefix, `/data/data/com.termux/files/usr`. Other architectures and renamed Termux application packages are not supported. The wheels target Android API 24 (`android_24_arm64_v8a`). Do not use the desktop/server `install.sh` or a glibc Linux archive on this target.
 
 1.  Install the tools for repository setup:
 
-    ``` bash
+    ``` min-w-full
     pkg install curl gnupg
     ```
 
 2.  Download the public key:
 
-    ``` bash
+    ``` min-w-full
     mkdir -p "$PREFIX/etc/apt/keyrings"
     curl -fsSL \
       https://hermes-assets.nousresearch.com/releases/termux/canary/key.asc \
@@ -41,13 +41,13 @@ Use the standard [Termux](https://termux.dev/) application. The package requires
 
 3.  Verify its primary fingerprint:
 
-    ``` bash
+    ``` min-w-full
     gpg --show-keys --with-fingerprint "$PREFIX/etc/apt/keyrings/hermes-agent.asc"
     ```
 
     The repository key fingerprint is:
 
-    ``` text
+    ``` min-w-full
     C572 B5FD D1A2 9CCF A9A9 12B6 840B 0848 E139 156D
     ```
 
@@ -55,7 +55,7 @@ Use the standard [Termux](https://termux.dev/) application. The package requires
 
 4.  Add the repository:
 
-    ``` bash
+    ``` min-w-full
     printf '%s\n' \
       "deb [signed-by=$PREFIX/etc/apt/keyrings/hermes-agent.asc] https://hermes-assets.nousresearch.com/releases/termux/canary hermes-canary main" \
       > "$PREFIX/etc/apt/sources.list.d/hermes-agent.list"
@@ -63,21 +63,21 @@ Use the standard [Termux](https://termux.dev/) application. The package requires
 
 5.  Install Hermes:
 
-    ``` bash
+    ``` min-w-full
     pkg update
     pkg install hermes-agent
     ```
 
 6.  Configure a provider, then start the TUI:
 
-    ``` bash
+    ``` min-w-full
     hermes setup
     hermes --tui
     ```
 
 The `hermes`, `hermes-agent`, and `hermes-acp` commands use the packaged runtimes. They do not require Termux's `python` or `nodejs` packages.
 
-## Files and updates
+## [Files and updates](#files-and-updates)
 
 | Contents | Location |
 |----|----|
@@ -87,24 +87,24 @@ The `hermes`, `hermes-agent`, and `hermes-acp` commands use the packaged runtime
 
 Update through APT:
 
-``` bash
+``` min-w-full
 pkg update
 pkg upgrade hermes-agent
 ```
 
 `hermes update` refuses to modify an APT-owned installation. It prints the package-manager command instead. Canary versions contain `~canary.<timestamp>` and sort before the corresponding stable version. Each suite only lists its own channel's packages; to move between channels (once stable is published), edit the channel path and suite in `hermes-agent.list`, then `pkg update && pkg upgrade hermes-agent`.
 
-## Gateway
+## [Gateway](#gateway)
 
 This APT installation does not use systemd, launchd, or Windows Scheduled Tasks. Run the gateway in a Termux session:
 
-``` bash
+``` min-w-full
 hermes gateway run
 ```
 
 For a background process:
 
-``` bash
+``` min-w-full
 mkdir -p "${HERMES_HOME:-$HOME/.hermes}/logs"
 nohup hermes gateway run >> "${HERMES_HOME:-$HOME/.hermes}/logs/gateway.log" 2>&1 &
 ```
@@ -113,7 +113,7 @@ Android process limits
 
 Android can suspend or terminate background Termux processes. Battery optimization exemptions and `termux-wake-lock` can help, but do not guarantee persistent operation.
 
-## Limits
+## [Limits](#limits)
 
 The package does not include the `nemo-relay` exporter. Its vendored build toolchain does not support this target.
 
@@ -123,15 +123,15 @@ Phone-native Termux:API microphone and clipboard adapters are not provided by th
 
 Python 3.14 on this target reports `sys.platform == "android"`. A dependency or skill gated only to `linux` is not automatically available on Android.
 
-## Uninstall
+## [Uninstall](#uninstall)
 
-``` bash
+``` min-w-full
 pkg uninstall hermes-agent
 ```
 
 APT removes the package and its command symlinks. It preserves your configuration, sessions, skills, and memories.
 
-## Troubleshooting
+## [Troubleshooting](#troubleshooting)
 
 - **Package not found:** verify the repository entry, then run `pkg update`.
 - **Signature error:** verify the public key fingerprint. Do not use an unsigned repository or bypass the error.

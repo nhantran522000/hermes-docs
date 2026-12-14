@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-siyuan"
-title: "Siyuan"
-last_crawled: 2026-12-06
+title: "[Siyuan](#siyuan)"
+last_crawled: 2026-12-14
 ---
 
-# Siyuan
+# [Siyuan](#siyuan)
 
 Query and edit a SiYuan knowledge base via its API.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -21,33 +21,34 @@ Query and edit a SiYuan knowledge base via its API.
 | Tags | `SiYuan`, `Notes`, `Knowledge Base`, `PKM`, `API` |
 | Related skills | [`obsidian`](../../bundled/note-taking/note-taking-obsidian.md) |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# SiYuan Note API
+# [SiYuan Note API](#siyuan-note-api)
 
 Use the [SiYuan](https://github.com/siyuan-note/siyuan) kernel API via curl to search, read, create, update, and delete blocks and documents in a self-hosted knowledge base. No extra tools needed -- just curl and an API token.
 
-## Prerequisites
+## [Prerequisites](#prerequisites)
 
 1.  Install and run SiYuan (desktop or Docker)
 2.  Get your API token: **Settings \> About \> API token**
 3.  Store it in `${HERMES_HOME:-~/.hermes}/.env`:
-    ``` text
+
+    ``` min-w-full
     SIYUAN_TOKEN=your_token_here
     SIYUAN_URL=http://127.0.0.1:6806
     ```
 
     `SIYUAN_URL` defaults to `http://127.0.0.1:6806` if not set.
 
-## API Basics
+## [API Basics](#api-basics)
 
 All SiYuan API calls are **POST with JSON body**. Every request follows this pattern:
 
-``` bash
+``` min-w-full
 curl -s -X POST "${SIYUAN_URL:-http://127.0.0.1:6806}/api/..." \
   -H "Authorization: Token $SIYUAN_TOKEN" \
   -H "Content-Type: application/json" \
@@ -56,7 +57,7 @@ curl -s -X POST "${SIYUAN_URL:-http://127.0.0.1:6806}/api/..." \
 
 Responses are JSON with this structure:
 
-``` json
+``` min-w-full
 {"code": 0, "msg": "", "data": { ... }}
 ```
 
@@ -64,7 +65,7 @@ Responses are JSON with this structure:
 
 **ID format:** SiYuan IDs look like `20210808180117-6v0mkxr` (14-digit timestamp + 7 alphanumeric chars).
 
-## Quick Reference
+## [Quick Reference](#quick-reference)
 
 | Operation          | Endpoint                          |
 |--------------------|-----------------------------------|
@@ -86,22 +87,22 @@ Responses are JSON with this structure:
 | Delete document    | `/api/filetree/removeDocByID`     |
 | Export as Markdown | `/api/export/exportMdContent`     |
 
-## Common Operations
+## [Common Operations](#common-operations)
 
-### Search (Full-Text)
+### [Search (Full-Text)](#search-full-text)
 
-``` bash
+``` min-w-full
 curl -s -X POST "${SIYUAN_URL:-http://127.0.0.1:6806}/api/search/fullTextSearchBlock" \
   -H "Authorization: Token $SIYUAN_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"query": "meeting notes", "page": 0}' | jq '.data.blocks[:5]'
 ```
 
-### Search (SQL)
+### [Search (SQL)](#search-sql)
 
 Query the blocks database directly. Only SELECT statements are safe.
 
-``` bash
+``` min-w-full
 curl -s -X POST "${SIYUAN_URL:-http://127.0.0.1:6806}/api/query/sql" \
   -H "Authorization: Token $SIYUAN_TOKEN" \
   -H "Content-Type: application/json" \
@@ -110,65 +111,65 @@ curl -s -X POST "${SIYUAN_URL:-http://127.0.0.1:6806}/api/query/sql" \
 
 Useful columns: `id`, `parent_id`, `root_id`, `box` (notebook ID), `path`, `content`, `type`, `subtype`, `created`, `updated`.
 
-### Read Block Content
+### [Read Block Content](#read-block-content)
 
 Returns block content in Kramdown (Markdown-like) format.
 
-``` bash
+``` min-w-full
 curl -s -X POST "${SIYUAN_URL:-http://127.0.0.1:6806}/api/block/getBlockKramdown" \
   -H "Authorization: Token $SIYUAN_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"id": "20210808180117-6v0mkxr"}' | jq '.data.kramdown'
 ```
 
-### Read Child Blocks
+### [Read Child Blocks](#read-child-blocks)
 
-``` bash
+``` min-w-full
 curl -s -X POST "${SIYUAN_URL:-http://127.0.0.1:6806}/api/block/getChildBlocks" \
   -H "Authorization: Token $SIYUAN_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"id": "20210808180117-6v0mkxr"}' | jq '.data'
 ```
 
-### Get Human-Readable Path
+### [Get Human-Readable Path](#get-human-readable-path)
 
-``` bash
+``` min-w-full
 curl -s -X POST "${SIYUAN_URL:-http://127.0.0.1:6806}/api/filetree/getHPathByID" \
   -H "Authorization: Token $SIYUAN_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"id": "20210808180117-6v0mkxr"}' | jq '.data'
 ```
 
-### Get Block Attributes
+### [Get Block Attributes](#get-block-attributes)
 
-``` bash
+``` min-w-full
 curl -s -X POST "${SIYUAN_URL:-http://127.0.0.1:6806}/api/attr/getBlockAttrs" \
   -H "Authorization: Token $SIYUAN_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"id": "20210808180117-6v0mkxr"}' | jq '.data'
 ```
 
-### List Notebooks
+### [List Notebooks](#list-notebooks)
 
-``` bash
+``` min-w-full
 curl -s -X POST "${SIYUAN_URL:-http://127.0.0.1:6806}/api/notebook/lsNotebooks" \
   -H "Authorization: Token $SIYUAN_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{}' | jq '.data.notebooks[] | {id, name, closed}'
 ```
 
-### List Documents in a Notebook
+### [List Documents in a Notebook](#list-documents-in-a-notebook)
 
-``` bash
+``` min-w-full
 curl -s -X POST "${SIYUAN_URL:-http://127.0.0.1:6806}/api/filetree/listDocsByPath" \
   -H "Authorization: Token $SIYUAN_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"notebook": "NOTEBOOK_ID", "path": "/"}' | jq '.data.files[] | {id, name}'
 ```
 
-### Create a Document
+### [Create a Document](#create-a-document)
 
-``` bash
+``` min-w-full
 curl -s -X POST "${SIYUAN_URL:-http://127.0.0.1:6806}/api/filetree/createDocWithMd" \
   -H "Authorization: Token $SIYUAN_TOKEN" \
   -H "Content-Type: application/json" \
@@ -179,18 +180,18 @@ curl -s -X POST "${SIYUAN_URL:-http://127.0.0.1:6806}/api/filetree/createDocWith
   }' | jq '.data'
 ```
 
-### Create a Notebook
+### [Create a Notebook](#create-a-notebook)
 
-``` bash
+``` min-w-full
 curl -s -X POST "${SIYUAN_URL:-http://127.0.0.1:6806}/api/notebook/createNotebook" \
   -H "Authorization: Token $SIYUAN_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"name": "My New Notebook"}' | jq '.data.notebook.id'
 ```
 
-### Append Block to Document
+### [Append Block to Document](#append-block-to-document)
 
-``` bash
+``` min-w-full
 curl -s -X POST "${SIYUAN_URL:-http://127.0.0.1:6806}/api/block/appendBlock" \
   -H "Authorization: Token $SIYUAN_TOKEN" \
   -H "Content-Type: application/json" \
@@ -203,9 +204,9 @@ curl -s -X POST "${SIYUAN_URL:-http://127.0.0.1:6806}/api/block/appendBlock" \
 
 Also available: `/api/block/prependBlock` (same params, inserts at the beginning) and `/api/block/insertBlock` (uses `previousID` instead of `parentID` to insert after a specific block).
 
-### Update Block Content
+### [Update Block Content](#update-block-content)
 
-``` bash
+``` min-w-full
 curl -s -X POST "${SIYUAN_URL:-http://127.0.0.1:6806}/api/block/updateBlock" \
   -H "Authorization: Token $SIYUAN_TOKEN" \
   -H "Content-Type: application/json" \
@@ -216,20 +217,20 @@ curl -s -X POST "${SIYUAN_URL:-http://127.0.0.1:6806}/api/block/updateBlock" \
   }' | jq '.data'
 ```
 
-### Rename a Document
+### [Rename a Document](#rename-a-document)
 
-``` bash
+``` min-w-full
 curl -s -X POST "${SIYUAN_URL:-http://127.0.0.1:6806}/api/filetree/renameDocByID" \
   -H "Authorization: Token $SIYUAN_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"id": "DOCUMENT_ID", "title": "New Title"}'
 ```
 
-### Set Block Attributes
+### [Set Block Attributes](#set-block-attributes)
 
 Custom attributes must be prefixed with `custom-`:
 
-``` bash
+``` min-w-full
 curl -s -X POST "${SIYUAN_URL:-http://127.0.0.1:6806}/api/attr/setBlockAttrs" \
   -H "Authorization: Token $SIYUAN_TOKEN" \
   -H "Content-Type: application/json" \
@@ -242,9 +243,9 @@ curl -s -X POST "${SIYUAN_URL:-http://127.0.0.1:6806}/api/attr/setBlockAttrs" \
   }'
 ```
 
-### Delete a Block
+### [Delete a Block](#delete-a-block)
 
-``` bash
+``` min-w-full
 curl -s -X POST "${SIYUAN_URL:-http://127.0.0.1:6806}/api/block/deleteBlock" \
   -H "Authorization: Token $SIYUAN_TOKEN" \
   -H "Content-Type: application/json" \
@@ -253,16 +254,16 @@ curl -s -X POST "${SIYUAN_URL:-http://127.0.0.1:6806}/api/block/deleteBlock" \
 
 To delete a whole document: use `/api/filetree/removeDocByID` with `{"id": "DOC_ID"}`. To delete a notebook: use `/api/notebook/removeNotebook` with `{"notebook": "NOTEBOOK_ID"}`.
 
-### Export Document as Markdown
+### [Export Document as Markdown](#export-document-as-markdown)
 
-``` bash
+``` min-w-full
 curl -s -X POST "${SIYUAN_URL:-http://127.0.0.1:6806}/api/export/exportMdContent" \
   -H "Authorization: Token $SIYUAN_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"id": "DOCUMENT_ID"}' | jq -r '.data.content'
 ```
 
-## Block Types
+## [Block Types](#block-types)
 
 Common `type` values in SQL queries:
 
@@ -280,7 +281,7 @@ Common `type` values in SQL queries:
 | `s`    | Super block           |
 | `html` | HTML block            |
 
-## Pitfalls
+## [Pitfalls](#pitfalls)
 
 - **All endpoints are POST** -- even read-only operations. Do not use GET.
 - **SQL safety**: only use SELECT queries. INSERT/UPDATE/DELETE/DROP are dangerous and should never be sent.
@@ -289,11 +290,11 @@ Common `type` values in SQL queries:
 - **Large documents**: block content and export results can be very large. Use `LIMIT` in SQL and pipe through `jq` to extract only what you need.
 - **Notebook IDs**: when working with a specific notebook, get its ID first via `lsNotebooks`.
 
-## Alternative: MCP Server
+## [Alternative: MCP Server](#alternative-mcp-server)
 
 If you prefer a native integration instead of curl, install the SiYuan MCP server:
 
-``` yaml
+``` min-w-full
 # In ~/.hermes/config.yaml under mcp_servers:
 mcp_servers:
   siyuan:

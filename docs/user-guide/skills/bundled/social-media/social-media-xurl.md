@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/social-media/social-media-xurl"
-title: "Xurl"
-last_crawled: 2026-12-06
+title: "[Xurl](#xurl)"
+last_crawled: 2026-12-14
 ---
 
-# Xurl
+# [Xurl](#xurl)
 
 X/Twitter via xurl CLI: raw post search, posting, DM, media.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |           |                                                        |
 |-----------|--------------------------------------------------------|
@@ -20,13 +20,13 @@ X/Twitter via xurl CLI: raw post search, posting, DM, media.
 | Platforms | linux, macos                                           |
 | Tags      | `twitter`, `x`, `social-media`, `xurl`, `official-api` |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# xurl — X (Twitter) API via the Official CLI
+# [xurl — X (Twitter) API via the Official CLI](#xurl--x-twitter-api-via-the-official-cli)
 
 `xurl` is the X developer platform's official CLI for the X API. It supports shortcut commands for common actions AND raw curl-style access to any v2 endpoint. All commands return JSON to stdout.
 
@@ -45,7 +45,7 @@ This skill replaces the older `xitter` skill (which wrapped a third-party Python
 
 ------------------------------------------------------------------------
 
-## Secret Safety (MANDATORY)
+## [Secret Safety (MANDATORY)](#secret-safety-mandatory)
 
 Critical rules when operating inside an agent/LLM session:
 
@@ -62,11 +62,11 @@ App credential registration and credential rotation must be done by the user man
 
 ------------------------------------------------------------------------
 
-## Installation
+## [Installation](#installation)
 
 Pick ONE method. On Linux, the shell script or `go install` are the easiest.
 
-``` bash
+``` min-w-full
 # Shell script (installs to ~/.local/bin, no sudo, works on Linux + macOS)
 curl -fsSL https://raw.githubusercontent.com/xdevplatform/xurl/main/install.sh | bash
 
@@ -82,7 +82,7 @@ go install github.com/xdevplatform/xurl@latest
 
 Verify:
 
-``` bash
+``` min-w-full
 xurl --help
 xurl auth status
 ```
@@ -91,7 +91,7 @@ If `xurl` is installed but `auth status` shows no apps or tokens, the user needs
 
 ------------------------------------------------------------------------
 
-## One-Time User Setup (user runs these outside the agent)
+## [One-Time User Setup (user runs these outside the agent)](#one-time-user-setup-user-runs-these-outside-the-agent)
 
 These steps must be performed by the user directly, NOT by the agent, because they involve pasting secrets. Direct the user to this block; do not execute it for them.
 
@@ -103,13 +103,13 @@ These steps must be performed by the user directly, NOT by the agent, because th
 
 4.  Register the app locally (user runs this):
 
-    ``` bash
+    ``` min-w-full
     xurl auth apps add my-app --client-id YOUR_CLIENT_ID --client-secret YOUR_CLIENT_SECRET
     ```
 
 5.  Authenticate (specify `--app` to bind the token to your app):
 
-    ``` bash
+    ``` min-w-full
     xurl auth oauth2 --app my-app
     ```
 
@@ -117,7 +117,7 @@ These steps must be performed by the user directly, NOT by the agent, because th
 
     If X returns a `UsernameNotFound` error or 403 on the post-OAuth `/2/users/me` lookup, pass your handle explicitly (xurl v1.1.0+):
 
-    ``` bash
+    ``` min-w-full
     xurl auth oauth2 --app my-app YOUR_USERNAME
     ```
 
@@ -125,13 +125,13 @@ These steps must be performed by the user directly, NOT by the agent, because th
 
 6.  Set the app as default so all commands use it:
 
-    ``` bash
+    ``` min-w-full
     xurl auth default my-app
     ```
 
 7.  Verify:
 
-    ``` bash
+    ``` min-w-full
     xurl auth status
     xurl whoami
     ```
@@ -142,7 +142,7 @@ After this, the agent can use any command below without further setup. OAuth 2.0
 
 > **Docker HOME pitfall:** In the official Hermes Docker layout, `/opt/data` is `HERMES_HOME`, but Hermes tool subprocesses use `/opt/data/home` as `HOME`. That means `~/.xurl` resolves to `/opt/data/home/.xurl` for Hermes-run `xurl` commands, not `/opt/data/.xurl`. Run the user setup with the same HOME:
 >
-> ``` bash
+> ``` min-w-full
 > HOME=/opt/data/home xurl auth apps add my-app --client-id YOUR_CLIENT_ID --client-secret YOUR_CLIENT_SECRET
 > HOME=/opt/data/home xurl auth oauth2 --app my-app YOUR_USERNAME
 > HOME=/opt/data/home xurl auth default my-app YOUR_USERNAME
@@ -153,7 +153,7 @@ After this, the agent can use any command below without further setup. OAuth 2.0
 
 ------------------------------------------------------------------------
 
-## Quick Reference
+## [Quick Reference](#quick-reference)
 
 | Action | Command |
 |----|----|
@@ -192,11 +192,11 @@ Notes:
 
 ------------------------------------------------------------------------
 
-## Command Details
+## [Command Details](#command-details)
 
-### Posting
+### [Posting](#posting)
 
-``` bash
+``` min-w-full
 xurl post "Hello world!"
 xurl post "Check this out" --media-id MEDIA_ID
 xurl post "Thread pics" --media-id 111 --media-id 222
@@ -209,11 +209,11 @@ xurl quote 1234567890 "Adding my thoughts"
 xurl delete 1234567890
 ```
 
-### Reading & Search
+### [Reading & Search](#reading--search)
 
 `xurl search` queries the X index as your authenticated account and returns raw post objects — IDs, authors, full text — so results can be immediately engaged with (reply, like, repost, quote). Use it when you need the actual posts rather than a summarized answer about a topic.
 
-``` bash
+``` min-w-full
 xurl read 1234567890
 xurl read https://x.com/user/status/1234567890
 
@@ -224,13 +224,13 @@ xurl search "#buildinpublic lang:en" -n 15
 
 For X Articles, use raw API mode instead of the `read` shortcut. `xurl read` expects a post ID or post URL; do not put `read` before a `/2/tweets/...` endpoint. Request the `article` tweet field and ingest `data.article.plain_text` from the JSON response:
 
-``` bash
+``` min-w-full
 xurl --app APP_NAME '/2/tweets/2057909493250539891?expansions=author_id,attachments.media_keys,referenced_tweets.id&tweet.fields=created_at,lang,public_metrics,context_annotations,entities,possibly_sensitive,conversation_id,in_reply_to_user_id,referenced_tweets,article'
 ```
 
-### Users, Timeline, Mentions
+### [Users, Timeline, Mentions](#users-timeline-mentions)
 
-``` bash
+``` min-w-full
 xurl whoami
 xurl user elonmusk
 xurl user @XDevelopers
@@ -239,9 +239,9 @@ xurl timeline -n 25
 xurl mentions -n 20
 ```
 
-### Engagement
+### [Engagement](#engagement)
 
-``` bash
+``` min-w-full
 xurl like 1234567890
 xurl unlike 1234567890
 
@@ -255,9 +255,9 @@ xurl bookmarks -n 20
 xurl likes -n 20
 ```
 
-### Social Graph
+### [Social Graph](#social-graph)
 
-``` bash
+``` min-w-full
 xurl follow @XDevelopers
 xurl unfollow @XDevelopers
 
@@ -274,16 +274,16 @@ xurl mute @annoying
 xurl unmute @annoying
 ```
 
-### Direct Messages
+### [Direct Messages](#direct-messages)
 
-``` bash
+``` min-w-full
 xurl dm @someuser "Hey, saw your post!"
 xurl dms -n 25
 ```
 
-### Media Upload
+### [Media Upload](#media-upload)
 
-``` bash
+``` min-w-full
 # Auto-detect type
 xurl media upload photo.jpg
 xurl media upload video.mp4
@@ -302,11 +302,11 @@ xurl post "lol" --media-id MEDIA_ID
 
 ------------------------------------------------------------------------
 
-## Raw API Access
+## [Raw API Access](#raw-api-access)
 
 The shortcuts cover common operations. For anything else, use raw curl-style mode against any X API v2 endpoint:
 
-``` bash
+``` min-w-full
 # GET
 xurl /2/users/me
 
@@ -328,7 +328,7 @@ xurl https://api.x.com/2/users/me
 
 ------------------------------------------------------------------------
 
-## Global Flags
+## [Global Flags](#global-flags)
 
 | Flag         | Short | Description                                          |
 |--------------|-------|------------------------------------------------------|
@@ -340,7 +340,7 @@ xurl https://api.x.com/2/users/me
 
 ------------------------------------------------------------------------
 
-## Streaming
+## [Streaming](#streaming)
 
 Streaming endpoints are auto-detected. Known ones include:
 
@@ -352,64 +352,64 @@ Force streaming on any endpoint with `-s`.
 
 ------------------------------------------------------------------------
 
-## Output Format
+## [Output Format](#output-format)
 
 All commands return JSON to stdout. Structure mirrors X API v2:
 
-``` json
+``` min-w-full
 { "data": { "id": "1234567890", "text": "Hello world!" } }
 ```
 
 Errors are also JSON:
 
-``` json
+``` min-w-full
 { "errors": [ { "message": "Not authorized", "code": 403 } ] }
 ```
 
 ------------------------------------------------------------------------
 
-## Common Workflows
+## [Common Workflows](#common-workflows)
 
-### Post with an image
+### [Post with an image](#post-with-an-image)
 
-``` bash
+``` min-w-full
 xurl media upload photo.jpg
 xurl post "Check out this photo!" --media-id MEDIA_ID
 ```
 
-### Reply to a conversation
+### [Reply to a conversation](#reply-to-a-conversation)
 
-``` bash
+``` min-w-full
 xurl read https://x.com/user/status/1234567890
 xurl reply 1234567890 "Here are my thoughts..."
 ```
 
-### Search and engage
+### [Search and engage](#search-and-engage)
 
-``` bash
+``` min-w-full
 xurl search "topic of interest" -n 10
 xurl like POST_ID_FROM_RESULTS
 xurl reply POST_ID_FROM_RESULTS "Great point!"
 ```
 
-### Check your activity
+### [Check your activity](#check-your-activity)
 
-``` bash
+``` min-w-full
 xurl whoami
 xurl mentions -n 20
 xurl timeline -n 20
 ```
 
-### Multiple apps (credentials pre-configured manually)
+### [Multiple apps (credentials pre-configured manually)](#multiple-apps-credentials-pre-configured-manually)
 
-``` bash
+``` min-w-full
 xurl auth default prod alice               # prod app, alice user
 xurl --app staging /2/users/me             # one-off against staging
 ```
 
 ------------------------------------------------------------------------
 
-## Error Handling
+## [Error Handling](#error-handling)
 
 - Non-zero exit code on any error.
 - API errors are still printed as JSON to stdout, so you can parse them.
@@ -418,7 +418,7 @@ xurl --app staging /2/users/me             # one-off against staging
 
 ------------------------------------------------------------------------
 
-## Agent Workflow
+## [Agent Workflow](#agent-workflow)
 
 1.  Verify prerequisites: `xurl --help` and `xurl auth status`.
 2.  Before using `xurl search`, check intent. Reach for it when the task needs actual post objects, authenticated account context, or leads into an X write action — it is the right surface when the user wants posts they can engage with, not just a summary of a topic.
@@ -432,7 +432,7 @@ xurl --app staging /2/users/me             # one-off against staging
 
 ------------------------------------------------------------------------
 
-## Troubleshooting
+## [Troubleshooting](#troubleshooting)
 
 | Symptom | Cause | Fix |
 |----|----|----|
@@ -447,7 +447,7 @@ xurl --app staging /2/users/me             # one-off against staging
 
 ------------------------------------------------------------------------
 
-## Notes
+## [Notes](#notes)
 
 - **Rate limits:** X enforces per-endpoint rate limits. A 429 means wait and retry. Write endpoints (post, reply, like, repost) have tighter limits than reads.
 - **Scopes:** OAuth 2.0 tokens use broad scopes. A 403 on a specific action usually means the token is missing a scope — have the user re-run `xurl auth oauth2`.
@@ -459,7 +459,7 @@ xurl --app staging /2/users/me             # one-off against staging
 
 ------------------------------------------------------------------------
 
-## Attribution
+## [Attribution](#attribution)
 
 - Upstream CLI: [https://github.com/xdevplatform/xurl](https://github.com/xdevplatform/xurl) (X developer platform team, Chris Park et al.)
 - Upstream agent skill: [https://github.com/openclaw/openclaw/blob/main/skills/xurl/SKILL.md](https://github.com/openclaw/openclaw/blob/main/skills/xurl/SKILL.md)

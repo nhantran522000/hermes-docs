@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-canvas"
-title: "Canvas"
-last_crawled: 2026-12-06
+title: "[Canvas](#canvas)"
+last_crawled: 2026-12-14
 ---
 
-# Canvas
+# [Canvas](#canvas)
 
 Fetch Canvas LMS courses and assignments via API token.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -20,21 +20,21 @@ Fetch Canvas LMS courses and assignments via API token.
 | Platforms | linux, macos, windows |
 | Tags | `Canvas`, `LMS`, `Education`, `Courses`, `Assignments` |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# Canvas LMS — Course & Assignment Access
+# [Canvas LMS — Course & Assignment Access](#canvas-lms--course--assignment-access)
 
 Read-only access to Canvas LMS for listing courses and assignments.
 
-## Scripts
+## [Scripts](#scripts)
 
 - `scripts/canvas_api.py` — Python CLI for Canvas API calls
 
-## Setup
+## [Setup](#setup)
 
 1.  Log in to your Canvas instance in a browser
 2.  Go to **Account → Settings** (click your profile icon, then Settings)
@@ -42,16 +42,16 @@ Read-only access to Canvas LMS for listing courses and assignments.
 4.  Name the token (e.g., "Hermes Agent"), set an optional expiry, and click **Generate Token**
 5.  Copy the token and add to `${HERMES_HOME:-~/.hermes}/.env`:
 
-``` text
+``` min-w-full
 CANVAS_API_TOKEN=your_token_here
 CANVAS_BASE_URL=https://yourschool.instructure.com
 ```
 
 The base URL is whatever appears in your browser when you're logged into Canvas (no trailing slash).
 
-## Usage
+## [Usage](#usage)
 
-``` bash
+``` min-w-full
 CANVAS="python $HERMES_HOME/skills/productivity/canvas/scripts/canvas_api.py"
 
 # List all active courses
@@ -67,25 +67,25 @@ $CANVAS list_assignments 12345
 $CANVAS list_assignments 12345 --order-by due_at
 ```
 
-## Output Format
+## [Output Format](#output-format)
 
 **list_courses** returns:
 
-``` json
+``` min-w-full
 [{"id": 12345, "name": "Intro to CS", "course_code": "CS101", "workflow_state": "available", "start_at": "...", "end_at": "..."}]
 ```
 
 **list_assignments** returns:
 
-``` json
+``` min-w-full
 [{"id": 67890, "name": "Homework 1", "due_at": "2025-02-15T23:59:00Z", "points_possible": 100, "submission_types": ["online_upload"], "html_url": "...", "description": "...", "course_id": 12345}]
 ```
 
 Note: Assignment descriptions are truncated to 500 characters. The `html_url` field links to the full assignment page in Canvas.
 
-## API Reference (curl)
+## [API Reference (curl)](#api-reference-curl)
 
-``` bash
+``` min-w-full
 # List courses
 curl -s -H "Authorization: Bearer $CANVAS_API_TOKEN" \
   "$CANVAS_BASE_URL/api/v1/courses?enrollment_state=active&per_page=10"
@@ -97,13 +97,13 @@ curl -s -H "Authorization: Bearer $CANVAS_API_TOKEN" \
 
 Canvas uses `Link` headers for pagination. The Python script handles pagination automatically.
 
-## Rules
+## [Rules](#rules)
 
 - This skill is **read-only** — it only fetches data, never modifies courses or assignments
 - On first use, verify auth by running `$CANVAS list_courses` — if it fails with 401, guide the user through setup
 - Canvas rate-limits to ~700 requests per 10 minutes; check `X-Rate-Limit-Remaining` header if hitting limits
 
-## Troubleshooting
+## [Troubleshooting](#troubleshooting)
 
 | Problem | Fix |
 |----|----|

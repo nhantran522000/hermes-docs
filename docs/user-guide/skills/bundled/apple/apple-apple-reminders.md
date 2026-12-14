@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/apple/apple-apple-reminders"
-title: "Apple Reminders"
-last_crawled: 2026-12-06
+title: "[Apple Reminders](#apple-reminders)"
+last_crawled: 2026-12-14
 ---
 
-# Apple Reminders
+# [Apple Reminders](#apple-reminders)
 
 Apple Reminders via remindctl: add, list, complete.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |           |                                                |
 |-----------|------------------------------------------------|
@@ -20,42 +20,42 @@ Apple Reminders via remindctl: add, list, complete.
 | Platforms | macos                                          |
 | Tags      | `Reminders`, `tasks`, `todo`, `macOS`, `Apple` |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# Apple Reminders
+# [Apple Reminders](#apple-reminders-1)
 
 Use `remindctl` to manage Apple Reminders directly from the terminal. Tasks sync across all Apple devices via iCloud.
 
-## Prerequisites
+## [Prerequisites](#prerequisites)
 
 - **macOS** with Reminders.app
 - Install: `brew install steipete/tap/remindctl`
 - Grant Reminders permission when prompted
 - Check: `remindctl status` / Request: `remindctl authorize`
 
-## When to Use
+## [When to Use](#when-to-use)
 
 - User mentions "reminder" or "Reminders app"
 - Creating personal to-dos with due dates that sync to iOS
 - Managing Apple Reminders lists
 - User wants tasks to appear on their iPhone/iPad
 
-## When NOT to Use
+## [When NOT to Use](#when-not-to-use)
 
 - Scheduling agent alerts → use the cronjob tool instead
 - Calendar events → use Apple Calendar or Google Calendar
 - Project task management → use GitHub Issues, Notion, etc.
 - If user says "remind me" but means an agent alert → clarify first
 
-## Quick Reference
+## [Quick Reference](#quick-reference)
 
-### View Reminders
+### [View Reminders](#view-reminders)
 
-``` bash
+``` min-w-full
 remindctl                    # Today's reminders
 remindctl today              # Today
 remindctl tomorrow           # Tomorrow
@@ -65,24 +65,24 @@ remindctl all                # Everything
 remindctl 2026-01-04         # Specific date
 ```
 
-### Manage Lists
+### [Manage Lists](#manage-lists)
 
-``` bash
+``` min-w-full
 remindctl list               # List all lists
 remindctl list Work          # Show specific list
 remindctl list Projects --create    # Create list
 remindctl list Work --delete        # Delete list
 ```
 
-### Create Reminders
+### [Create Reminders](#create-reminders)
 
-``` bash
+``` min-w-full
 remindctl add "Buy milk"
 remindctl add --title "Call mom" --list Personal --due tomorrow
 remindctl add --title "Meeting prep" --due "2026-02-15 09:00"
 ```
 
-### Due Time vs Alarm / Early Nudge
+### [Due Time vs Alarm / Early Nudge](#due-time-vs-alarm--early-nudge)
 
 `--due` and `--alarm` are different fields:
 
@@ -91,19 +91,19 @@ remindctl add --title "Meeting prep" --due "2026-02-15 09:00"
 
 For a reminder due at 2:00 PM with a notification 30 minutes earlier:
 
-``` bash
+``` min-w-full
 remindctl add --title "Hairdresser" --due "2026-05-15 14:00" --alarm "2026-05-15 13:30"
 ```
 
 To edit an existing reminder:
 
-``` bash
+``` min-w-full
 remindctl edit 87354 --due "2026-05-15 14:00" --alarm "2026-05-15 13:30"
 ```
 
 The Reminders UI may show or group the item by the alarm time because that is when the notification fires. Verify with JSON instead of assuming the due time moved:
 
-``` bash
+``` min-w-full
 remindctl today --json
 ```
 
@@ -114,22 +114,22 @@ Expected shape:
 
 Apple's public `EKReminder` docs list only reminder-specific properties. Alarm support comes from inherited `EKCalendarItem` behavior exposed by remindctl's `--alarm` flag.
 
-### Complete / Delete
+### [Complete / Delete](#complete--delete)
 
-``` bash
+``` min-w-full
 remindctl complete 1 2 3          # Complete by ID
 remindctl delete 4A83 --force     # Delete by ID
 ```
 
-### Output Formats
+### [Output Formats](#output-formats)
 
-``` bash
+``` min-w-full
 remindctl today --json       # JSON for scripting
 remindctl today --plain      # TSV format
 remindctl today --quiet      # Counts only
 ```
 
-## Date Formats
+## [Date Formats](#date-formats)
 
 Accepted by `--due` and date filters:
 
@@ -138,7 +138,7 @@ Accepted by `--due` and date filters:
 - `YYYY-MM-DD HH:mm`
 - ISO 8601 (`2026-01-04T12:34:56Z`)
 
-## Rules
+## [Rules](#rules)
 
 1.  When user says "remind me", clarify: Apple Reminders (syncs to phone) vs agent cronjob alert
 2.  Always confirm reminder content and due date before creating

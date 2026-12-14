@@ -1,10 +1,10 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/webhook-github-pr-review"
-title: "Automated GitHub PR Comments with Webhooks"
-last_crawled: 2026-12-06
+title: "[Automated GitHub PR Comments with Webhooks](#automated-github-pr-comments-with-webhooks)"
+last_crawled: 2026-12-14
 ---
 
-# Automated GitHub PR Comments with Webhooks
+# [Automated GitHub PR Comments with Webhooks](#automated-github-pr-comments-with-webhooks)
 
 This guide walks you through connecting Hermes Agent to GitHub so it automatically fetches a pull request's diff, analyzes the code changes, and posts a comment — triggered by a webhook event with no manual prompting.
 
@@ -24,7 +24,7 @@ Webhook payloads contain attacker-controlled data — PR titles, commit messages
 
 ------------------------------------------------------------------------
 
-## Prerequisites
+## [Prerequisites](#prerequisites)
 
 - Hermes Agent installed and running (`hermes gateway`)
 - [`gh` CLI](https://cli.github.com/) installed and authenticated on the gateway host (`gh auth login`)
@@ -33,11 +33,11 @@ Webhook payloads contain attacker-controlled data — PR titles, commit messages
 
 ------------------------------------------------------------------------
 
-## Step 1 — Enable the webhook platform
+## [Step 1 — Enable the webhook platform](#step-1--enable-the-webhook-platform)
 
 Add the following to your `~/.hermes/config.yaml`:
 
-``` yaml
+``` min-w-full
 platforms:
   webhook:
     enabled: true
@@ -93,28 +93,28 @@ The GitHub webhook payload includes PR metadata (title, description, branch name
 
 ------------------------------------------------------------------------
 
-## Step 2 — Start the gateway
+## [Step 2 — Start the gateway](#step-2--start-the-gateway)
 
-``` bash
+``` min-w-full
 hermes gateway
 ```
 
 You should see:
 
-``` text
+``` min-w-full
 [webhook] Listening on 0.0.0.0:8644 — routes: github-pr-review
 ```
 
 Verify it's running:
 
-``` bash
+``` min-w-full
 curl http://localhost:8644/health
 # {"status": "ok", "platform": "webhook"}
 ```
 
 ------------------------------------------------------------------------
 
-## Step 3 — Register the webhook on GitHub
+## [Step 3 — Register the webhook on GitHub](#step-3--register-the-webhook-on-github)
 
 1.  Go to your repository → **Settings** → **Webhooks** → **Add webhook**
 2.  Fill in:
@@ -128,23 +128,23 @@ GitHub will immediately send a `ping` event to confirm the connection. It is saf
 
 ------------------------------------------------------------------------
 
-## Step 4 — Open a test PR
+## [Step 4 — Open a test PR](#step-4--open-a-test-pr)
 
 Create a branch, push a change, and open a PR. Within 30–90 seconds (depending on PR size and model), Hermes should post a review comment.
 
 To follow the agent's progress in real time:
 
-``` bash
+``` min-w-full
 tail -f "${HERMES_HOME:-$HOME/.hermes}/logs/gateway.log"
 ```
 
 ------------------------------------------------------------------------
 
-## Local testing with ngrok
+## [Local testing with ngrok](#local-testing-with-ngrok)
 
 If Hermes is running on your laptop, use [ngrok](https://ngrok.com/) to expose it:
 
-``` bash
+``` min-w-full
 ngrok http 8644
 ```
 
@@ -156,7 +156,7 @@ Use `deliver: log` when testing locally
 
 Change `deliver: github_comment` to `deliver: log` in your config while testing. Otherwise the agent will attempt to post a comment to the fake `org/repo#99` repo in the test payload, which will fail. Switch back to `deliver: github_comment` once you're satisfied with the prompt output.
 
-``` bash
+``` min-w-full
 SECRET="your-webhook-secret-here"
 BODY='{"action":"opened","number":99,"pull_request":{"title":"Test PR","body":"Adds a feature.","user":{"login":"testuser"},"head":{"ref":"feat/x"},"base":{"ref":"main"},"html_url":"https://github.com/org/repo/pull/99"},"repository":{"full_name":"org/repo"}}'
 SIG=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac "$SECRET" -hex | awk '{print "sha256="$2}')
@@ -167,11 +167,12 @@ curl -s -X POST http://localhost:8644/webhooks/github-pr-review \
   -H "X-Hub-Signature-256: $SIG" \
   -d "$BODY"
 # Expected: {"status":"accepted","route":"github-pr-review","event":"pull_request","delivery_id":"..."}
+# Re-sending the identical BODY returns "status":"duplicate"; change a field (e.g. "number") to send a new delivery.
 ```
 
 Then watch the agent run:
 
-``` bash
+``` min-w-full
 tail -f "${HERMES_HOME:-$HOME/.hermes}/logs/gateway.log"
 ```
 
@@ -181,7 +182,7 @@ note
 
 ------------------------------------------------------------------------
 
-## Filtering to specific actions
+## [Filtering to specific actions](#filtering-to-specific-actions)
 
 GitHub sends `pull_request` events for many actions: `opened`, `synchronize`, `reopened`, `closed`, `labeled`, etc. The `events` list filters by the `X-GitHub-Event` header value, and route-level `filters` can narrow by payload fields such as `action`.
 
@@ -191,7 +192,7 @@ The agent still runs and consumes tokens
 
 The "stop here" instruction prevents a meaningful review, but the agent still runs to completion for every `pull_request` event regardless of action. Prefer filtering before the agent wakes:
 
-``` yaml
+``` min-w-full
 filters:
   - field: "action"
     in: ["opened", "synchronize", "reopened"]
@@ -203,11 +204,11 @@ For high-volume repositories, you can still filter upstream with a GitHub Action
 
 ------------------------------------------------------------------------
 
-## Using a skill for consistent review style
+## [Using a skill for consistent review style](#using-a-skill-for-consistent-review-style)
 
 Load a [Hermes skill](../user-guide/features/skills.md) to give the agent a consistent review persona. Add `skills` to your route inside `platforms.webhook.extra.routes` in `config.yaml`:
 
-``` yaml
+``` min-w-full
 platforms:
   webhook:
     enabled: true
@@ -240,11 +241,11 @@ platforms:
 
 ------------------------------------------------------------------------
 
-## Sending responses to Slack or Discord instead
+## [Sending responses to Slack or Discord instead](#sending-responses-to-slack-or-discord-instead)
 
 Replace the `deliver` and `deliver_extra` fields inside your route with your target platform:
 
-``` yaml
+``` min-w-full
 # Inside platforms.webhook.extra.routes.<route-name>:
 
 # Slack
@@ -264,13 +265,13 @@ Valid `deliver` values: `log` · `github_comment` · `telegram` · `discord` · 
 
 ------------------------------------------------------------------------
 
-## GitLab support
+## [GitLab support](#gitlab-support)
 
 The same adapter works with GitLab. GitLab authenticates with `X-Gitlab-Token` (plain string match, not HMAC) or, when a signing token is configured, a Standard Webhooks `webhook-signature`. Change the route's pin to `signature: gitlab`: a route left at `signature: github` rejects every GitLab delivery with `404`, even with the correct secret.
 
 For event filtering, GitLab sets `X-GitLab-Event` to values like `Merge Request Hook`, `Push Hook`, `Pipeline Hook`. Use the exact header value in `events`:
 
-``` yaml
+``` min-w-full
 signature: gitlab
 events:
   - Merge Request Hook
@@ -280,17 +281,17 @@ GitLab payload fields differ from GitHub's — e.g. `{object_attributes.title}` 
 
 ------------------------------------------------------------------------
 
-## Security notes
+## [Security notes](#security-notes)
 
 - **Never use `INSECURE_NO_AUTH`** in production — it disables signature validation entirely. It is only for local development.
 - **Rotate your webhook secret** periodically and update it in both GitHub (webhook settings) and your `config.yaml`.
 - **Rate limiting** is 30 req/min per route by default (configurable via `extra.rate_limit`). Exceeding it returns `429`.
-- **Duplicate deliveries** (webhook retries) are deduplicated via a 1-hour idempotency cache. The cache key is `X-GitHub-Delivery` if present, then `X-Request-ID`, then a random per-request ID. When neither delivery ID header is set, retries are **not** deduplicated.
+- **Duplicate deliveries** (webhook retries and redeliveries) are deduplicated via a 1-hour idempotency cache keyed on a SHA-256 of the signed request body (`X-GitHub-Delivery` is not signed, so it is not the key). Two events with byte-identical bodies count as one.
 - **Prompt injection:** PR titles, descriptions, and commit messages are attacker-controlled. Malicious PRs could attempt to manipulate the agent's actions. Run the gateway in a sandboxed environment (Docker, VM) when exposed to the public internet.
 
 ------------------------------------------------------------------------
 
-## Troubleshooting
+## [Troubleshooting](#troubleshooting)
 
 | Symptom | Check |
 |----|----|
@@ -306,9 +307,9 @@ GitLab payload fields differ from GitHub's — e.g. `{object_attributes.title}` 
 
 ------------------------------------------------------------------------
 
-## Full config reference
+## [Full config reference](#full-config-reference)
 
-``` yaml
+``` min-w-full
 platforms:
   webhook:
     enabled: true
@@ -330,9 +331,9 @@ platforms:
 
 ------------------------------------------------------------------------
 
-## What's Next?
+## [What's Next?](#whats-next)
 
 - **[Cron-Based PR Reviews](github-pr-review-agent.md)** — poll for PRs on a schedule, no public endpoint needed
 - **[Webhook Reference](../user-guide/messaging/webhooks.md)** — full config reference for the webhook platform
 - **[Build a Plugin](../developer-guide/plugins.md)** — package review logic into a shareable plugin
-- **[Profiles](../user-guide/profiles.md)** — run a dedicated reviewer profile with its own memory and config
+- **[Agents](../user-guide/profiles.md)** — run a dedicated reviewer agent with its own memory and config

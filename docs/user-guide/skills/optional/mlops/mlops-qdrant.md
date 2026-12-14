@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mlops/mlops-qdrant"
 title: "see what it would do (writes nothing)"
-last_crawled: 2026-12-06
+last_crawled: 2026-12-14
 ---
 
 ## Qdrant memory provider for Hermes

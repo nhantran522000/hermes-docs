@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/software-development/software-development-test-driven-development"
-title: "Test Driven Development"
-last_crawled: 2026-12-06
+title: "[Test Driven Development](#test-driven-development)"
+last_crawled: 2026-12-14
 ---
 
-# Test Driven Development
+# [Test Driven Development](#test-driven-development)
 
 TDD: enforce RED-GREEN-REFACTOR, tests before code.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -21,15 +21,15 @@ TDD: enforce RED-GREEN-REFACTOR, tests before code.
 | Tags | `testing`, `tdd`, `development`, `quality`, `red-green-refactor` |
 | Related skills | [`systematic-debugging`](software-development-systematic-debugging.md), [`subagent-driven-development`](../../optional/software-development/software-development-subagent-driven-development.md) |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# Test-Driven Development (TDD)
+# [Test-Driven Development (TDD)](#test-driven-development-tdd)
 
-## Overview
+## [Overview](#overview)
 
 Write the test first. Watch it fail. Write minimal code to pass.
 
@@ -37,7 +37,7 @@ Write the test first. Watch it fail. Write minimal code to pass.
 
 **Violating the letter of the rules is violating the spirit of the rules.**
 
-## When to Use
+## [When to Use](#when-to-use)
 
 **Always:**
 
@@ -54,9 +54,9 @@ Write the test first. Watch it fail. Write minimal code to pass.
 
 Thinking "skip TDD just this once"? Stop. That's rationalization.
 
-## The Iron Law
+## [The Iron Law](#the-iron-law)
 
-``` text
+``` min-w-full
 NO PRODUCTION CODE WITHOUT A FAILING TEST FIRST
 ```
 
@@ -71,15 +71,15 @@ Write code before the test? Delete it. Start over.
 
 Implement fresh from tests. Period.
 
-## Red-Green-Refactor Cycle
+## [Red-Green-Refactor Cycle](#red-green-refactor-cycle)
 
-### RED — Write Failing Test
+### [RED — Write Failing Test](#red--write-failing-test)
 
 Write one minimal test showing what should happen.
 
 **Good test:**
 
-``` python
+``` min-w-full
 def test_retries_failed_operations_3_times():
     attempts = 0
     def operation():
@@ -99,7 +99,7 @@ Clear name, tests real behavior, one thing.
 
 **Bad test:**
 
-``` python
+``` min-w-full
 def test_retry_works():
     mock = MagicMock()
     mock.side_effect = [Exception(), Exception(), 'success']
@@ -116,11 +116,11 @@ Vague name, tests mock not real code.
 - Real code, not mocks (unless truly unavoidable)
 - Name describes behavior, not implementation
 
-### Verify RED — Watch It Fail
+### [Verify RED — Watch It Fail](#verify-red--watch-it-fail)
 
 **MANDATORY. Never skip.**
 
-``` bash
+``` min-w-full
 # Use terminal tool to run the specific test
 pytest tests/test_feature.py::test_specific_behavior -v
 ```
@@ -135,20 +135,20 @@ Confirm:
 
 **Test errors?** Fix the error, re-run until it fails correctly.
 
-### GREEN — Minimal Code
+### [GREEN — Minimal Code](#green--minimal-code)
 
 Write the simplest code to pass the test. Nothing more.
 
 **Good:**
 
-``` python
+``` min-w-full
 def add(a, b):
     return a + b  # Nothing extra
 ```
 
 **Bad:**
 
-``` python
+``` min-w-full
 def add(a, b):
     result = a + b
     logging.info(f"Adding {a} + {b} = {result}")  # Extra!
@@ -166,11 +166,11 @@ Don't add features, refactor other code, or "improve" beyond the test.
 
 We'll fix it in REFACTOR.
 
-### Verify GREEN — Watch It Pass
+### [Verify GREEN — Watch It Pass](#verify-green--watch-it-pass)
 
 **MANDATORY.**
 
-``` bash
+``` min-w-full
 # Run the specific test
 pytest tests/test_feature.py::test_specific_behavior -v
 
@@ -188,7 +188,7 @@ Confirm:
 
 **Other tests fail?** Fix regressions now.
 
-### REFACTOR — Clean Up
+### [REFACTOR — Clean Up](#refactor--clean-up)
 
 After green only:
 
@@ -201,17 +201,17 @@ Keep tests green throughout. Don't add behavior.
 
 **If tests fail during refactor:** Undo immediately. Take smaller steps.
 
-### Repeat
+### [Repeat](#repeat)
 
 Next failing test for next behavior. One cycle at a time.
 
-## Avoid Horizontal Slices
+## [Avoid Horizontal Slices](#avoid-horizontal-slices)
 
 Do **not** write all tests first and then all implementation. That is horizontal slicing: RED becomes "write a pile of imagined tests" and GREEN becomes "make the pile pass." It produces brittle tests because the tests are designed before the implementation has taught you what behavior and interface actually matter.
 
 Use vertical tracer bullets instead:
 
-``` text
+``` min-w-full
 WRONG:
   RED:   test1, test2, test3, test4
   GREEN: impl1, impl2, impl3, impl4
@@ -224,7 +224,7 @@ RIGHT:
 
 A tracer bullet is one end-to-end behavior slice. It proves the path works, teaches you about the interface, and keeps each next test grounded in what you just learned.
 
-## Why Order Matters
+## [Why Order Matters](#why-order-matters)
 
 **"I'll write tests after to verify it works"**
 
@@ -274,7 +274,7 @@ No. Tests-after answer "What does this do?" Tests-first answer "What should this
 
 Tests-after are biased by your implementation. You test what you built, not what's required. Tests-first force edge case discovery before implementing.
 
-## Common Rationalizations
+## [Common Rationalizations](#common-rationalizations)
 
 | Excuse | Reality |
 |----|----|
@@ -290,7 +290,7 @@ Tests-after are biased by your implementation. You test what you built, not what
 | "Manual test faster" | Manual doesn't prove edge cases. You'll re-test every change. |
 | "Existing code has no tests" | You're improving it. Add tests for the code you touch. |
 
-## Red Flags — STOP and Start Over
+## [Red Flags — STOP and Start Over](#red-flags--stop-and-start-over)
 
 If you catch yourself doing any of these, delete the code and restart with TDD:
 
@@ -309,7 +309,7 @@ If you catch yourself doing any of these, delete the code and restart with TDD:
 
 **All of these mean: Delete code. Start over with TDD.**
 
-## Verification Checklist
+## [Verification Checklist](#verification-checklist)
 
 Before marking work complete:
 
@@ -324,7 +324,7 @@ Before marking work complete:
 
 Can't check all boxes? You skipped TDD. Start over.
 
-## When Stuck
+## [When Stuck](#when-stuck)
 
 | Problem | Solution |
 |----|----|
@@ -333,13 +333,13 @@ Can't check all boxes? You skipped TDD. Start over.
 | Must mock everything | Code too coupled. Use dependency injection. |
 | Test setup huge | Extract helpers. Still complex? Simplify the design. |
 
-## Hermes Agent Integration
+## [Hermes Agent Integration](#hermes-agent-integration)
 
-### Running Tests
+### [Running Tests](#running-tests)
 
 Use the `terminal` tool to run tests at each step:
 
-``` python
+``` min-w-full
 # RED — verify failure
 terminal("pytest tests/test_feature.py::test_name -v")
 
@@ -350,11 +350,11 @@ terminal("pytest tests/test_feature.py::test_name -v")
 terminal("pytest tests/ -q")
 ```
 
-### With delegate_task
+### [With delegate_task](#with-delegate_task)
 
 When dispatching subagents for implementation, enforce TDD in the goal:
 
-``` python
+``` min-w-full
 delegate_task(
     goal="Implement [feature] using strict TDD",
     context="""
@@ -373,22 +373,22 @@ delegate_task(
 )
 ```
 
-### With systematic-debugging
+### [With systematic-debugging](#with-systematic-debugging)
 
 Bug found? Write failing test reproducing it. Follow TDD cycle. The test proves the fix and prevents regression.
 
 Never fix bugs without a test.
 
-## Testing Anti-Patterns
+## [Testing Anti-Patterns](#testing-anti-patterns)
 
 - **Testing mock behavior instead of real behavior** — mocks should verify interactions, not replace the system under test
 - **Testing implementation details** — test behavior/results, not internal method calls
 - **Happy path only** — always test edge cases, errors, and boundaries
 - **Brittle tests** — tests should verify behavior, not structure; refactoring shouldn't break them
 
-## Final Rule
+## [Final Rule](#final-rule)
 
-``` text
+``` min-w-full
 Production code → test exists and failed first
 Otherwise → not TDD
 ```

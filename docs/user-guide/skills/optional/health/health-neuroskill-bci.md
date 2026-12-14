@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/health/health-neuroskill-bci"
-title: "Neuroskill Bci"
-last_crawled: 2026-12-06
+title: "[Neuroskill Bci](#neuroskill-bci)"
+last_crawled: 2026-12-14
 ---
 
-# Neuroskill Bci
+# [Neuroskill Bci](#neuroskill-bci)
 
 Use live BCI cognitive and mood state from NeuroSkill.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -20,13 +20,13 @@ Use live BCI cognitive and mood state from NeuroSkill.
 | Platforms | linux, macos, windows |
 | Tags | `BCI`, `neurofeedback`, `health`, `focus`, `EEG`, `cognitive-state`, `biometrics`, `neuroskill` |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# NeuroSkill BCI Integration
+# [NeuroSkill BCI Integration](#neuroskill-bci-integration)
 
 Connect Hermes to a running [NeuroSkill](https://neuroskill.com/) instance to read real-time brain and body metrics from a BCI wearable. Use this to give cognitively-aware responses, suggest interventions, and track mental performance over time.
 
@@ -36,16 +36,16 @@ See `references/metrics.md` for the full metric reference, `references/protocols
 
 ------------------------------------------------------------------------
 
-## Prerequisites
+## [Prerequisites](#prerequisites)
 
 - **Node.js 20+** installed (`node --version`)
 - **NeuroSkill desktop app** running with a connected BCI device
 - **BCI hardware**: Muse 2, Muse S, or OpenBCI (4-channel EEG + PPG + IMU via BLE)
 - `npx neuroskill status` returns data without errors
 
-### Verify Setup
+### [Verify Setup](#verify-setup)
 
-``` bash
+``` min-w-full
 node --version                    # Must be 20+
 npx neuroskill status             # Full system snapshot
 npx neuroskill status --json      # Machine-parseable JSON
@@ -60,7 +60,7 @@ If `npx neuroskill status` returns an error, tell the user:
 
 ------------------------------------------------------------------------
 
-## CLI Reference: `npx neuroskill <command>`
+## [CLI Reference: `npx neuroskill <command>`](#cli-reference-npx-neuroskill-command)
 
 All commands support `--json` (raw JSON, pipe-safe) and `--full` (human summary + JSON).
 
@@ -82,7 +82,7 @@ All commands support `--json` (raw JSON, pipe-safe) and `--full` (human summary 
 | `notify "title" "body"` | Send an OS notification via the NeuroSkill app |
 | `raw '{json}'` | Raw JSON passthrough to the server |
 
-### Global Flags
+### [Global Flags](#global-flags)
 
 | Flag | Description |
 |----|----|
@@ -98,21 +98,21 @@ All commands support `--json` (raw JSON, pipe-safe) and `--full` (human summary 
 
 ------------------------------------------------------------------------
 
-## 1. Checking Current State
+## [1. Checking Current State](#1-checking-current-state)
 
-### Get Live Metrics
+### [Get Live Metrics](#get-live-metrics)
 
-``` bash
+``` min-w-full
 npx neuroskill status --json
 ```
 
 **Always use `--json`** for reliable parsing. The default output is colorized human-readable text.
 
-### Key Fields in the Response
+### [Key Fields in the Response](#key-fields-in-the-response)
 
 The `scores` object contains all live metrics (0–1 scale unless noted):
 
-``` jsonc
+``` min-w-full
 {
   "scores": {
     "focus": 0.70,           // β / (α + θ) — sustained attention
@@ -141,7 +141,7 @@ The `scores` object contains all live metrics (0–1 scale unless noted):
 
 Also includes: `device` (state, battery, firmware), `signal_quality` (per-electrode 0–1), `session` (duration, epochs), `embeddings`, `labels`, `sleep` summary, and `history`.
 
-### Interpreting the Output
+### [Interpreting the Output](#interpreting-the-output)
 
 Parse the JSON and translate metrics into natural language. Never report raw numbers alone — always give them meaning:
 
@@ -166,11 +166,11 @@ Key interpretation thresholds (see `references/metrics.md` for the full guide):
 
 ------------------------------------------------------------------------
 
-## 2. Session Analysis
+## [2. Session Analysis](#2-session-analysis)
 
-### Single Session Breakdown
+### [Single Session Breakdown](#single-session-breakdown)
 
-``` bash
+``` min-w-full
 npx neuroskill session --json         # most recent session
 npx neuroskill session 1 --json       # previous session
 npx neuroskill session 0 --json | jq '{focus: .metrics.focus, trend: .trends.focus}'
@@ -180,20 +180,20 @@ Returns full metrics with **first-half vs second-half trends** (`"up"`, `"down"`
 
 > "Your focus started at 0.64 and climbed to 0.76 by the end — a clear upward trend. Cognitive load dropped from 0.38 to 0.28, suggesting the task became more automatic as you settled in."
 
-### List All Sessions
+### [List All Sessions](#list-all-sessions)
 
-``` bash
+``` min-w-full
 npx neuroskill sessions --json
 npx neuroskill sessions --trends      # show per-session metric trends
 ```
 
 ------------------------------------------------------------------------
 
-## 3. Historical Search
+## [3. Historical Search](#3-historical-search)
 
-### Neural Similarity Search
+### [Neural Similarity Search](#neural-similarity-search)
 
-``` bash
+``` min-w-full
 npx neuroskill search --json                    # auto: last session, k=5
 npx neuroskill search --k 10 --json             # 10 nearest neighbors
 npx neuroskill search --start <UTC> --end <UTC> --json
@@ -207,18 +207,18 @@ Use this when the user asks:
 - "Find my best focus sessions"
 - "When do I usually crash in the afternoon?"
 
-### Semantic Label Search
+### [Semantic Label Search](#semantic-label-search)
 
-``` bash
+``` min-w-full
 npx neuroskill search-labels "deep focus" --k 10 --json
 npx neuroskill search-labels "stress" --json | jq '[.results[].EXG_metrics.tbr]'
 ```
 
 Searches label text using vector embeddings (Xenova/bge-small-en-v1.5). Returns matching labels with their associated EXG metrics at the time of labeling.
 
-### Cross-Modal Graph Search
+### [Cross-Modal Graph Search](#cross-modal-graph-search)
 
-``` bash
+``` min-w-full
 npx neuroskill interactive "deep focus" --json
 npx neuroskill interactive "deep focus" --dot | dot -Tsvg > graph.svg
 ```
@@ -227,9 +227,9 @@ npx neuroskill interactive "deep focus" --dot | dot -Tsvg > graph.svg
 
 ------------------------------------------------------------------------
 
-## 4. Session Comparison
+## [4. Session Comparison](#4-session-comparison)
 
-``` bash
+``` min-w-full
 npx neuroskill compare --json                   # auto: last 2 sessions
 npx neuroskill compare --a-start <UTC> --a-end <UTC> --b-start <UTC> --b-end <UTC> --json
 ```
@@ -240,16 +240,16 @@ Interpret comparisons with context — mention trends, not just deltas:
 
 > "Yesterday you had two strong focus blocks (10am and 2pm). Today you've had one starting around 11am that's still going. Your overall engagement is higher today but there have been more stress spikes — your stress index jumped 15% and FAA dipped negative more often."
 
-``` bash
+``` min-w-full
 # Sort metrics by improvement percentage
 npx neuroskill compare --json | jq '.insights.deltas | to_entries | sort_by(.value.pct) | reverse'
 ```
 
 ------------------------------------------------------------------------
 
-## 5. Sleep Data
+## [5. Sleep Data](#5-sleep-data)
 
-``` bash
+``` min-w-full
 npx neuroskill sleep --json                     # last 24 hours
 npx neuroskill sleep 0 --json                   # most recent sleep session
 npx neuroskill sleep --start <UTC> --end <UTC> --json
@@ -261,7 +261,7 @@ Returns epoch-by-epoch sleep staging (5-second windows) with analysis:
 - **Analysis**: efficiency_pct, onset_latency_min, rem_latency_min, bout counts
 - **Healthy targets**: N3 15–25%, REM 20–25%, efficiency \>85%, onset \<20 min
 
-``` bash
+``` min-w-full
 npx neuroskill sleep --json | jq '.summary | {n3: .n3_epochs, rem: .rem_epochs}'
 npx neuroskill sleep --json | jq '.analysis.efficiency_pct'
 ```
@@ -270,9 +270,9 @@ Use this when the user mentions sleep, tiredness, or recovery.
 
 ------------------------------------------------------------------------
 
-## 6. Labeling Moments
+## [6. Labeling Moments](#6-labeling-moments)
 
-``` bash
+``` min-w-full
 npx neuroskill label "breakthrough"
 npx neuroskill label "studying algorithms"
 npx neuroskill label "post-meditation"
@@ -291,9 +291,9 @@ Labels are stored in a database and indexed for later retrieval via `search-labe
 
 ------------------------------------------------------------------------
 
-## 7. Real-Time Streaming
+## [7. Real-Time Streaming](#7-real-time-streaming)
 
-``` bash
+``` min-w-full
 npx neuroskill listen --seconds 30 --json
 npx neuroskill listen --seconds 5 --json | jq '[.[] | select(.event == "scores")]'
 ```
@@ -304,9 +304,9 @@ Use this for continuous monitoring scenarios or to observe metric changes in rea
 
 ------------------------------------------------------------------------
 
-## 8. UMAP Visualization
+## [8. UMAP Visualization](#8-umap-visualization)
 
-``` bash
+``` min-w-full
 npx neuroskill umap --json                      # auto: last 2 sessions
 npx neuroskill umap --a-start <UTC> --a-end <UTC> --b-start <UTC> --b-end <UTC> --json
 ```
@@ -318,13 +318,13 @@ GPU-accelerated 3D UMAP projection of ZUNA embeddings. The `separation_score` in
 
 ------------------------------------------------------------------------
 
-## 9. Proactive State Awareness
+## [9. Proactive State Awareness](#9-proactive-state-awareness)
 
-### Session Start Check
+### [Session Start Check](#session-start-check)
 
 At the beginning of a session, optionally run a status check if the user mentions they're wearing their device or asks about their state:
 
-``` bash
+``` min-w-full
 npx neuroskill status --json
 ```
 
@@ -332,7 +332,7 @@ Inject a brief state summary:
 
 > "Quick check-in: focus is building at 0.62, relaxation is good at 0.55, and your FAA is positive — approach motivation is engaged. Looks like a solid start."
 
-### When to Proactively Mention State
+### [When to Proactively Mention State](#when-to-proactively-mention-state)
 
 Mention cognitive state **only** when:
 
@@ -345,7 +345,7 @@ Mention cognitive state **only** when:
 
 ------------------------------------------------------------------------
 
-## 10. Suggesting Protocols
+## [10. Suggesting Protocols](#10-suggesting-protocols)
 
 When metrics indicate a need, suggest a protocol from `references/protocols.md`. Always ask before starting — never interrupt flow state:
 
@@ -364,34 +364,34 @@ Key triggers:
 
 ------------------------------------------------------------------------
 
-## 11. Additional Tools
+## [11. Additional Tools](#11-additional-tools)
 
-### Focus Timer
+### [Focus Timer](#focus-timer)
 
-``` bash
+``` min-w-full
 npx neuroskill timer --json
 ```
 
 Launches the Focus Timer window with Pomodoro (25/5), Deep Work (50/10), or Short Focus (15/5) presets.
 
-### Calibration
+### [Calibration](#calibration)
 
-``` bash
+``` min-w-full
 npx neuroskill calibrate
 npx neuroskill calibrate --profile "Eyes Open"
 ```
 
 Opens the calibration window. Useful when signal quality is poor or the user wants to establish a personalized baseline.
 
-### OS Notifications
+### [OS Notifications](#os-notifications)
 
-``` bash
+``` min-w-full
 npx neuroskill notify "Break Time" "Your focus has been declining for 20 minutes"
 ```
 
-### Raw JSON Passthrough
+### [Raw JSON Passthrough](#raw-json-passthrough)
 
-``` bash
+``` min-w-full
 npx neuroskill raw '{"command":"status"}' --json
 ```
 
@@ -399,7 +399,7 @@ For any server command not yet mapped to a CLI subcommand.
 
 ------------------------------------------------------------------------
 
-## Error Handling
+## [Error Handling](#error-handling)
 
 | Error | Likely Cause | Fix |
 |----|----|----|
@@ -412,11 +412,11 @@ For any server command not yet mapped to a CLI subcommand.
 
 ------------------------------------------------------------------------
 
-## Example Interactions
+## [Example Interactions](#example-interactions)
 
 **"How am I doing right now?"**
 
-``` bash
+``` min-w-full
 npx neuroskill status --json
 ```
 
@@ -424,7 +424,7 @@ npx neuroskill status --json
 
 **"I can't concentrate"**
 
-``` bash
+``` min-w-full
 npx neuroskill status --json
 ```
 
@@ -432,7 +432,7 @@ npx neuroskill status --json
 
 **"Compare my focus today vs yesterday"**
 
-``` bash
+``` min-w-full
 npx neuroskill compare --json
 ```
 
@@ -440,7 +440,7 @@ npx neuroskill compare --json
 
 **"When was I last in a flow state?"**
 
-``` bash
+``` min-w-full
 npx neuroskill search-labels "flow" --json
 npx neuroskill search --json
 ```
@@ -449,7 +449,7 @@ npx neuroskill search --json
 
 **"How did I sleep?"**
 
-``` bash
+``` min-w-full
 npx neuroskill sleep --json
 ```
 
@@ -457,7 +457,7 @@ npx neuroskill sleep --json
 
 **"Mark this moment — I just had a breakthrough"**
 
-``` bash
+``` min-w-full
 npx neuroskill label "breakthrough"
 ```
 
@@ -465,7 +465,7 @@ npx neuroskill label "breakthrough"
 
 ------------------------------------------------------------------------
 
-## References
+## [References](#references)
 
 - [NeuroSkill Paper — arXiv:2603.03212](https://arxiv.org/abs/2603.03212) (Kosmyna & Hauptmann, MIT Media Lab)
 - [NeuroSkill Desktop App](https://github.com/NeuroSkill-com/skill) (GPLv3)

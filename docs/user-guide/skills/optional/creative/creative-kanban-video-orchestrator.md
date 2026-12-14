@@ -1,14 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-kanban-video-orchestrator"
-title: "Kanban Video Orchestrator"
-last_crawled: 2026-12-06
+title: "[Kanban Video Orchestrator](#kanban-video-orchestrator)"
+last_crawled: 2026-12-14
 ---
 
-# Kanban Video Orchestrator
+# [Kanban Video Orchestrator](#kanban-video-orchestrator)
 
 Plan and run multi-agent video production pipelines.
 
-## Skill metadata
+## [Skill metadata](#skill-metadata)
 
 |  |  |
 |----|----|
@@ -21,13 +21,13 @@ Plan and run multi-agent video production pipelines.
 | Tags | `video`, `kanban`, `multi-agent`, `orchestration`, `production-pipeline` |
 | Related skills | [`ascii-video`](../../bundled/creative/creative-ascii-video.md), [`manim-video`](../../bundled/creative/creative-manim-video.md), [`p5js`](../../bundled/creative/creative-p5js.md), [`comfyui`](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-comfyui), [`pixel-art`](creative-pixel-art.md), [`ascii-art`](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-ascii-art), [`songwriting-and-ai-music`](../../bundled/creative/creative-songwriting-and-ai-music.md), [`heartmula`](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-heartmula), [`songsee`](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/media/media-songsee), [`youtube-content`](../../bundled/media/media-youtube-content.md), [`claude-design`](../../bundled/creative/creative-claude-design.md), [`excalidraw`](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-excalidraw), [`architecture-diagram`](../../bundled/creative/creative-architecture-diagram.md), [`concept-diagrams`](creative-concept-diagrams.md), [`baoyu-comic`](creative-baoyu-comic.md), [`baoyu-infographic`](../../bundled/creative/creative-baoyu-infographic.md), [`humanizer`](../../bundled/creative/creative-humanizer.md), [`gif-search`](https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/media/media-gif-search), [`meme-generation`](creative-meme-generation.md) |
 
-## Reference: full SKILL.md
+## [Reference: full SKILL.md](#reference-full-skillmd)
 
 info
 
 The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 
-# Kanban Video Orchestrator
+# [Kanban Video Orchestrator](#kanban-video-orchestrator-1)
 
 Wrap any video request — from a 15-second product teaser to a 5-minute narrative short to a music video to an ASCII loop — in a Hermes Kanban pipeline that decomposes the work to specialized agent profiles.
 
@@ -41,20 +41,20 @@ This skill does **not** render anything itself. It is a meta-pipeline that:
 
 The actual rendering happens inside the kanban once it's running, via whichever existing skills + tools fit the scenes — `ascii-video`, `manim-video`, `p5js`, `comfyui`, `touchdesigner-mcp`, `songwriting-and-ai-music`, `heartmula`, external APIs, or plain Python with PIL + ffmpeg.
 
-## When NOT to use this skill
+## [When NOT to use this skill](#when-not-to-use-this-skill)
 
 - The video is one continuous procedural project that needs no specialists. Just write the code directly.
 - The user wants a quick one-shot conversion (e.g. "convert this mp4 to a GIF") — use ffmpeg directly.
 - The output is a static image, GIF, or audio-only artifact — use the matching specific skill (`ascii-art`, `gifs`, `meme-generation`, `songwriting-and-ai-music`).
 - The work fits a single existing skill cleanly (e.g. a pure ASCII video — just use `ascii-video`).
 
-## Workflow
+## [Workflow](#workflow)
 
-``` text
+``` min-w-full
 DISCOVER  →  BRIEF  →  TEAM DESIGN  →  SETUP  →  EXECUTE  →  MONITOR
 ```
 
-### Step 1 — Discover (ask the right questions)
+### [Step 1 — Discover (ask the right questions)](#step-1--discover-ask-the-right-questions)
 
 The discovery process is **adaptive**: ask only what is actually needed. Always start with three questions to identify the broad shape:
 
@@ -66,7 +66,7 @@ From the answer, classify the style category. The style determines which follow-
 
 For complete intake patterns and per-style question banks, see **[references/intake.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/creative/kanban-video-orchestrator/references/intake.md)**.
 
-### Step 2 — Brief
+### [Step 2 — Brief](#step-2--brief)
 
 Once enough is known, produce a structured `brief.md` using the template in `assets/brief.md.tmpl`. Stages:
 
@@ -79,7 +79,7 @@ Once enough is known, produce a structured `brief.md` using the template in `ass
 
 Show the brief to the user for confirmation before designing the team. **The brief is the contract** — every downstream task references it.
 
-### Step 3 — Team design
+### [Step 3 — Team design](#step-3--team-design)
 
 Pick role archetypes from the library that fit this video. **Compose, don't clone.** Most videos need 4-7 profiles. The director is always present; the rest are picked by what the brief actually requires.
 
@@ -87,7 +87,7 @@ For the role library and per-style team compositions, see **[references/role-arc
 
 For mapping role → which Hermes skills + toolsets it loads, see **[references/tool-matrix.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/creative/kanban-video-orchestrator/references/tool-matrix.md)**.
 
-### Step 4 — Setup
+### [Step 4 — Setup](#step-4--setup)
 
 Generate a setup script (`setup.sh`) and run it. The script:
 
@@ -101,11 +101,11 @@ Generate a setup script (`setup.sh`) and run it. The script:
 
 Use `scripts/bootstrap_pipeline.py` to generate setup.sh from a brief + team-design JSON. See **[references/kanban-setup.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/creative/kanban-video-orchestrator/references/kanban-setup.md)** for the setup script structure, profile config patterns, and the critical "shared workspace" rule.
 
-### Step 5 — Execute
+### [Step 5 — Execute](#step-5--execute)
 
 Run `setup.sh`. Then provide the user with monitoring commands:
 
-``` bash
+``` min-w-full
 hermes kanban watch --tenant <project-tenant>     # live events
 hermes kanban list  --tenant <project-tenant>     # board snapshot
 hermes dashboard                                   # visual board UI
@@ -113,7 +113,7 @@ hermes dashboard                                   # visual board UI
 
 The director profile takes over from here, decomposing the work and routing tasks to specialist profiles via the kanban toolset.
 
-### Step 6 — Monitor and intervene
+### [Step 6 — Monitor and intervene](#step-6--monitor-and-intervene)
 
 Stay engaged — the kanban runs autonomously but a stuck task or bad output needs human (or AI) judgment.
 
@@ -125,11 +125,11 @@ Monitoring patterns: poll `kanban list` periodically, inspect any RUNNING task t
 
 For diagnostic patterns, intervention recipes, and the "task is stuck" playbook, see **[references/monitoring.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/creative/kanban-video-orchestrator/references/monitoring.md)**.
 
-## Reference: worked examples
+## [Reference: worked examples](#reference-worked-examples)
 
 Six concrete pipelines covering very different video styles — narrative film, product/marketing, music video, math/algorithm explainer, ASCII video, real-time installation — showing how the same workflow yields very different teams and task graphs. See **[references/examples.md](https://github.com/NousResearch/hermes-agent/blob/main/optional-skills/creative/kanban-video-orchestrator/references/examples.md)**.
 
-## Critical rules
+## [Critical rules](#critical-rules)
 
 1.  **Discovery before action.** Never start generating a brief or team without asking at least the three baseline questions. A bad brief cascades through the entire pipeline.
 
@@ -147,9 +147,9 @@ Six concrete pipelines covering very different video styles — narrative film, 
 
 8.  **Verify API keys BEFORE firing.** External APIs (TTS, image-gen, image-to-video) need keys in `${HERMES_HOME:-~/.hermes}/.env` or the user's secret store. A worker that hits a missing-key error wastes a task slot. The setup script's `check_key` helper aborts cleanly if a required key is missing.
 
-## File map
+## [File map](#file-map)
 
-``` text
+``` min-w-full
 SKILL.md                            ← this file (workflow + rules)
 references/
   intake.md                         ← discovery question banks per style

@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/reference/model-catalog"
 title: "[Model Catalog](#model-catalog)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Model Catalog](#model-catalog)

@@ -1,12 +1,12 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/computer-use"
 title: "[Computer Use](#computer-use)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Computer Use](#computer-use)
 
-Hermes Agent can drive your desktop — clicking, typing, scrolling, dragging — in the **background** on **macOS, Windows, and Linux**. Your cursor doesn't move, keyboard focus doesn't change, and your virtual desktops / Spaces don't switch on you. You and the agent co-work on the same machine.
+Hermes Agent can click, type, scroll and drag on **macOS, Windows and Linux**. Notebook programs use the foreground by default and can move your pointer or change focus. Individual actions try background delivery first, which lets you keep working when the application supports it.
 
 Unlike most computer-use integrations, this works with **any tool-capable model** — Claude, GPT, Gemini, or an open model on a local OpenAI-compatible endpoint. There's no Anthropic-native schema to worry about.
 
@@ -23,6 +23,49 @@ The built-in `computer_use` toolset is the recommended Hermes integration. It sp
 The result is the same on every platform: the agent can read the accessibility tree of any visible window AND post synthesized events without bringing it to front, switching virtual desktops, or moving the real OS cursor.
 
 For the underlying contract — *why* background mode matters, the no-foreground invariant, click-dispatch internals — see **[cua.ai/docs/explanation/the-no-foreground-contract](https://cua.ai/docs/explanation/the-no-foreground-contract)**.
+
+## [Working through a sequence](#working-through-a-sequence)
+
+Hermes can group up to 16 ordinary inputs on one captured window with `action: "run_steps"`. Each step has an `action` and its normal arguments. The device, window and delivery mode belong to the whole call. Hermes checks all the steps and requests the usual permissions **before** the first input. A refusal or failed input stops the sequence. Earlier inputs are not rolled back. Check the screen before continuing; never replay the whole sequence just because the last step failed.
+
+### [Desktop notebook](#desktop-notebook)
+
+For a dedicated local session, start `hermes chat -t computer_use`. In a fresh interactive session with one unambiguous device, Hermes can include the first window image with your first message. If you do not want an opening screenshot, use a regular chat instead. Mixed sessions, resumed chats, and one-shot queries wait for an explicit tool call. On supported drivers the model gets the notebook directly in a dedicated session, without searching for tools first. In that mode the model sends each group of inputs as one JavaScript program. Program inputs use the foreground by default, so they can move focus or the pointer. Binding a window requests permission to raise it. Regular chats keep both individual actions (background first) and the notebook. An explicit background request stays in the background; Hermes never escalates it silently. You don't need a special launch flag. In a regular chat, Hermes loads the computer-use tool on demand and can use the same notebook alongside other tools. Local sessions with notebook support skip the driver's window-change wait after each input, including individual inputs. Check the fresh observation after each cell and allow for loading screens. Connected devices and the shared macOS daemon retain their own timing. An explicit `CUA_DRIVER_WINDOW_CHANGE_TIMEOUT_MS` takes precedence.
+
+On supported installations `computer_use` can run short JavaScript programs. The notebook starts with `shot()` and returns an updated screenshot, window list and current target after each program by default. Each group of actions uses one observation and goes through the same checks. A live program can read updated controls on the same window between groups:
+
+``` min-w-full
+live(function* () {
+  const more = find(/^Show details$/)
+  if (more.length !== 1) return
+  press(more[0].index)
+  yield refresh()
+  emit(find(/^Status/).map(row => row.label))
+})
+```
+
+Each `yield refresh()` runs the preceding inputs, then refreshes `ax`, `tree` and `find` without a model round trip. Use at most four refreshes and 16 inputs in total. If a later group stops, earlier actions still count. Never replay them.
+
+Keep a window reference with `var editor = bindApp()`. In a later cell, `editor.press("Save")` by itself looks up a unique exact label in that same window. Use `parent_index` and `depth` when supplied to understand groups. Do not keep numeric indices across reads, even if nothing appears to change.
+
+On Linux X11 and supported local Windows installations, a directly owned dialog can become the next observation. Windows requires the original window to be disabled and its modal dialog active on the same application thread. When it closes and focus returns to the verified parent, the notebook observes that parent again without discarding committed variables. Queued input is never redirected into a new window. Inspect the new observation before acting.
+
+For example, the model can define a helper in one call and reuse it in another:
+
+``` min-w-full
+function buttons() { return find(/button/i).map(e => [e.index, e.label]) }
+emit(buttons())
+```
+
+``` min-w-full
+emit(buttons().filter(([index, label]) => label.includes("Save")))
+```
+
+- `windows` lists native windows. `target` identifies the captured window. Use `bind(pid, window_id)` alone to select a listed window and see it before acting. Foreground binding also requests permission to raise it.
+- `elements` (also `ax`) and `tree` describe the last capture. Missing controls may just mean an incomplete accessibility tree. Use `click(x,y)` on the screenshot when needed. `press(index)` must be the first input because indices are valid only for that capture.
+- `key`, `type`, `double`, `drag`, `scroll`, `wait(ms)` and `step` queue actions. `verify(/saved/i)` looks for matches on the **next** capture. Check the resulting app state; matching text alone does not prove delivery.
+- Functions and `var` declarations live in this notebook. Keep small JSON notes in `state` across successful calls. A script failure discards pending inputs and can reset the JavaScript environment. Human takeover or a backend restart invalidates the old notebook. Never store secrets in it.
+- JavaScript has no host bindings for files, network, processes or driver access. Each queued input still uses Hermes permissions. Existing single actions work without the JavaScript runtime.
 
 ## [Which machine it drives](#which-machine-it-drives)
 
@@ -53,17 +96,11 @@ After installing, regardless of which path you took, grant the platform-appropri
 
 | Platform | Prereqs |
 |----|----|
-| **macOS** | System Settings → Privacy & Security → **Accessibility** + **Screen Recording**. Grant the identity named by `hermes computer-use doctor` (CuaDriver, `com.trycua.driver`, in every permission mode — the driver daemon always launches through `CuaDriver.app`). |
+| **macOS** | System Settings → Privacy & Security → **Accessibility** + **Screen & System Audio Recording** (named **Screen Recording** on macOS 14 and earlier). Grant the identity named by `hermes computer-use doctor` (CuaDriver, `com.trycua.driver`, in every permission mode — the driver daemon always launches through `CuaDriver.app`). |
 | **Windows** | None at install time. If you're driving over SSH (not RDP / console), you need the autostart pattern — see [cua.ai/docs/how-to-guides/driver/windows-ssh](https://cua.ai/docs/how-to-guides/driver/windows-ssh) for the Session 0 ↔ Session 1+ proxy. |
 | **Linux** | A reachable display server: `DISPLAY` set for X11, or `XDG_SESSION_TYPE=wayland`. Wayland sessions need an XWayland bridge for capture. AT-SPI must be on (default on GNOME/KDE/Xfce). |
 
-Then start a session with the toolset enabled:
-
-``` min-w-full
-hermes -t computer_use chat
-```
-
-or add `computer_use` to your enabled toolsets in `~/.hermes/config.yaml`.
+In a regular chat with `computer_use` enabled, ask Hermes to use the desktop. If your profile excludes it, add `computer_use` to your enabled toolsets in `~/.hermes/config.yaml`. Only use `hermes chat -t computer_use` if you want a dedicated desktop session without the other toolsets.
 
 ## [Permission modes and logged-in browser profiles](#permission-modes-and-logged-in-browser-profiles)
 
@@ -97,6 +134,8 @@ On macOS, private-session daemons launch through the installed `CuaDriver.app` b
 computer_use:
   allow_unsigned_driver: true   # local driver development only
 ```
+
+In the default (standard) mode the driver's own verbs (`mcp`, `permissions status`, `permissions grant`) start a shared daemon when none is running, and the driver hardcodes `/Applications/CuaDriver.app` for that. Hermes installs its pinned bundle under `~/.hermes/tools/`, so before the `computer_use` session, `hermes computer-use doctor`, the permissions status check and `hermes computer-use permissions grant`, it starts that daemon from the pinned `CuaDriver.app` itself (same signature check, at most 15 seconds). No `/Applications` copy is needed, and a different-version one there is not used.
 
 Each MCP transport owns a private lifecycle session inside its runtime. A public session name is only a label for cursor identity and session-scoped state. It does not select, share, or keep a runtime alive. Turning `/yolo` off, resetting or closing the Hermes session, cancellation cleanup, or process exit closes that transport session. Hermes also stops private runtimes that it launched for bounded or unrestricted access. One Hermes conversation cannot change another runtime's mode or grants. Bounded and unrestricted modes use a private embedded daemon, launched through `CuaDriver.app` on macOS (see above).
 
@@ -224,14 +263,13 @@ Pair with `approvals.mode: manual` in `~/.hermes/config.yaml` if you want every 
 
 ## [Token efficiency](#token-efficiency)
 
-Screenshots are expensive. Hermes applies four layers of optimisation:
+Screenshots are expensive. Hermes applies three client-side optimizations:
 
-- **Screenshot eviction** — on every provider, screenshots ride each request until it would cross a per-request image limit; then the oldest batch becomes `[screenshot removed to save context]` placeholders. The block limit is 100 images when every image in the request is at most 2000 px per side (Hermes embeds its own screenshots at 1568 px or less), and 20 when any image is larger, because above 20 images Anthropic holds every image to that stricter per-side cap. A 24 MB image-data budget applies either way. Below the limit nothing is rewritten, so the prompt-cache prefix survives; at it, one slower turn per batch instead of one per screenshot. Images you attach yourself count against the limit but are never removed; when they alone exceed it, screenshots are still retired in whole batches, never one per new image. A retired screenshot stays retired for the rest of the session, even when a later request would have room for it again (a smaller new screenshot, or an attached image that has dropped out of the request).
+- **Screenshot eviction** — on every provider, screenshots ride each request until it would cross a per-request image limit; then the oldest batch becomes `[screenshot removed to save context]` placeholders. The block limit is 100 images when every image in the request is at most 2000 px per side (Hermes embeds its own screenshots at 1568 px or less), and 20 when any image is larger or its dimensions are unknown, because above 20 images Anthropic holds every image to that stricter per-side cap. A 24 MB image-data budget applies either way. Below the limit nothing is rewritten, so the prompt-cache prefix survives; at it, one slower turn per batch instead of one per screenshot. Images you attach yourself count against the limit but are never removed; when they alone exceed it, screenshots are still retired in whole batches, never one per new image. A retired screenshot stays retired for the rest of the session, even when a later request would have room for it again (a smaller new screenshot, or an attached image that has dropped out of the request).
 - **Client-side compression pruning** — the context compressor detects multimodal tool results and strips image parts from old ones.
-- **Image-aware token estimation** — each image is counted as ~1500 tokens (Anthropic's flat rate) instead of its base64 char length.
-- **Server-side context editing (Anthropic only)** — when active, the adapter enables `clear_tool_uses_20250919` via `context_management` so Anthropic's API clears old tool results server-side.
+- **Image-aware token estimation** — Hermes starts with an estimate of 1,500 tokens per image, then uses provider usage to calibrate it for each model and host. The estimate is for context planning, not a billing rate.
 
-A 20-action session on a 1568×900 display typically costs ~30K tokens of screenshot context, not ~600K.
+Enabling computer use does not automatically turn on Anthropic’s server-side context editing. Screenshots can remain in subsequent requests until Hermes retires them or compresses the conversation.
 
 ## [Limitations](#limitations)
 

@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/context-files"
 title: "[Context Files](#context-files)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Context Files](#context-files)

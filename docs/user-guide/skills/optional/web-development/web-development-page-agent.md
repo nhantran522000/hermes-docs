@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/web-development/web-development-page-agent"
 title: "[Page Agent](#page-agent)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Page Agent](#page-agent)

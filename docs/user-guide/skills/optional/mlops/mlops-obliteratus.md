@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mlops/mlops-obliteratus"
 title: "[Obliteratus](#obliteratus)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Obliteratus](#obliteratus)

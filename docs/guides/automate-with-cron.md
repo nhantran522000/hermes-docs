@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/automate-with-cron"
 title: "[Automate Anything with Cron](#automate-anything-with-cron)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Automate Anything with Cron](#automate-anything-with-cron)
@@ -201,7 +201,7 @@ Chain skills together for complex scheduled tasks. Skills are loaded in order be
 From the tool directly:
 
 ``` min-w-full
-cronjob(
+cronjob_manage(
     action="create",
     skills=["arxiv", "obsidian"],
     prompt="Search arXiv for papers on 'language model reasoning' from the past day. Save the top 3 as Obsidian notes.",

@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/prompt-assembly"
 title: "[Prompt Assembly](#prompt-assembly)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Prompt Assembly](#prompt-assembly)

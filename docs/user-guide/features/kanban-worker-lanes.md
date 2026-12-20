@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/kanban-worker-lanes"
 title: "[Kanban worker lanes](#kanban-worker-lanes)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Kanban worker lanes](#kanban-worker-lanes)

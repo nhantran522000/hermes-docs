@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/gaming/gaming-minecraft-modpack-server"
 title: "[Minecraft Modpack Server](#minecraft-modpack-server)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Minecraft Modpack Server](#minecraft-modpack-server)

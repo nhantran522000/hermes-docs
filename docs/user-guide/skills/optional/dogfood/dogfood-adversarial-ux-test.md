@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/dogfood/dogfood-adversarial-ux-test"
 title: "[Adversarial Ux Test](#adversarial-ux-test)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Adversarial Ux Test](#adversarial-ux-test)

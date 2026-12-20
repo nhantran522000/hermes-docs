@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-code-wiki"
 title: "[Code Wiki](#code-wiki)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Code Wiki](#code-wiki)

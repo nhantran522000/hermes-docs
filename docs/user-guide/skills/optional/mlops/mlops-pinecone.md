@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mlops/mlops-pinecone"
 title: "[Memory Providers](#memory-providers)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Memory Providers](#memory-providers)

@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/simplex"
 title: "[SimpleX Chat](#simplex-chat)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [SimpleX Chat](#simplex-chat)
@@ -144,7 +144,7 @@ cronjob(
 Or target a specific contact via the cron job's `deliver:` field, or from a shell script with the [`hermes send` CLI](https://hermes-agent.nousresearch.com/docs/guides/pipe-script-output):
 
 ``` min-w-full
-hermes send simplex:<contact-id> "Done!"
+hermes send --to simplex:<contact-id> "Done!"
 ```
 
 ## [Privacy notes](#privacy-notes)

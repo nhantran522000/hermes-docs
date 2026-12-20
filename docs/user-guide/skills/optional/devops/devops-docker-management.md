@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/devops/devops-docker-management"
 title: "[Docker Management](#docker-management)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Docker Management](#docker-management)

@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/daily-briefing-bot"
 title: "[Tutorial: Build a Daily Briefing Bot](#tutorial-build-a-daily-briefing-bot)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Tutorial: Build a Daily Briefing Bot](#tutorial-build-a-daily-briefing-bot)
@@ -246,7 +246,7 @@ Or ask conversationally:
 Remove my morning briefing cron job.
 ```
 
-Hermes will use `cronjob(action="list")` to find it and `cronjob(action="remove")` to delete it.
+Hermes will use `cronjob_manage(action="list")` to find it and `cronjob_manage(action="remove")` to delete it.
 
 ### [Check Gateway Status](#check-gateway-status)
 

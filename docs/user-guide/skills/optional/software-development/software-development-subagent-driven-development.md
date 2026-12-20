@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-subagent-driven-development"
 title: "[Subagent Driven Development](#subagent-driven-development)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Subagent Driven Development](#subagent-driven-development)

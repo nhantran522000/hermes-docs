@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-kanban-video-orchestrator"
 title: "[Kanban Video Orchestrator](#kanban-video-orchestrator)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Kanban Video Orchestrator](#kanban-video-orchestrator)

@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/devops/devops-hermes-s6-container-supervision"
 title: "[Hermes S6 Container Supervision](#hermes-s6-container-supervision)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Hermes S6 Container Supervision](#hermes-s6-container-supervision)

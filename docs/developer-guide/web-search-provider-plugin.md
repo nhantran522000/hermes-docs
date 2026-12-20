@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/web-search-provider-plugin"
 title: "[Building a Web Search Provider Plugin](#building-a-web-search-provider-plugin)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Building a Web Search Provider Plugin](#building-a-web-search-provider-plugin)

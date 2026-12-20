@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/cron-troubleshooting"
 title: "[Cron Troubleshooting](#cron-troubleshooting)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Cron Troubleshooting](#cron-troubleshooting)
@@ -78,9 +78,9 @@ If delivery fails, the job still runs — it just won't send anywhere. Check `he
 
 ### [Check 2: Check `[SILENT]` usage](#check-2-check-silent-usage)
 
-If your cron job produces no output, delivery is suppressed. If the agent response includes the cron quiet marker `[SILENT]`, delivery is also suppressed. This is intentional for monitoring jobs — but make sure your prompt is not accidentally suppressing everything.
+A successful job with no output sends nothing. To suppress a routine update, ask for `[SILENT]` alone. The bracketed marker can also suppress a reply at the start or on its own final line, but mentioning it mid-sentence does not.
 
-Use prompts like "respond with only \[SILENT\] if nothing changed." Avoid asking the agent to include `[SILENT]` inside a longer explanation, because cron treats that marker as a suppression signal.
+For example, `Expected [SILENT] but received an error` is delivered. See [scheduled tasks](../user-guide/features/cron.md) for the handling of incomplete markers.
 
 ### [Check 3: Platform token permissions](#check-3-platform-token-permissions)
 
@@ -104,7 +104,7 @@ cron:
 When a platform's credential lives in the relay connector (e.g. Slack or Discord fronted by a Team Gateway) rather than in your local `.env`, the **running gateway's live relay adapter is the only sender** — there is no standalone delivery path.
 
 - Scheduled fires work as long as the gateway is running: its ticker owns relay-fronted delivery.
-- A standalone `hermes cron run <id>` automatically **forwards the run to the gateway** over the api_server (`POST /api/jobs/{id}/run`). This requires the `api_server` platform to be enabled with an `API_SERVER_KEY` (16+ characters). A `--prompt` / `cronjob(action='run', prompt=...)` context is forwarded with it and applies to that single fire only.
+- A standalone `hermes cron run <id>` automatically **forwards the run to the gateway** over the api_server (`POST /api/jobs/{id}/run`). This requires the `api_server` platform to be enabled with an `API_SERVER_KEY` (16+ characters). For one-run context, ask the agent to use `cronjob_manage(action="run", job_id="…", prompt="…")`. The CLI `run` command has no `--prompt`; `edit --prompt` changes the stored job.
 - If the gateway is not reachable, the run fails with a "relay-fronted … start the gateway" error instead of the misleading `platform 'slack' not configured/enabled`. Start the gateway and retry.
 
 ------------------------------------------------------------------------
@@ -196,7 +196,7 @@ Each cron job creates a fresh AIAgent session, which may involve provider authen
 
 ### [Too many overlapping jobs](#too-many-overlapping-jobs)
 
-The scheduler executes jobs sequentially within each tick. If multiple jobs are due at the same time, they run one after another. Consider staggering schedules (e.g., `0 9 * * *` and `5 9 * * *` instead of both at `0 9 * * *`) to avoid delays.
+Jobs due together can run concurrently. Stagger their schedules or set `cron.max_parallel_jobs` to a positive limit for the agent. This limits concurrent work, not the number of jobs you can schedule.
 
 ### [Large script output](#large-script-output)
 
@@ -208,7 +208,7 @@ Scripts that dump megabytes of output will slow down the agent and may hit token
 
 ``` min-w-full
 hermes cron list                    # Show all jobs, states, next_run times
-hermes cron run <job_id>            # Schedule for next tick (for testing)
+hermes cron run <job_id>            # Request a real run now; may send messages
 hermes cron edit <job_id>           # Fix configuration issues
 hermes logs                         # View recent Hermes logs
 hermes skills list                  # Verify installed skills
@@ -220,7 +220,7 @@ hermes skills list                  # Verify installed skills
 
 If you've worked through this guide and the issue persists:
 
-1.  Run the job with `hermes cron run <job_id>` (fires on next gateway tick) and watch for errors in the chat output
+1.  Run the job with `hermes cron run <job_id>` only if it is safe to repeat its effects. Check the CLI outcome and `hermes cron runs <job_id>` before retrying.
 2.  Check `~/.hermes/logs/agent.log` for scheduler messages and `~/.hermes/logs/errors.log` for warnings
 3.  Open an issue at [github.com/NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) with:
     - The job ID and schedule

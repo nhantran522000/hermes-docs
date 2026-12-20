@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/github-pr-review-agent"
 title: "[Tutorial: Build a GitHub PR Review Agent](#tutorial-build-a-github-pr-review-agent)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Tutorial: Build a GitHub PR Review Agent](#tutorial-build-a-github-pr-review-agent)

@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/getting-started/learning-path"
 title: "[Learning Path](#learning-path)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Learning Path](#learning-path)
@@ -158,6 +158,7 @@ Not sure what's available? Here's a quick directory of major features:
 Based on where you are right now:
 
 - **Just finished installing?** → Head to the [Quickstart](quickstart.md) to run your first conversation.
+- **Installed and chatting?** → Try [Your First Week](https://hermes-agent.nousresearch.com/docs/getting-started/first-week) to plan a day and draft a message. See [Memory in Plain English](https://hermes-agent.nousresearch.com/docs/getting-started/memory-explained) to check a saved preference.
 - **Completed the Quickstart?** → Read [CLI Usage](../user-guide/cli.md) and [Configuration](../user-guide/configuration.md) to customize your setup.
 - **Comfortable with the basics?** → Explore [Tools](../user-guide/features/tools.md), [Skills](../user-guide/features/skills.md), and [Memory](../user-guide/features/memory.md) to unlock the full power of the agent.
 - **Setting up for a team?** → Read [Security](../user-guide/security.md) and [Sessions](../user-guide/sessions.md) to understand access control and conversation management.

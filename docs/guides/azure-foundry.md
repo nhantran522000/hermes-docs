@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/azure-foundry"
 title: "[Microsoft Foundry](#microsoft-foundry)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Microsoft Foundry](#microsoft-foundry)

@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/health/health-neuroskill-bci"
 title: "[Neuroskill Bci](#neuroskill-bci)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Neuroskill Bci](#neuroskill-bci)

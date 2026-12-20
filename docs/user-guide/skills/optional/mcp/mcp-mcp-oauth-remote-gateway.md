@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mcp/mcp-mcp-oauth-remote-gateway"
 title: "[Mcp Oauth Remote Gateway](#mcp-oauth-remote-gateway)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Mcp Oauth Remote Gateway](#mcp-oauth-remote-gateway)

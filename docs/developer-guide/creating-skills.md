@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/creating-skills"
 title: "[Creating Skills](#creating-skills)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Creating Skills](#creating-skills)
@@ -36,7 +36,7 @@ skills/
 │       └── scripts/              # Optional: helper scripts
 │           └── search_arxiv.py
 ├── productivity/
-│   └── ocr-and-documents/
+│   └── pdf/
 │       ├── SKILL.md
 │       ├── scripts/
 │       └── references/

@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/tools-runtime"
 title: "[Tools Runtime](#tools-runtime)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Tools Runtime](#tools-runtime)

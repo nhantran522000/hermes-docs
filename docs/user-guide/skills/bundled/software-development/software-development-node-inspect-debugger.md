@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/software-development/software-development-node-inspect-debugger"
 title: "[Node Inspect Debugger](#node-inspect-debugger)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Node Inspect Debugger](#node-inspect-debugger)

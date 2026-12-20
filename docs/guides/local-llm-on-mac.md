@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/local-llm-on-mac"
 title: "[Run Local LLMs on Mac](#run-local-llms-on-mac)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Run Local LLMs on Mac](#run-local-llms-on-mac)

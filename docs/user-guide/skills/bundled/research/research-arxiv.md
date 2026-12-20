@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/research/research-arxiv"
 title: "[Arxiv](#arxiv)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Arxiv](#arxiv)
@@ -189,6 +189,10 @@ For local PDF processing, see the `ocr-and-documents` skill.
 | `physics.comp-ph` | Computational Physics          |
 
 Full list: [https://arxiv.org/category_taxonomy](https://arxiv.org/category_taxonomy)
+
+## [Metadata lookup](#metadata-lookup)
+
+For exact titles, first authors, submission dates and versioned IDs, use `python scripts/search_arxiv.py --id 1706.03762,1512.03385 --metadata` rather than guessing from memory. This returns one JSON object per paper in API order. Match by ID, not position. A missing requested ID yields a nonzero exit even if other rows printed. Omit `--metadata` for abstracts, categories, links and full author lists.
 
 ## [Helper Script](#helper-script)
 

@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/vision"
 title: "[Vision & Image Paste](#vision--image-paste)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Vision & Image Paste](#vision--image-paste)
@@ -215,6 +215,19 @@ To override the automatic choice, set `agent.image_input_mode` in `config.yaml`:
 This is the knob to reach for when a backend accepts text but rejects native image input (for example an `openai-codex` account whose backend answers image requests with `server_error`): keep your main model and point `auxiliary.vision` at a different vision-capable provider and model (with `auxiliary.vision.provider: auto` the describer would auto-detect the same main model again). That alone switches images to the description path in `auto` mode; `agent.image_input_mode: text` makes the same choice explicit.
 
 Which auxiliary model handles the text-description path is configurable under `auxiliary.vision` — see [Auxiliary Models](../configuration.md#auxiliary-models).
+
+### [Audio files and videos](#audio-files-and-videos)
+
+Models that take audio natively (for example GPT-6.3 Astra on the OpenAI API, a Codex subscription, Nous Portal or OpenRouter) receive attached audio files as real audio. They can hear tone, music and background sound, not only the words. A video reaches any vision-capable model as up to 32 evenly spaced, timestamped frames. Its soundtrack rides along as audio when the model also takes audio. Voice notes keep going through speech-to-text.
+
+Two `config.yaml` keys choose the path, with the same values as `agent.image_input_mode`:
+
+| Key | `auto` (default) | `native` | `text` |
+|----|----|----|----|
+| `agent.audio_input_mode` | Native audio when the model reports audio input (`supports_audio` override, the Nous Portal catalog, or models.dev) | Always attach the audio | Leave a file-path note for a transcription or media tool |
+| `agent.video_input_mode` | Frames when the model takes images natively (the image decision above) | Always attach frames | Leave a file-path note for `video_analyze` |
+
+A clip is converted to MP3 unless it is already WAV or MP3. A recording longer than 20 minutes is not attached: the model's limit is 20 minutes per clip, and the user is told why. To mark a custom model as audio-capable, set `supports_audio: true` next to `supports_vision` in its `models:` entry.
 
 ### [`vision_analyze` has the same dual behavior](#vision_analyze-has-the-same-dual-behavior)
 

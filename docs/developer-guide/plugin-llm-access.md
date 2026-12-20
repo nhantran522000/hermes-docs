@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/plugin-llm-access"
 title: "[Plugin LLM Access](#plugin-llm-access)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Plugin LLM Access](#plugin-llm-access)

@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/security/security-godmode"
 title: "[Godmode](#godmode)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Godmode](#godmode)

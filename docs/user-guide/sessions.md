@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/sessions"
 title: "[Sessions](#sessions)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Sessions](#sessions)
@@ -575,6 +575,14 @@ Time values (`--older-than`, `--newer-than`, `--before`, `--after`) accept a dur
 
 Attribute filters: `--source` (platform, exact), `--title` / `--model` / `--branch` (case-insensitive substring), `--provider` (billing provider, exact), `--end-reason`, `--user`, `--chat-id`, `--chat-type` (exact), `--cwd` (path prefix), plus numeric bounds `--min/--max-messages`, `--min/--max-tokens` (input+output), `--min/--max-cost` (USD, actual falling back to estimated), and `--min/--max-tool-calls`. Using any filter disables the implicit 90-day default, so `hermes sessions prune --source cron` or `--model gpt-4o` matches all ages — add a time flag to narrow it. Only a completely bare `hermes sessions prune` keeps the 90-day cutoff. Every non-`--yes` run shows the match count plus the oldest and newest matching session before asking for confirmation.
 
+Pinned sessions are protected: `prune` skips them unless you pass `--include-pinned`, an explicit override that deletes matching pinned sessions too. `--include-archived` likewise opts archived sessions in.
+
+`--never-active` selects something different: gateway routing rows that were opened and never used (no messages, tokens, tool calls, or title) and are older than the age bound (`--older-than`, default 30 days). Ordinary prune only ever selects ended sessions, so it never reaches these rows.
+
+``` min-w-full
+hermes sessions prune --never-active --dry-run
+```
+
 Archived sessions are skipped by default; pass `--include-archived` to delete them too.
 
 info
@@ -603,6 +611,10 @@ hermes sessions archive --title "Review Hermes" --include-open --yes
 At least one filter is required — a bare `hermes sessions archive` refuses to archive your entire history. A compacted conversation is archived as a unit through its live tip: an old compression segment never matches on its own age, so a chat that is still active is never hidden because its history is long. Archived sessions are hidden from `hermes sessions list` and `/resume` but remain in the database and can be unarchived from the Desktop/Dashboard session list.
 
 A chat hidden by the `sessions.auto_archive` idle sweep comes back on its own once it is live again — when it is resumed, or when new activity compresses it into a fresh continuation. A chat you archived yourself (sidebar, API, or `hermes sessions archive`) stays archived until you unarchive it.
+
+The idle sweep is off by default. Turn it on with `sessions.auto_archive: true`; it then hides (never deletes) sessions with no activity for `sessions.auto_archive_days` (default 3). Pinned sessions are exempt.
+
+Subagent runs started by `delegate_task` are left out of session lists by default. Set `sessions.show_subagents: true` to list them in the Desktop sidebar and dashboard, nested under the session that started them.
 
 ### [Session Statistics](#session-statistics)
 
@@ -890,6 +902,21 @@ group_sessions_per_user: false
 
 That reverts groups/channels to a single shared session per room, which preserves shared conversational context but also shares token costs, interrupt state, and context growth.
 
+### [Keeping group members' recall apart](#keeping-group-members-recall-apart)
+
+By default (`recall_scope: shared`), the `session_search` tool searches every session the agent has, so in a group chat the agent can find and quote one member's conversation while answering another. To limit recall in group chats to the person asking, set:
+
+``` min-w-full
+group_sessions:
+  recall_scope: sender            # default: shared
+  # Optional: senders who may also recall their own DMs with the agent from a group chat
+  recall_operators: ["telegram:123456789"]
+```
+
+With `recall_scope: sender`, when someone talks to the agent in a group, channel or thread, `session_search` (searching, browsing recent sessions, reading or scrolling a session by ID) only reaches sessions stored with the same platform, the same chat and that person's own user ID. A sender listed in `recall_operators` (as `<platform>:<user id>`) can also reach their own direct messages with the agent on that platform. Sessions with no stored sender, other members' sessions, other chats, CLI/TUI/Desktop sessions and other profiles are not reachable from a group chat; a session outside the scope reads as not found.
+
+The sender is the person whose message the agent is answering now, not whoever started the session, so it also holds in a session several people share. It is designed for per-user group sessions (`group_sessions_per_user: true`, the default). Threads and topics are a separate setting, `thread_sessions_per_user`, which defaults to `false`: every participant then shares one thread session, and the sessions that thread stores are attributed to the member who started it, so the others cannot recall them. Set `thread_sessions_per_user: true` to give each thread member their own recallable session. It changes nothing in direct messages or in the CLI, TUI and Desktop. Built-in memory (`MEMORY.md`, `USER.md`) is still one store per agent, shared by everyone who talks to it, and anyone with operator access to the agent can still open every member's conversation. To keep people fully apart, give each of them their own [profile](profiles.md).
+
 ### [Session continuity](#session-continuity)
 
 Gateway conversations do not reset after inactivity or at a daily boundary. Use `/new` or `/reset` for an explicit new conversation; context compression remains automatic. Core ignores legacy `session_reset` settings, reset-policy overrides and reset-timer environment variables. If your config still sets `session_reset.mode` to `idle`, `daily` or `both`, gateway startup and `hermes doctor` warn about it. To keep time-based resets, install the catalog plugin that reads the same block unchanged: `hermes plugins install hermes-session-reset-policy`. Cached agents may be released to reclaim resources without replacing the durable conversation. Restart-recovery freshness limits automatic continuation, not the history loaded when you send a message.
@@ -930,7 +957,7 @@ The SQLite database uses WAL mode for concurrent readers and a single writer, wh
 
 The gateway routing index lives in the `gateway_routing` table inside `state.db`; `~/.hermes/sessions/sessions.json` is a **legacy mirror** of it, kept for backward compatibility (disable with `gateway.write_sessions_json: false`). It maps messaging session keys (`agent:main:<platform>:...`) to active session IDs. It only ever contains gateway/messaging entries, so if you run a messaging platform you'll see only those (e.g. `agent:main:whatsapp:dm:...`).
 
-This is **expected** and does **not** mean your CLI sessions are missing. `hermes sessions list`, `/sessions`, and the dashboard all read `state.db`, which holds **every** session (CLI, TUI, and gateway). The `/save` snapshots under `~/.hermes/sessions/saved/*.json` are convenience exports, not the index.
+This is **expected** and does **not** mean your CLI sessions are missing. `hermes sessions list`, `/resume`, and the dashboard all read `state.db`, which holds **every** session (CLI, TUI, and gateway). The `/save` snapshots under `~/.hermes/sessions/saved/*.json` are convenience exports, not the index.
 
 If CLI sessions genuinely don't appear in `hermes sessions list`, the cause is `state.db` not receiving them — run `hermes sessions repair` and watch for a `⚠ Session store unavailable` warning at CLI startup, which means SQLite persistence failed for that run.
 

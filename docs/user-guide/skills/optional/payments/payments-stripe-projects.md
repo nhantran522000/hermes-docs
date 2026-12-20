@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/payments/payments-stripe-projects"
 title: "[Stripe Projects](#stripe-projects)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Stripe Projects](#stripe-projects)

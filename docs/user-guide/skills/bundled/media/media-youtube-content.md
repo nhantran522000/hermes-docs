@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/media/media-youtube-content"
 title: "[Youtube Content](#youtube-content)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Youtube Content](#youtube-content)

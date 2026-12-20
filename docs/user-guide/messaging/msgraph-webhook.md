@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/msgraph-webhook"
 title: "[Microsoft Graph Webhook Listener](#microsoft-graph-webhook-listener)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Microsoft Graph Webhook Listener](#microsoft-graph-webhook-listener)

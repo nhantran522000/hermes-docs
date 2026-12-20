@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/worktree-ui-dev"
 title: "[TUI & Desktop from Worktrees](#tui--desktop-from-worktrees)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [TUI & Desktop from Worktrees](#tui--desktop-from-worktrees)

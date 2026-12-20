@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-shopify"
 title: "productivity-shopify"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 ## About this skill

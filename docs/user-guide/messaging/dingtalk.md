@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/dingtalk"
 title: "[DingTalk](#dingtalk)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [DingTalk](#dingtalk)

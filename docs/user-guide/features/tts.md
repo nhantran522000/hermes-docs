@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/tts"
 title: "[Voice & TTS](#voice--tts)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Voice & TTS](#voice--tts)

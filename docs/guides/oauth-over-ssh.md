@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/oauth-over-ssh"
 title: "[OAuth over SSH / Remote Hosts](#oauth-over-ssh--remote-hosts)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [OAuth over SSH / Remote Hosts](#oauth-over-ssh--remote-hosts)
@@ -21,6 +21,7 @@ The fix is a one-line SSH local-forward. For MCP servers on an interactive termi
 ssh -N -L 43827:127.0.0.1:43827 user@remote-host
 
 # In your existing SSH session on the remote machine:
+hermes plugins install spotify   # once; Spotify ships as a catalog plugin
 hermes spotify login --no-browser
 # → Hermes prints an authorize URL. Open it in a browser on your laptop.
 # → Your browser redirects to 127.0.0.1:43827/callback, the tunnel forwards
@@ -95,6 +96,7 @@ ssh -N -L 43827:127.0.0.1:43827 user@remote-host
 
 ``` min-w-full
 ssh user@remote-host
+hermes plugins install spotify   # once, if the plugin isn't installed yet
 hermes spotify login --no-browser
 ```
 

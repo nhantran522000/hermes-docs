@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/image-gen-provider-plugin"
 title: "[Building an Image Generation Provider Plugin](#building-an-image-generation-provider-plugin)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Building an Image Generation Provider Plugin](#building-an-image-generation-provider-plugin)

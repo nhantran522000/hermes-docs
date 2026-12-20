@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-here-now"
 title: "[Here Now](#here-now)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Here Now](#here-now)

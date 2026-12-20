@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/github/github-github-repo-management"
 title: "[Github](#github)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Github](#github)

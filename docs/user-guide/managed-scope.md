@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/managed-scope"
 title: "[Managed Scope](#managed-scope)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Managed Scope](#managed-scope)

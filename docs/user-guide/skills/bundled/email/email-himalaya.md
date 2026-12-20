@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/email/email-himalaya"
 title: "[Himalaya](#himalaya)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Himalaya](#himalaya)

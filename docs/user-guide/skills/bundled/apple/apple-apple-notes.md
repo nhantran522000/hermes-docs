@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/apple/apple-apple-notes"
 title: "[Apple Notes](#apple-notes)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Apple Notes](#apple-notes)

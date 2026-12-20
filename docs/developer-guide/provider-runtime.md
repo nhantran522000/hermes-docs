@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/provider-runtime"
 title: "[Provider Runtime Resolution](#provider-runtime-resolution)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Provider Runtime Resolution](#provider-runtime-resolution)

@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/api-server"
 title: "[API Server](#api-server)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [API Server](#api-server)
@@ -433,7 +433,7 @@ Server-Sent Events stream of the run's tool-call progress, token deltas, and lif
 
 Mid-turn assistant commentary — the `openai-codex` backend's `phase="commentary"` progress preambles, or text a model writes alongside its tool calls — arrives as `message.interim` (`text`, `already_streamed`), the same contract the TUI gateway uses. `already_streamed: true` means the text also went out as `message.delta`, so clients that render deltas can skip it. The final answer still arrives only in `run.completed`; private reasoning never becomes `message.interim`. Gate: `display.interim_assistant_messages` (default `true`).
 
-Tool lifecycle events carry `tool.started` (`tool`, `preview` of the arguments) and `tool.completed` (`tool`, `duration` in seconds, `error`, and a `preview` of the result). The `error` flag reflects the tool's own outcome — a non-zero terminal `exit_code`, a structured `{"error": ...}` result, a denied approval — whether the result arrives as a JSON string or an already-parsed object. The completion `preview` is the result text (structured results are JSON-encoded), passed through forced secret redaction and then truncated to 500 characters, so a client can tell an approval refusal (`BLOCKED: ...`) from an ordinary failure without receiving the unbounded tool payload.
+Tool lifecycle events carry `tool.started` (`tool`, `preview` of the arguments) and `tool.completed` (`tool`, `duration` in seconds, `error`, and a `preview` of the result). Both carry the call's `tool_call_id` when the runtime supplies one: pair a completion with its start by that id, not by tool name, since parallel calls of one tool share the name. The `error` flag reflects the tool's own outcome — a non-zero terminal `exit_code`, a structured `{"error": ...}` result, a denied approval — whether the result arrives as a JSON string or an already-parsed object. The completion `preview` is the result text (structured results are JSON-encoded), passed through forced secret redaction and then truncated to 500 characters, so a client can tell an approval refusal (`BLOCKED: ...`) from an ordinary failure without receiving the unbounded tool payload.
 
 When the agent delegates work to background subagents, the stream also carries `subagent.start` and `subagent.complete` lifecycle events, so clients can observe delegation outcomes — including timeouts and failures — instead of the run going silent while a child works. The `subagent.complete` payload carries the child's status, summary, duration, token/cost figures, a `child_session_id` for correlation, and the `delegation_id` of the batch it belongs to (so concurrent or nested fan-outs stay distinguishable); free-text fields pass forced secret redaction before leaving the process. Per-tool child events (`subagent.tool`, progress ticks) are intentionally **not** forwarded — they are high-volume UI noise; use the per-child live transcript files for play-by-play. These events are available while the parent stream is open; a late detached completion does not reopen a finished run's SSE stream or change its terminal status.
 
@@ -536,7 +536,7 @@ External UIs can manage Hermes sessions over REST without standing up the dashbo
 | `GET` | `/api/sessions/{id}/messages` | Message history for a session. `include_compacted=true` also returns the turns a context compaction archived (default: live transcript only). `inline_images=false` renders image attachments as `[image]` placeholders instead of inline data URIs — the transcript travels in kilobytes, for clients reading over a network |
 | `POST` | `/api/sessions/{id}/fork` | Branch the session via the session store's lineage (matches CLI `/branch` semantics) |
 | `POST` | `/api/sessions/{id}/chat` | Run one synchronous agent turn |
-| `POST` | `/api/sessions/{id}/chat/stream` | SSE wrapper over a single turn — emits `assistant.delta`, `assistant.commentary` (mid-turn commentary: `message_id`, `text`, `already_streamed`; never folded into `assistant.completed`), `tool.started`, `tool.completed`, `tool.failed` (a tool that finished with an error), then a terminal `run.completed` / `run.failed` / `run.cancelled` event that matches how the turn ended (see [Terminal run status](../../developer-guide/programmatic-integration.md#terminal-run-status)) |
+| `POST` | `/api/sessions/{id}/chat/stream` | SSE wrapper over a single turn — emits `assistant.delta`, `assistant.commentary` (mid-turn commentary: `message_id`, `text`, `already_streamed`; never folded into `assistant.completed`), `tool.started`, `tool.completed`, `tool.failed` (a tool that finished with an error; the three tool events carry `tool_call_id` when the runtime supplies one, so pair a completion with its start by that id: parallel calls of one tool finish in any order), then a terminal `run.completed` / `run.failed` / `run.cancelled` event that matches how the turn ended (see [Terminal run status](../../developer-guide/programmatic-integration.md#terminal-run-status)) |
 
 `/v1/capabilities` advertises the full surface via `session_*` feature flags and `endpoints.session_*` entries so external UIs can detect support and fall back safely. Inline images are supported in `chat` and `chat/stream` payloads (multimodal-aware path).
 
@@ -559,7 +559,7 @@ curl -N -X POST http://localhost:8642/api/sessions/$ID/chat/stream \
 ``` min-w-full
 curl http://localhost:8642/v1/skills \
   -H "Authorization: Bearer $API_SERVER_KEY"
-# → [{"name": "github-pr-workflow", "description": "...", "category": "..."}, ...]
+# → [{"name": "github", "description": "...", "category": "..."}, ...]
 
 curl http://localhost:8642/v1/toolsets \
   -H "Authorization: Bearer $API_SERVER_KEY"

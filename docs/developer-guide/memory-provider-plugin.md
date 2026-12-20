@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/memory-provider-plugin"
 title: "[Building a Memory Provider Plugin](#building-a-memory-provider-plugin)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Building a Memory Provider Plugin](#building-a-memory-provider-plugin)
@@ -119,6 +119,12 @@ Do not assume `os.getcwd()` identifies the conversation's workspace: one Desktop
 
 Desktop/TUI workspace changes synchronize the live agent's `session_cwd` through `tui_gateway/session_workdir.py::_register_session_cwd`, including when a deferred agent is attached after a workspace move. This lets a first or restarted Codex app-server session use the current workspace instead of its construction-time cwd. It does not move an already-running Codex thread, reinitialize memory providers, change an existing Honcho session identity, or invalidate the cached system prompt. Provider initialization still receives the construction-time workspace; absent or empty cwd remains unpinned.
 
+## [Session history](#session-history)
+
+Implement `bind_store(self, store: MemoryStore)` to receive a read-only session reader before `initialize` on a primary agent. Import `MemoryStore` from `agent.memory_provider`. `store.recent(20)` looks at the most recent 20 active rows of the current session and returns user and assistant text in chronological order. Each `MemoryMessage` has `role` and `text`. Tool output, structured content and display-only rows are excluded. The host applies the same redaction as for other memory callbacks. The limit must be between 1 and 100.
+
+The reader follows session switches. A missing store, a different profile or a closed manager yields no rows. Do not keep the reader across initializations.
+
 ## [Required Methods](#required-methods)
 
 ### [Core Lifecycle](#core-lifecycle)
@@ -156,6 +162,17 @@ Desktop/TUI workspace changes synchronize the live agent's `session_cwd` through
 The two agent hooks run on an uninitialized instance with that agent's home and its own secrets bound: its `.env` plus its configured secret sources (1Password and the like). A key it lacks reads as unset: the caller's environment is never used. An exception (`SystemExit` included) is logged and never fails the create or rename. They run inside the create/rename request on every surface, so do network work on a background thread. Under `plugins.isolation: host` they run in a plugin host of their own, separate from the agent's shared host and stopped when they return, so module-level state from the shared host's import isn't visible to them.
 
 For native `replace` and `remove`, `metadata["previous_content"]` contains the full entry selected under the native-store lock. Notifications are emitted only after the complete write or batch succeeds. Batch notifications preserve operation order; each operation's previous content reflects earlier operations in that batch. `old_text` is the caller's search text, not the identity of the changed entry. Older Hermes versions can omit `previous_content`. Providers that require exact identity should skip destructive mirroring when it is absent.
+
+An add whose entry is already in the store changes nothing and is not sent, so repeating the same write reaches your provider once. Staged (awaiting approval) and refused writes are never sent. `metadata["scope_version"]` is a content hash of the target's committed entries after the write: identical content has the same version in every process. A provider that consolidates in the background can record versions with `agent.memory_provider.CommittedScopeVersions`:
+
+``` min-w-full
+self.versions.note(target, metadata["scope_version"])   # in on_memory_write
+examined = self.versions.pending()                       # before a review
+...                                                      # review those scopes
+self.versions.mark_examined(examined)                    # after it succeeds
+```
+
+`mark_examined` clears only the versions that review saw. A scope written again while the review ran stays pending for the next one.
 
 ### [Oversized prefetch results](#oversized-prefetch-results)
 

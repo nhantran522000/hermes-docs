@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/mixture-of-agents"
 title: "[Mixture of Agents](#mixture-of-agents)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Mixture of Agents](#mixture-of-agents)
@@ -146,7 +146,7 @@ moa:
 ```
 
 - `display` — redacts **user-visible surfaces only**: the labelled reference blocks rendered in the UI and the records written by `save_traces`. The aggregator still receives the raw advisor text, so answer quality is unaffected.
-- `full` — additionally redacts the advisor text injected into the aggregator prompt (and the one-shot `/moa` synthesis input).
+- `full` — additionally redacts the advisor text injected into the aggregator prompt.
 
 Credential shapes (API-key prefixes, JWTs, private keys, DB connection strings) are masked by Hermes' central secret redactor; the MoA filter adds email and clearly formatted phone-number redaction on top. Patterns are deliberately conservative for code-review-style advice: bare digit runs, line numbers, timestamps, git SHAs, and IP addresses are never touched — only delimited phone formats like `(555) 123-4567` or `555-123-4567` match.
 

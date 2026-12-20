@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/secret-source-plugin"
 title: "[Building a Secret Source Plugin](#building-a-secret-source-plugin)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Building a Secret Source Plugin](#building-a-secret-source-plugin)

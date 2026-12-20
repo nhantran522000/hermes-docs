@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/reference/faq"
 title: "[FAQ & Troubleshooting](#faq--troubleshooting)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [FAQ & Troubleshooting](#faq--troubleshooting)
@@ -837,7 +837,7 @@ Skills with very long descriptions are truncated to 40 characters in the Telegra
 
 ``` min-w-full
 # On the source machine
-hermes profile export work ./work-backup.tar.gz
+hermes profile export work -o ./work-backup.tar.gz
 
 # Copy the file to the target machine, then:
 hermes profile import ./work-backup.tar.gz work

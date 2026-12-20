@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/media/media-gif-search"
 title: "[Gif Search](#gif-search)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Gif Search](#gif-search)

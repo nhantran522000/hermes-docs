@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-claude-code"
 title: "[Claude Code](#claude-code)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Claude Code](#claude-code)

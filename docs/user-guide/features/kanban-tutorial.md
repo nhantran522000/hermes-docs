@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/kanban-tutorial"
 title: "[Kanban tutorial](#kanban-tutorial)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Kanban tutorial](#kanban-tutorial)

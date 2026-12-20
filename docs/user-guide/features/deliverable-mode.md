@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/deliverable-mode"
 title: "[Deliverable Mode](#deliverable-mode)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Deliverable Mode](#deliverable-mode)

@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/provider-routing"
 title: "[Provider Routing](#provider-routing)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Provider Routing](#provider-routing)

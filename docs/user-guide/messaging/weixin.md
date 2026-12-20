@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/weixin"
 title: "[Weixin (WeChat)](#weixin-wechat)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Weixin (WeChat)](#weixin-wechat)

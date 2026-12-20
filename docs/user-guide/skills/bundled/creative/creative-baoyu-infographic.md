@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/creative/creative-baoyu-infographic"
 title: "[Baoyu Infographic](#baoyu-infographic)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Baoyu Infographic](#baoyu-infographic)

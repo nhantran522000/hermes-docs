@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/wecom-callback"
 title: "[WeCom Callback (Self-Built App)](#wecom-callback-self-built-app)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [WeCom Callback (Self-Built App)](#wecom-callback-self-built-app)

@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-osint-investigation"
 title: "[Osint Investigation](#osint-investigation)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Osint Investigation](#osint-investigation)

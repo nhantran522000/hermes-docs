@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/adding-providers"
 title: "[Adding Providers](#adding-providers)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Adding Providers](#adding-providers)

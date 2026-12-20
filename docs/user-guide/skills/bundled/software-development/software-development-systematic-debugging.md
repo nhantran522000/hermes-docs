@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/software-development/software-development-systematic-debugging"
 title: "[Systematic Debugging](#systematic-debugging)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Systematic Debugging](#systematic-debugging)

@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/getting-started/installation"
 title: "[Installation](#installation)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Installation](#installation)
@@ -71,6 +71,8 @@ A new install lands on the latest stable release, the channel `hermes update` fo
 To leave the browser tools out, pass `--skip-browser` on POSIX or `-SkipBrowser` on Windows; for the computer-use driver, `--skip-computer-use` / `-SkipComputerUse`. Hermes remembers these choices: later installs and `hermes update` do not add them back. Run `hermes pm install chromium` or `hermes pm install cua-driver` to install them and undo the choice.
 
 The scripts create a launcher and prepare the data directory. Interactive runs also invoke setup and gateway configuration. `--non-interactive` on POSIX, or `-NonInteractive` on Windows, skips stages that need input. The optional `--include-desktop` / `-IncludeDesktop` stage builds the desktop from source.
+
+To decide about the background gateway service up front, pass `--install-gateway-service` / `-InstallGatewayService` or `--no-gateway-service` / `-NoGatewayService`; both work with `--non-interactive`. The first runs `hermes gateway install --if-missing --start-on-login --no-start-now`: the gateway is set to start at your next login (or with `hermes gateway start`), but the installer does not start it. A host with no service manager (a container, Termux) prints a warning and the install still succeeds. The second records that you do not want the service and installs nothing.
 
 On a terminal the scripts show one status line per step and write the output of git, uv and the builds to `logs/install.log` under the Hermes data directory; a failed step prints its last lines and the log path. CI (`CI` or `GITHUB_ACTIONS` set), redirected output, `--verbose` / `-Verbose` or `HERMES_INSTALL_VERBOSE=1` stream everything instead.
 
@@ -167,7 +169,7 @@ Run the source installer as the intended service user. Its home, tool store, con
 
 4.  Run `hermes doctor` from that account. Use the installed wrapper, not a hardcoded `venv/bin/hermes` path.
 
-5.  For a Linux user service that must survive logout, enable lingering as an administrator:
+5.  For a Linux user service that must survive logout, `hermes gateway install` tries non-root `loginctl enable-linger` automatically first. If your system denies non-root lingering, enable it once as an administrator:
 
     ``` min-w-full
     sudo loginctl enable-linger SERVICE_USER

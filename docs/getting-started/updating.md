@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/getting-started/updating"
 title: "[Updating & Uninstalling](#updating--uninstalling)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Updating & Uninstalling](#updating--uninstalling)
@@ -131,12 +131,13 @@ An older release cannot run on a `state.db` the gateway runtime has written. Eac
 - **`hermes update`** refuses a target (`--branch`, a channel switch, a pinned release) that predates the gateway runtime while any agent's `state.db` holds gateway runtime history. It stops before touching the checkout, lists the affected stores and the way back.
 - **An older release run on the upgraded store** (a hand `git checkout` of an old tag) cannot delete or prune sessions with gateway runtime history. `hermes sessions delete` and `prune` stop with `Refused to delete a session that has gateway runtime history`. Older releases still print this inside a traceback, and `prune` rolls back its whole batch.
 - **A running gateway** whose checkout is moved back to such a release stops itself within about 30 seconds, so the older release can start its own.
+- **A gateway starting on a store a newer release marked as holding work this release cannot read** (a saved-state feature it does not know) refuses to take the store over before it recovers, replays or runs any of that work. For the launch profile the boot fails with `incompatible_saved_state` and names the blocking features; a served secondary profile is parked and the others are served. Go back to the newer release to finish or cancel that work, or restore the pre-update state as below.
 
 To go back anyway, restore the state from before the update instead of running the older release on the upgraded database:
 
 1.  `hermes gateway stop`
 2.  Check out the older release.
-3.  Restore the newest pre-update snapshot (`/snapshot restore <id>`), or a full backup taken with `hermes update --backup` (`hermes import <backup.zip>`). Quick snapshots skip a `state.db` larger than 1 GiB; large stores need the full backup.
+3.  Restore the newest pre-update snapshot (`/backup snapshot restore <id>`), or a full backup taken with `hermes update --backup` (`hermes import <backup.zip>`). Quick snapshots skip a `state.db` larger than 1 GiB; large stores need the full backup.
 
 Sessions and messages created after the update are not in that snapshot.
 
@@ -316,6 +317,10 @@ git stash apply stash@{0}
 
 You can pass `--keep-stash` to a terminal `hermes update` too if you want the same never-reapply behavior interactively.
 
+### [Unattended updates: `--yes`](#unattended-updates---yes)
+
+`hermes update --yes` (or `-y`) runs without stopping at any prompt, which is what you want for a script or a cron job. It applies the config migration (skipping API-key entry; run `hermes config migrate` afterwards to fill those in), skips the fork-upstream prompt without adding a remote, and handles local source changes the same way as a non-interactive update: `updates.non_interactive_local_changes` decides whether they are restored or discarded.
+
 ### [Preview-only: `hermes update --check`](#preview-only-hermes-update---check)
 
 `hermes update --check` compares the checkout with the selected channel's target (the latest stable release by default, `origin/main` on the main channel) without applying code, installing dependencies, or restarting gateways. The comparison can fetch Git metadata; it is not a promise of zero filesystem writes. Package-owned installs report their external update method.
@@ -391,6 +396,8 @@ Windows can hold executable and native-extension files open while processes run.
 Follow any blocker diagnostic for the specific process and installation. Do not kill every process named Python or Hermes. Source updates and MSIX package replacement have different owners and shutdown requirements.
 
 On Windows, `--force` also lets the update proceed when another `hermes.exe` is detected, and `--force-venv` mutates the venv while other processes hold it. Neither is a normal update instruction or a guarantee that an OS file lock can be bypassed. Inspect `hermes update --plan`, the update log, and `hermes pm status` before retrying a failed update.
+
+To see exactly which processes are holding the install's Python environment, run `hermes update --list-venv-holders`. It changes nothing: it prints the processes the update would refuse on as a JSON list of `{pid, exe, argv, kind}` entries (`kind` is `gateway`, `backend` for a Desktop backend, `hermes:<subcommand>`, or `python`) and exits `0` when the environment is free or `3` when holders are present. A scheduled update can stop exactly those processes and retry. On Linux and macOS the list is always empty.
 
 ### [Recommended Post-Update Validation](#recommended-post-update-validation)
 

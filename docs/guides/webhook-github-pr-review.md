@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/webhook-github-pr-review"
 title: "[Automated GitHub PR Comments with Webhooks](#automated-github-pr-comments-with-webhooks)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Automated GitHub PR Comments with Webhooks](#automated-github-pr-comments-with-webhooks)

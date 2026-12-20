@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/browser-provider-plugin"
 title: "[Building a Browser Provider Plugin](#building-a-browser-provider-plugin)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Building a Browser Provider Plugin](#building-a-browser-provider-plugin)

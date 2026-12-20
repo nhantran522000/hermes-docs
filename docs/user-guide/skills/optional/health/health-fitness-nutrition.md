@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/health/health-fitness-nutrition"
 title: "[Fitness Nutrition](#fitness-nutrition)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Fitness Nutrition](#fitness-nutrition)

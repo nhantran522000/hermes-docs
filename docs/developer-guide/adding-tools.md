@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/adding-tools"
 title: "[Adding Tools](#adding-tools)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Adding Tools](#adding-tools)

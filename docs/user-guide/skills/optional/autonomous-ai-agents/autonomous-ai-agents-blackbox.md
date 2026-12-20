@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/autonomous-ai-agents/autonomous-ai-agents-blackbox"
 title: "[Blackbox](#blackbox)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Blackbox](#blackbox)

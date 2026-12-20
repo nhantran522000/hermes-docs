@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/creative/creative-concept-diagrams"
 title: "[Concept Diagrams](#concept-diagrams)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Concept Diagrams](#concept-diagrams)

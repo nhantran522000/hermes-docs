@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/checkpoints-and-rollback"
 title: "[Checkpoints and `/rollback`](#checkpoints-and-rollback)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Checkpoints and `/rollback`](#checkpoints-and-rollback)

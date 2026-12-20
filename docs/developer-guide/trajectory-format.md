@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/trajectory-format"
 title: "[Trajectory Format](#trajectory-format)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Trajectory Format](#trajectory-format)

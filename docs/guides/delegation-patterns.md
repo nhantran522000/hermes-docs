@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/delegation-patterns"
 title: "[Delegation & Parallel Work](#delegation--parallel-work)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Delegation & Parallel Work](#delegation--parallel-work)
@@ -203,7 +203,7 @@ Subagents inherit the parent's enabled toolsets. `delegate_task` does not accept
 ## [Constraints](#constraints)
 
 - **Default 10 parallel tasks**: batches default to 10 concurrent subagents (configurable via `delegation.max_concurrent_children` in config.yaml, no hard ceiling, only a floor of 1)
-- **Nested delegation is opt-in**: leaf subagents (default) cannot call `delegate_task`, `clarify`, `memory`, `send_message`, or `cronjob_manage`. When `delegation.max_spawn_depth` is raised above the default of 1 (floor 1, no ceiling), children above the leaf depth keep `delegate_task` for further delegation; the other four remain blocked. Disable globally via `delegation.orchestrator_enabled: false`.
+- **Nested delegation is opt-in**: leaf subagents (default) cannot call `delegate_task`, `clarify`, `memory`, `send_message`, `desktop_project`, or `cronjob_manage`. When `delegation.max_spawn_depth` is raised above the default of 1 (floor 1, no ceiling), children above the leaf depth keep `delegate_task` for further delegation; the other restrictions still apply. Disable globally via `delegation.orchestrator_enabled: false`.
 
 ### [Tuning Concurrency and Depth](#tuning-concurrency-and-depth)
 

@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/feishu"
 title: "[Feishu / Lark](#feishu--lark)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Feishu / Lark](#feishu--lark)

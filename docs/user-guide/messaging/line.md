@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/line"
 title: "[LINE Setup](#line-setup)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [LINE Setup](#line-setup)

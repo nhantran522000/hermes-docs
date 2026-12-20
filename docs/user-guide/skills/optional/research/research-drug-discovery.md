@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/research/research-drug-discovery"
 title: "[Drug Discovery](#drug-discovery)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Drug Discovery](#drug-discovery)

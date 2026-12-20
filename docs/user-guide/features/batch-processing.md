@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/batch-processing"
 title: "[Batch Processing](#batch-processing)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Batch Processing](#batch-processing)

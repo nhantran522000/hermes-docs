@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/creative/creative-songwriting-and-ai-music"
 title: "[Songwriting And Ai Music](#songwriting-and-ai-music)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Songwriting And Ai Music](#songwriting-and-ai-music)

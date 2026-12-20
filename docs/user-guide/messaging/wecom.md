@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/wecom"
 title: "[WeCom (Enterprise WeChat)](#wecom-enterprise-wechat)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [WeCom (Enterprise WeChat)](#wecom-enterprise-wechat)

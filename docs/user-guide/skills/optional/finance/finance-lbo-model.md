@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/finance/finance-lbo-model"
 title: "[Lbo Model](#lbo-model)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Lbo Model](#lbo-model)

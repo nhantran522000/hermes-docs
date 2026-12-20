@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/productivity/productivity-memento-flashcards"
 title: "[Memento Flashcards](#memento-flashcards)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Memento Flashcards](#memento-flashcards)

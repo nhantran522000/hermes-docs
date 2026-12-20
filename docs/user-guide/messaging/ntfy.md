@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/ntfy"
 title: "[ntfy](#ntfy)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [ntfy](#ntfy)
@@ -95,7 +95,7 @@ cronjob(
 Or target a specific topic explicitly via the cron job's `deliver:` field, or from a shell script with the [`hermes send` CLI](https://hermes-agent.nousresearch.com/docs/guides/pipe-script-output):
 
 ``` min-w-full
-hermes send ntfy:alerts-channel "Done!"
+hermes send --to ntfy:alerts-channel "Done!"
 ```
 
 This works even when the cron runs out-of-process from the gateway — the plugin registers a `standalone_sender_fn` that opens its own HTTP connection.

@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/devops/devops-watchers"
 title: "[Watchers](#watchers)"
-last_crawled: 2026-12-14
+last_crawled: 2026-12-20
 ---
 
 # [Watchers](#watchers)

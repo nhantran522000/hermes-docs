@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/memory-providers"
 title: "[Memory Providers](#memory-providers)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Memory Providers](#memory-providers)

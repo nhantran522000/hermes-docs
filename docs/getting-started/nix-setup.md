@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/getting-started/nix-setup"
 title: "[Nix & NixOS Setup](#nix--nixos-setup)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Nix & NixOS Setup](#nix--nixos-setup)

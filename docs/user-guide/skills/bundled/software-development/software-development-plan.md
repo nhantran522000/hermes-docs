@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/software-development/software-development-plan"
 title: "[Slash Commands Reference](#slash-commands-reference)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Slash Commands Reference](#slash-commands-reference)

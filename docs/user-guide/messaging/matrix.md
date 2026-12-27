@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/matrix"
 title: "[Matrix Setup](#matrix-setup)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Matrix Setup](#matrix-setup)

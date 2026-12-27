@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/sessions"
 title: "[Sessions](#sessions)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Sessions](#sessions)

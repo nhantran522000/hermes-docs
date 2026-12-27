@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/software-development/software-development-rest-graphql-debug"
 title: "[Rest Graphql Debug](#rest-graphql-debug)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Rest Graphql Debug](#rest-graphql-debug)

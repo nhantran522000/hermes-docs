@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/github/github-github-auth"
 title: "[Github](#github)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Github](#github)

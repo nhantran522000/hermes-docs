@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/getting-started/learning-path"
 title: "[Learning Path](#learning-path)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Learning Path](#learning-path)

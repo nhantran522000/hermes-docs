@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/reference/profile-commands"
 title: "[Agent Commands Reference](#profile-commands-reference)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Agent Commands Reference](#profile-commands-reference)

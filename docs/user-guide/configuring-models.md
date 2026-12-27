@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/configuring-models"
 title: "[Configuring Models](#configuring-models)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Configuring Models](#configuring-models)

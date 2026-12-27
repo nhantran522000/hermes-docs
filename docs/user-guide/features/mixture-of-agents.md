@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/mixture-of-agents"
 title: "[Mixture of Agents](#mixture-of-agents)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Mixture of Agents](#mixture-of-agents)

@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/gateway-internals"
 title: "[Gateway Internals](#gateway-internals)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Gateway Internals](#gateway-internals)
@@ -175,7 +175,7 @@ Setup orchestration lives in `hermes_cli/gateway_setup_service.py`. Its `ensure_
 
 ## [`hermes gateway ensure`](#hermes-gateway-ensure)
 
-Clients (Desktop, `hermes chat`, the TUI) discover or start the agent's session runtime with `hermes gateway ensure --json --timeout 60`; the summary is in the [CLI reference](../reference/cli-commands.md#local-runtime-discovery-and-startup).
+Clients (Desktop, `hermes chat`, the TUI) discover or start the agent's session runtime with `hermes gateway ensure --json --timeout 60`; the summary is in the [CLI reference](../reference/cli-commands.md#local-runtime-discovery-and-startup). On Linux and macOS a Desktop launch first asks the [local control socket](#local-control-socket-public-client-contract), and runs `ensure` only when that does not name a ready gateway running the installed commit.
 
 The timeout is a finite, positive total deadline in seconds (default `60`, enough for a cold daemon boot on a loaded host). An existing reservation or starting owner is waited for, not replaced. When absence is established, an existing service takes precedence; an unmanaged process is requested only when no service is found. This command never installs or rewrites service definitions, enables linger, elevates privileges, or clears update fences. One exception: on Windows it re-renders the gateway launcher scripts (the `.vbs` the Scheduled Task and the Startup entry run, and the `.cmd` beside it) when they are the installer's own for the home whose gateway serves the agent (the multiplexer root for a served agent) and the interpreter they name no longer exists, as after a Microsoft Store update. The task and the Startup entry themselves are left unchanged. Ambiguous or inaccessible ownership fails closed.
 

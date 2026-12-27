@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/photon"
 title: "[Photon iMessage](#photon-imessage)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Photon iMessage](#photon-imessage)

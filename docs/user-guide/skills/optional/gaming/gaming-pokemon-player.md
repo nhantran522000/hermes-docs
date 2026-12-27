@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/gaming/gaming-pokemon-player"
 title: "[Pokemon Player](#pokemon-player)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Pokemon Player](#pokemon-player)

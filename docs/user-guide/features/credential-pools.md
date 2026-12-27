@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/credential-pools"
 title: "[Credential Pools](#credential-pools)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Credential Pools](#credential-pools)

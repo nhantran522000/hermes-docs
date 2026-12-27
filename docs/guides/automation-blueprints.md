@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/automation-blueprints"
 title: "[Automation Blueprints](#automation-blueprints)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Automation Blueprints](#automation-blueprints)
@@ -584,14 +584,14 @@ Keep the outline to ~300 words. This is a starting point, not a finished post." 
 
 ### [Webhook Template Variables](#webhook-template-variables)
 
-| Variable                 | Description                                 |
-|--------------------------|---------------------------------------------|
-| `{pull_request.title}`   | PR title                                    |
-| `{issue.number}`         | Issue number                                |
-| `{repository.full_name}` | `owner/repo`                                |
-| `{action}`               | Event action (opened, closed, etc.)         |
-| `{__raw__}`              | Full JSON payload (truncated at 4000 chars) |
-| `{sender.login}`         | GitHub user who triggered the event         |
+| Variable                 | Description                         |
+|--------------------------|-------------------------------------|
+| `{pull_request.title}`   | PR title                            |
+| `{issue.number}`         | Issue number                        |
+| `{repository.full_name}` | `owner/repo`                        |
+| `{action}`               | Event action (opened, closed, etc.) |
+| `{__raw__}`              | Full JSON payload                   |
+| `{sender.login}`         | GitHub user who triggered the event |
 
 ### [The \[SILENT\] Pattern](#the-silent-pattern)
 

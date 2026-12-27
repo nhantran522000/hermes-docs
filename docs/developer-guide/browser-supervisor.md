@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/browser-supervisor"
 title: "[Browser CDP Supervisor](#browser-cdp-supervisor)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Browser CDP Supervisor](#browser-cdp-supervisor)

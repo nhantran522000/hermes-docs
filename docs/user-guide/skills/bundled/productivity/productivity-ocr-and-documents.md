@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/productivity/productivity-ocr-and-documents"
 title: "[Pdf](#pdf)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Pdf](#pdf)

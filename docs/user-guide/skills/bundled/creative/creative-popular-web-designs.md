@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/creative/creative-popular-web-designs"
 title: "[Popular Web Designs](#popular-web-designs)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Popular Web Designs](#popular-web-designs)

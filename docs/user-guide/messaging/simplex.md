@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/simplex"
 title: "[SimpleX Chat](#simplex-chat)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [SimpleX Chat](#simplex-chat)

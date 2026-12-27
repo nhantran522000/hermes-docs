@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/run-nemotron-3-ultra-free"
 title: "[Run Nemotron 3 Ultra in Hermes Agent](#run-nemotron-3-ultra-in-hermes-agent)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Run Nemotron 3 Ultra in Hermes Agent](#run-nemotron-3-ultra-in-hermes-agent)

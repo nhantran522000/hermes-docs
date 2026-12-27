@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/windows-native"
 title: "[Windows (Native) Guide](#windows-native-guide)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Windows (Native) Guide](#windows-native-guide)

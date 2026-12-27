@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/autonomous-ai-agents/autonomous-ai-agents-hermes-agent"
 title: "[Hermes Agent](#hermes-agent)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Hermes Agent](#hermes-agent)

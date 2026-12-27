@@ -1,10 +1,14 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/developer-guide/web-search-provider-plugin"
 title: "[Building a Web Search Provider Plugin](#building-a-web-search-provider-plugin)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Building a Web Search Provider Plugin](#building-a-web-search-provider-plugin)
+
+Legacy native API
+
+`ctx.register_web_search_provider` is deprecated for new Python plugins. Use `plugin.provider(...)` with [`WebSearchProvider`](https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk/providers#web-search-provider); start with the [Python SDK guide](https://hermes-agent.nousresearch.com/docs/developer-guide/plugins/sdk-guide). Existing plugins keep loading, and this page documents their API.
 
 Web-search provider plugins register a backend that services `web_search`, `web_extract`, and (optionally) deep-crawl tool calls. Built-in providers — Firecrawl, SearXNG, Tavily, Perplexity, Exa, Parallel, Keenable, Brave Search (free tier), xAI, and DDGS — all ship as plugins under `plugins/web/<name>/`. You can add a new one, or override a bundled one, by dropping a directory next to them.
 

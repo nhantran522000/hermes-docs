@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/reference/toolsets-reference"
 title: "[Toolsets Reference](#toolsets-reference)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Toolsets Reference](#toolsets-reference)

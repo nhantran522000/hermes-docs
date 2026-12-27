@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/mlops/mlops-inference-llama-cpp"
 title: "[Llama Cpp](#llama-cpp)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Llama Cpp](#llama-cpp)

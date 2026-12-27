@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/finance/finance-excel-author"
 title: "[Excel Author](#excel-author)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Excel Author](#excel-author)

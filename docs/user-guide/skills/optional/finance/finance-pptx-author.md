@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/finance/finance-pptx-author"
 title: "[Pptx Author](#pptx-author)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Pptx Author](#pptx-author)

@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/delegation-patterns"
 title: "[Delegation & Parallel Work](#delegation--parallel-work)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Delegation & Parallel Work](#delegation--parallel-work)

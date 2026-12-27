@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/windows-wsl-quickstart"
 title: "[Windows (WSL2) Guide](#windows-wsl2-guide)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Windows (WSL2) Guide](#windows-wsl2-guide)

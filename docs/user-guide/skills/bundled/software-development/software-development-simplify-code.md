@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/software-development/software-development-simplify-code"
 title: "[Simplify Code](#simplify-code)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Simplify Code](#simplify-code)

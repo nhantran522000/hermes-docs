@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/creative/creative-claude-design"
 title: "[Claude Design](#claude-design)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Claude Design](#claude-design)

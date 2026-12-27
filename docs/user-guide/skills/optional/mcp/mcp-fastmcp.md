@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/mcp/mcp-fastmcp"
 title: "[Fastmcp](#fastmcp)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Fastmcp](#fastmcp)

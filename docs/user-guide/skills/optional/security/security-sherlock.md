@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/security/security-sherlock"
 title: "[Sherlock](#sherlock)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Sherlock](#sherlock)

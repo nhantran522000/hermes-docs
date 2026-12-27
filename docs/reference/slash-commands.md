@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/reference/slash-commands"
 title: "[Slash Commands Reference](#slash-commands-reference)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Slash Commands Reference](#slash-commands-reference)

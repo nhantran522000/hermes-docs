@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp"
 title: "[MCP (Model Context Protocol)](#mcp-model-context-protocol)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [MCP (Model Context Protocol)](#mcp-model-context-protocol)
@@ -190,6 +190,8 @@ Use HTTP servers when:
 - the MCP server is hosted elsewhere
 - your organization exposes internal MCP endpoints
 - you do not want Hermes spawning a local subprocess for that integration
+
+A server with `headers` and no `auth: oauth` authenticates with those headers only: an OAuth authorization for it (asked of the agent, or from the Desktop/dashboard *Authorize* button) is refused and its entry is left as it is. If an older Hermes left such an entry with `auth: oauth` (the gateway then logs `non-interactive environment and no cached tokens found` at every start), delete that line and the server connects with its headers again.
 
 HTTP and SSE servers honor the standard proxy settings: `HTTPS_PROXY` / `HTTP_PROXY` / `ALL_PROXY` (a `socks://` alias is normalized to `socks5://`, and a value without a scheme such as `proxy.corp:3128` is read as `http://proxy.corp:3128`, as `curl` reads it), then the OS proxy (Windows registry, macOS system settings), with `NO_PROXY` hosts — including CIDR ranges and `*.example.com` patterns — connecting directly.
 
@@ -620,7 +622,7 @@ mcp_discovery_timeout: 1.5                # interactive sessions, in seconds
 mcp_single_query_discovery_timeout: 15    # one-shot `hermes -q` / `hermes -z` runs
 ```
 
-In an interactive session a server that misses that window still gets its tools registered and picked up between turns. A one-shot run has only one turn, so it waits longer by default. These keys bound only that startup wait. They are not per-server connection timeouts (`connect_timeout`) or tool call timeouts (`timeout`).
+In an interactive session a server that misses that window still gets its tools registered and picked up between turns. A one-shot run has only one turn, so it waits longer by default. A gateway starts serving before its MCP servers have connected. A profile's first turns after a gateway start wait, whatever these keys say, until that profile's servers have connected or failed (`connect_timeout` bounds each one). Messaging chats, the TUI and API streams say that they are waiting; Desktop does not show it yet. These keys bound only the startup wait. They are not per-server connection timeouts (`connect_timeout`) or tool call timeouts (`timeout`).
 
 ### [Lazy start](#lazy-start)
 
@@ -924,7 +926,7 @@ The server then gets three more utility tools:
 - `subscribe_event`: subscribe with the event's arguments, what to do when it arrives (`instructions`, up to 2000 characters) and where each run's result goes (`deliver`, `deliver_chat_id`). You are asked to approve every subscription, since it starts unattended agent runs; the approval shows the instructions and the destination in full.
 - `unsubscribe_event`: cancel a subscription
 
-Each subscription is stored as a dynamic webhook route (`hermes webhook list` shows it) with its own `whsec_` signing secret; the grant and the replay cursor are kept beside it in `mcp_event_subscriptions.json`, so the route itself only changes when you resubscribe with different instructions or a different destination. Hermes answers the server's signed verification challenge, deduplicates events by `eventId`, and refreshes the subscription before the lifetime the server granted runs out while the MCP connection is up (and again whenever it reconnects). With `lazy: true` or `idle_timeout_seconds` the connection is not always up, so a subscription can lapse until the next connection resubscribes it. A refresh the server refuses for good (access revoked, event type removed, arguments no longer valid) removes the route; other failures are retried with back-off. Turning the route off in the webhook dashboard lets the subscription lapse, and turning it back on resubscribes it. If the server ends a subscription, Hermes removes the route and tells the `deliver` target. Events only arrive while `hermes gateway run` is running. The event payload reaches the run whole, up to 32,000 characters of JSON, with a note when it is cut. Event payloads are external data: event runs use the same constrained webhook toolset as other webhook routes. The listener's per-route rate limit (`platforms.webhook.extra.rate_limit`, 30 a minute by default) applies to event deliveries too; raise it for a busy event type, since a server may not retry a rejected delivery.
+Each subscription is stored as a dynamic webhook route (`hermes webhook list` shows it) with its own `whsec_` signing secret; the grant and the replay cursor are kept beside it in `mcp_event_subscriptions.json`, so the route itself only changes when you resubscribe with different instructions or a different destination. Hermes answers the server's signed verification challenge, deduplicates events by `eventId`, and refreshes the subscription before the lifetime the server granted runs out while the MCP connection is up (and again whenever it reconnects). With `lazy: true` or `idle_timeout_seconds` the connection is not always up, so a subscription can lapse until the next connection resubscribes it. A refresh the server refuses for good (access revoked, event type removed, arguments no longer valid) removes the route; other failures are retried with back-off. Turning the route off in the webhook dashboard lets the subscription lapse, and turning it back on resubscribes it. If the server ends a subscription, Hermes removes the route and tells the `deliver` target. Events only arrive while `hermes gateway run` is running. The event payload reaches the run whole; one too large for a single tool result (100,000 characters) becomes a preview plus the path of a file with all of it. Event payloads are external data: event runs use the same constrained webhook toolset as other webhook routes. The listener's per-route rate limit (`platforms.webhook.extra.rate_limit`, 30 a minute by default) applies to event deliveries too; raise it for a busy event type, since a server may not retry a rejected delivery.
 
 Not supported yet: the `poll` and `push` delivery modes, and subscriptions made from a secondary agent under `gateway.multiplex_profiles`.
 

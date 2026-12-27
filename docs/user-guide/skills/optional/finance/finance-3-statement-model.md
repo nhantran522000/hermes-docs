@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/optional/finance/finance-3-statement-model"
 title: "[3 Statement Model](#3-statement-model)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [3 Statement Model](#3-statement-model)

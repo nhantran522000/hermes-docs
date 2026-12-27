@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/getting-started/platform-support"
 title: "[Platform Support](#platform-support)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Platform Support](#platform-support)

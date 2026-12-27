@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/built-in-plugins"
 title: "[Built-in Plugins](#built-in-plugins)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Built-in Plugins](#built-in-plugins)

@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/python-library"
 title: "[Using Hermes as a Python Library](#using-hermes-as-a-python-library)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Using Hermes as a Python Library](#using-hermes-as-a-python-library)

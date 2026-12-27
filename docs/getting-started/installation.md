@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/getting-started/installation"
 title: "[Installation](#installation)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Installation](#installation)

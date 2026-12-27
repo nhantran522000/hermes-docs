@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/research/research-blogwatcher"
 title: "[Blogwatcher](#blogwatcher)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Blogwatcher](#blogwatcher)

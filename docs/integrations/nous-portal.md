@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/integrations/nous-portal"
 title: "[Nous Portal](#nous-portal)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Nous Portal](#nous-portal)

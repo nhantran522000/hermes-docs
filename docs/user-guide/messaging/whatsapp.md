@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/messaging/whatsapp"
 title: "[WhatsApp Setup](#whatsapp-setup)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [WhatsApp Setup](#whatsapp-setup)

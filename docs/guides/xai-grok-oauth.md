@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/xai-grok-oauth"
 title: "[xAI Grok OAuth (SuperGrok / X Premium+)](#xai-grok-oauth-supergrok--x-premium)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [xAI Grok OAuth (SuperGrok / X Premium+)](#xai-grok-oauth-supergrok--x-premium)

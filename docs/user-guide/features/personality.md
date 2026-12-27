@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/features/personality"
 title: "[Personality & SOUL.md](#personality--soulmd)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Personality & SOUL.md](#personality--soulmd)

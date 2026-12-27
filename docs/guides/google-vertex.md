@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/guides/google-vertex"
 title: "[Google Vertex AI](#google-vertex-ai)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Google Vertex AI](#google-vertex-ai)

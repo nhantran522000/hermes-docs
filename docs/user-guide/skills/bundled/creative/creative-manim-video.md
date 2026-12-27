@@ -1,7 +1,7 @@
 ---
 source: "https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/creative/creative-manim-video"
 title: "[Manim Video](#manim-video)"
-last_crawled: 2026-12-20
+last_crawled: 2026-12-27
 ---
 
 # [Manim Video](#manim-video)
